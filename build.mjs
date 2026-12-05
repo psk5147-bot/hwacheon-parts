@@ -277,7 +277,7 @@ const usedBy = g => usedItems.filter(i => i.group === g);
 const hubPage = (path, h1, title, desc, list, lead, extra = '') => page({ path, title, desc, h1, crumbs: [['중고기계', 'used-machines.html'], [h1, path]], extraLD: [itemLD(list)],
   body: `<p class="lead">${lead}</p><div class="grid">${[...list].sort((a, b) => a.price - b.price).map(card).join('')}</div>${extra}` });
 const mc = usedBy('머시닝센터'), lt = usedBy('선반'), mb = usedBy('밀링·보링·기타 가공기');
-await wr('used-machining-centers.html', hubPage('used-machining-centers.html', '중고 머시닝센터', `중고 머시닝센터 판매 ${mc.length}대 | 두산·화천·위아·유지인트 - 화천이티씨`, `중고 머시닝센터(두산 VM·Mynx, 화천 VESTA·SIRIUS·ECOMIL, 위아 VX500 등) ${mc.length}대. 연식, 호기, 가격, 소재지.`, mc,
+await wr('used-machining-centers.html', hubPage('used-machining-centers.html', '중고 머시닝센터', `중고 머시닝센터 판매 ${mc.length}대 | 두산·화천 - 화천이티씨`, `중고 머시닝센터(두산 VM·Mynx, 화천 VESTA·SIRIUS·ECOMIL 등) ${mc.length}대. 연식, 호기, 가격, 소재지.`, mc,
   `중고 머시닝센터 ${mc.length}대 목록입니다(${DATE} 기준, 매일 자동 갱신). 호기는 모델명 숫자가 아니라 X축 이송거리 기준입니다(5호기 약 1,000mm, 6.5호기 약 1,300mm, 8.5호기 약 2,000mm). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.`));
 await wr('used-lathes.html', hubPage('used-lathes.html', '중고 선반 (CNC선반·범용선반)', `중고 선반 판매 ${lt.length}대 | CNC선반 범용선반 - 화천이티씨`, `중고 CNC선반과 범용선반(화천 HL460·SMART, 통일 TIPL-4, 지오엠티 NARA 등) ${lt.length}대 판매.`, lt,
   `중고 CNC선반과 범용선반 ${lt.length}대 목록입니다(${DATE} 기준). 연식, 방진구·디지털스케일 등 포함 구성, 소재지는 각 상품 페이지에서 확인하세요.`));
