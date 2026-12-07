@@ -785,5 +785,57 @@
     "0.85 MPa"
    ]
   ]
+ },
+ "13931589846": {
+  "title": "Hwacheon L2-3000 12K Double Column (Gantry) Machining Center, 2021, FANUC 0i-MF, X3000 table",
+  "type": "Double Column Machining Center",
+  "brand": "Hwacheon",
+  "year": "2021",
+  "specs": [
+   [
+    "Maker",
+    "Hwacheon Machinery (Korea)"
+   ],
+   [
+    "Model",
+    "L2-3000 12K (double column / gantry type)"
+   ],
+   [
+    "Year",
+    "2021 (January)"
+   ],
+   [
+    "Control",
+    "FANUC 0i-MF"
+   ],
+   [
+    "Travel",
+    "X 3,000 / Y 1,100 / Z 500 mm"
+   ],
+   [
+    "Table",
+    "3,000 x 1,100 mm, max load 2,000 kgf"
+   ],
+   [
+    "Spindle",
+    "BT-40, 12,000 rpm, 18.5/11 kW"
+   ],
+   [
+    "ATC",
+    "30 tools"
+   ],
+   [
+    "Weight",
+    "approx. 19,000 kg"
+   ],
+   [
+    "Application",
+    "High-speed light cutting of aluminum and non-ferrous parts (per maker catalog)"
+   ],
+   [
+    "Location",
+    "Cheonan, Korea"
+   ]
+  ]
  }
 }
