@@ -787,7 +787,7 @@
   ]
  },
  "13931589846": {
-  "title": "Hwacheon L2-3000 12K Double Column (Gantry) Machining Center, 2021, FANUC 0i-MF, X3000 table",
+  "title": "Hwacheon L2-3000 12K Double Column (Gantry) Machining Center, 2021, FANUC 0i-MF, X3000, Full Mold Options, Linear Scales, Tool Measuring",
   "type": "Double Column Machining Center",
   "brand": "Hwacheon",
   "year": "2021",
@@ -807,6 +807,10 @@
    [
     "Control",
     "FANUC 0i-MF"
+   ],
+   [
+    "Included options",
+    "All mold-machining options, X/Y/Z linear scales, tool measuring device"
    ],
    [
     "Travel",
