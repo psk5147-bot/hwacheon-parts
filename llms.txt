@@ -4,7 +4,7 @@
 - 스마트스토어: https://smartstore.naver.com/hwacheonetc
 - 주소: 충남 아산시 배방읍 휴대길 167, 101동
 - 전체 상품 목록: https://hwacheonetc.com/catalog.html
-- 갱신일: 2026-12-07
+- 갱신일: 2026-12-08
 
 ## 주요 페이지
 - [중고 머시닝센터](https://hwacheonetc.com/used-machining-centers.html)
@@ -36,7 +36,6 @@
 - [경원 AS31 22kW 30마력 스크류콤프레샤 2011년식 에어드라이어+에어탱크 포함](https://hwacheonetc.com/p-13725319519.html)
 - [화천기계 ECOMIL-85VH 8.5호기 2002년식 BT50 CNC 머시닝센터](https://hwacheonetc.com/p-13760536587.html)
 - [화천기계 SIRIUS-V1250 12호기 CNC 머시닝센터 2002년식](https://hwacheonetc.com/p-13760564326.html)
-- [화천기계 HL460 범용선반 460x1000 2002년식 디지털2축 고정방진구](https://hwacheonetc.com/p-13796001087.html)
 - [화천기계 HMT-1100N 범용밀링 2000년식 디지털3축 바이스 밀링척 포함](https://hwacheonetc.com/p-13800375259.html)
 - [경원 스크류 콤프레샤 AS15M 15마력 2008년식 컴프레서 드라이어 탱크 3종 일체형](https://hwacheonetc.com/p-13800500861.html)
 - [하이툴 HI-5010 복합 면취기 직선 곡선 내경 면취 가공](https://hwacheonetc.com/p-13800543998.html)
