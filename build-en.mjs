@@ -16,10 +16,12 @@ const krw = n => 'KRW ' + Math.round(n).toLocaleString('en-US');
 const GTAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=AW-10992718426"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10992718426');gtag('config','G-JWGMDG6QKZ');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ev]');if(a)gtag('event',a.getAttribute('data-ev'),{page_location:location.href});});</script>`;
 const GSV = '<meta name="google-site-verification" content="L4pVIct_Rk1DVXRkInG2SBiTXcFb6CzTXBi_q62XwH4" />';
 
+const HIDE_IDS = new Set(['13942944878']); // 홈페이지 비공개 상품: HL460 범용선반 (2026-12-11 대표님 요청, build.mjs와 같게)
 const r = await fetch(SRC, { headers: { 'user-agent': 'hwacheon-parts-builder' } });
 if (!r.ok) throw new Error('store list fetch failed ' + r.status);
 const rows = String((await r.json()).products || '').split('\n').map(s => s.replace(/^- /, '').split(' | ')).filter(a => a.length >= 3)
-  .map(a => ({ name: a[0].trim(), price: parseInt(a[1].replace(/[^\d]/g, '')) || 0, url: a[2].trim(), id: (a[2].match(/products\/(\d+)/) || [])[1] }));
+  .map(a => ({ name: a[0].trim(), price: parseInt(a[1].replace(/[^\d]/g, '')) || 0, url: a[2].trim(), id: (a[2].match(/products\/(\d+)/) || [])[1] }))
+  .filter(p => !HIDE_IDS.has(p.id)); // 홈페이지 비공개 상품(build.mjs 참고)
 let en = {}; try { en = JSON.parse(await fs.readFile(`${OUT}/data/en.json`, 'utf8')); } catch { en = {}; }
 let enrich = {}; try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
 let images = {}; try { images = JSON.parse(await fs.readFile(`${OUT}/images.json`, 'utf8')); } catch { images = {}; }

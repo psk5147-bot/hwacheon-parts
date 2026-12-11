@@ -123,10 +123,15 @@ function grouped(list, order) {
   const keys = Object.keys(by).sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
   return keys.map(k => `<h2 id="${slug(k)}">${esc(k)} (${by[k].length}종)</h2><div class="grid">${by[k].sort((a, b) => a.price - b.price).map(card).join('')}</div>`).join('');
 }
+// 소재지: '소재지' 뒤의 값, 또는 '■ 위치' 제목·'위치:' 뒤의 값만 쓴다. 조사로 시작하는 값(예: '위치를 안내해 드립니다')은 건너뛴다.
+const PLACE_RE = /(?:장비 소재지|소재지)\s*[:：]?\s*([가-힣 ]{2,14})|(?:■\s*위치[ \t]*\n|위치\s*[:：])\s*([가-힣 ]{2,14})/g;
+const placeOf = t => { for (const m of String(t || '').matchAll(PLACE_RE)) { const v = m[1] || m[2]; if (!/^(를|을|은|는|이|가|에|의|와|과|및|하|참고|명판)/.test(v)) return v; } };
+// 홈페이지에 올리지 않을 스마트스토어 상품 번호(스마트스토어에는 그대로 둠)
+const HIDE_IDS = new Set(['13942944878']); // HL460 범용선반 460x1000 (2026-12-11 대표님 요청)
 const uniq = a => [...new Map(a.map(i => [i.id, i])).values()];
 
 // ---------- 빌드 ----------
-const rows = await load();
+const rows = (await load()).filter(r => !HIDE_IDS.has((r.url.match(/products\/(\d+)/) || [])[1]));
 if (rows.length < 50) throw new Error('상품 수가 너무 적어 중단: ' + rows.length);
 const { items, latheItems, both, millItems, usedItems, accItems } = classify(rows);
 for (const i of items) { if (!images[i.id] && enrich[i.id]?.images?.length) images[i.id] = enrich[i.id].images[0] + '?type=m510'; else await ensureImage(i.id, i.url); }
@@ -250,7 +255,7 @@ for (const i of itemsAll) {
   const priced = i.price >= 1000;
   const sp = (e.specs || []).filter(([a]) => !/소재지|현재 상태|상태/.test(a)).slice(0, 10);
   const yr = e.year || (i.name.match(/((?:19|20)\d\d)년/) || [])[1];
-  const place = ((e.text || '').match(/(?:장비 소재지|소재지|위치)\s*[:：]?\s*([가-힣 ]{2,14})/) || [])[1];
+  const place = placeOf(e.text);
   const gd = guideOf(i.name);
   const kindTxt = c === 'used' ? '중고' : '신품';
   const descParts = [`${i.title}`, c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품 A/S·판매', place ? `소재지 ${place.trim()}` : '', priced ? `판매가 ${won(i.price)}(부가세 포함)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
