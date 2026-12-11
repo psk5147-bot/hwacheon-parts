@@ -885,5 +885,57 @@
     "Cheonan, Korea (loading onto buyer truck provided)"
    ]
   ]
+ },
+ "13942628075": {
+  "title": "Hyundai WIA SKT160A 6-inch CNC Lathe (Turning Center), 2011, tailstock, lift-up chip conveyor",
+  "type": "CNC Lathe",
+  "brand": "Hyundai WIA",
+  "year": "2011",
+  "specs": [
+   [
+    "Maker",
+    "Hyundai WIA (Korea)"
+   ],
+   [
+    "Model",
+    "SKT160A CNC Turning Center"
+   ],
+   [
+    "Year",
+    "2011 (May)"
+   ],
+   [
+    "Serial",
+    "G3XC2-0889"
+   ],
+   [
+    "Chuck",
+    "6 inch"
+   ],
+   [
+    "Control",
+    "FANUC i Series (Hyundai WIA FANUC)"
+   ],
+   [
+    "Spindle",
+    "max 6,000 rpm"
+   ],
+   [
+    "Power",
+    "220 V 3-phase 50 Hz, 13 kVA, 35 A"
+   ],
+   [
+    "Weight",
+    "2,400 kg"
+   ],
+   [
+    "Included",
+    "Lift-up chip conveyor, tailstock (no tool presetter)"
+   ],
+   [
+    "Location",
+    "Seonghwan store, Cheonan, Korea (loading onto buyer truck provided)"
+   ]
+  ]
  }
 }
