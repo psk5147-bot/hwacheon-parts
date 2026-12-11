@@ -937,5 +937,45 @@
     "Seonghwan store, Cheonan, Korea (loading onto buyer truck provided)"
    ]
   ]
+ },
+ "13942759608": {
+  "title": "Hyundai WIA (KIA) KT31II 10-inch CNC Lathe, 2001, FANUC 0-T, tailstock, chip conveyor",
+  "type": "CNC Lathe",
+  "brand": "Hyundai WIA",
+  "year": "2001",
+  "specs": [
+   [
+    "Maker",
+    "KIA Heavy Industries / WIA (now Hyundai WIA), Korea"
+   ],
+   [
+    "Model",
+    "KT31II CNC Lathe"
+   ],
+   [
+    "Year",
+    "2001 (December)"
+   ],
+   [
+    "Chuck",
+    "10 inch"
+   ],
+   [
+    "Control",
+    "FANUC Series 0-T"
+   ],
+   [
+    "Weight",
+    "8,000 kg"
+   ],
+   [
+    "Included",
+    "Lift-up chip conveyor, oil mist collector, tool presetter, tailstock"
+   ],
+   [
+    "Location",
+    "Customer site in Cheonan, Korea (on-site inspection available, loading onto buyer truck provided)"
+   ]
+  ]
  }
 }
