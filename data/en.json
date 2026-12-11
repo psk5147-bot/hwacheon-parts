@@ -887,7 +887,7 @@
   ]
  },
  "13942628075": {
-  "title": "Hyundai WIA SKT160A 6-inch CNC Lathe (Turning Center), 2011, tailstock, lift-up chip conveyor",
+  "title": "Hyundai WIA SKT160A 6-inch CNC Lathe (Turning Center), 2011, FANUC",
   "type": "CNC Lathe",
   "brand": "Hyundai WIA",
   "year": "2011",
@@ -929,8 +929,8 @@
     "2,400 kg"
    ],
    [
-    "Included",
-    "Lift-up chip conveyor, tailstock (no tool presetter)"
+    "Not included",
+    "No tailstock, no chip conveyor, no tool presetter"
    ],
    [
     "Location",
