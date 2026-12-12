@@ -118,7 +118,8 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
 .cat .d{font-size:13px;color:var(--sub);line-height:1.45}
 .cat .c{font-size:28px;color:var(--navy);line-height:1.1;margin-top:auto;font-family:"GmarketSans",sans-serif;font-weight:700}.cat .c small{font-size:14px;color:var(--sub)}
 .cat.buy{background:var(--wine);color:#fff}.cat.buy .c,.cat.buy .d{color:#fff}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:78vw;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:0 11vw 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail .hc{scroll-snap-align:center}
 .rail::-webkit-scrollbar{display:none}
 .hc{scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 8px 22px rgba(0,36,100,.06);display:flex;flex-direction:column;text-decoration:none;color:inherit}
 .hc img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f4f6fa}
