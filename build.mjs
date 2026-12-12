@@ -13,6 +13,9 @@ const DATE = kst.toISOString().slice(0, 10);
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const won = p => (p < 1000 ? '가격 문의' : p.toLocaleString('ko-KR') + '원');
+// 2026-12-13 사장님 요청: 홈페이지 표시 가격은 부가세 별도가(스마트스토어 판매가 ÷ 1.1). 구조화 데이터·구글 피드는 실제 판매가 유지.
+const exv = p => Math.round(p / 1.1 / 10) * 10;
+const wonX = p => (p < 1000 ? '가격 문의' : exv(p).toLocaleString('ko-KR') + '원');
 const slug = s => s.replace(/[^\w가-힣]+/g, '-').replace(/^-|-$/g, '');
 const norm = t => String(t).replace(/20\d\d-\d\d-\d\d/g, "D");
 // 화면 표시용 표기 통일(네이버 상품명은 그대로 두고 사이트에서만 치환): 6인지 -> 6인치, 터릿 -> 터렛
@@ -108,7 +111,7 @@ const orgLD = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name
   contactPoint: [{ '@type': 'ContactPoint', telephone: '+82-41-552-5147', contactType: 'customer service', availableLanguage: ['Korean'], hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } }, { '@type': 'ContactPoint', telephone: '+82-10-5424-6147', contactType: 'sales' }] };
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 const nav = `<header class="top"><div class="in"><a class="brand" href="index.html"><img src="assets/logo_96.png" alt="화천이티씨 로고" width="34" height="34">화천이티씨</a><a class="tcall" href="tel:0415525147">전화 문의</a></div><nav aria-label="주요 메뉴"><div class="in"><a href="lathe-parts.html">범용선반 부품</a><a href="milling-parts.html">범용밀링 부품</a><a href="models.html">모델별 부품</a><a href="used-machines.html">중고기계</a><a href="accessories.html">주변기기</a><a href="sell-machines.html">매입 문의</a><a href="catalog.html">전체 상품</a><a href="guides.html">부품 가이드</a><a href="faq.html">자주 묻는 질문</a></div></nav></header>`;
-const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TEL} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · 판매가는 부가세 포함 스마트스토어 표시가이며 ${DATE} 기준입니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
+const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TEL} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · 표시 가격은 부가세 별도이며(스마트스토어 판매가는 부가세 포함) ${DATE} 기준입니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
 
 const headExtra = (url, title, img, alt = '') => `<meta property="og:image" content="${esc(img || LOGO)}"><meta property="og:site_name" content="화천이티씨"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">${alt}`;
 function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = '', alt = '' }) {
@@ -116,8 +119,8 @@ function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = ''
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '화천이티씨', item: BASE }, ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c[0], item: BASE + c[1] }))] };
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${headExtra(url, title, img, alt)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld(bc)}${extraLD.map(ld).join('')}</head><body>${nav}<main><div class="crumb">${['<a href="index.html">화천이티씨</a>', ...crumbs.map(c => esc(c[0]))].join(' › ')}</div><h1>${esc(h1)}</h1>${body}<div class="cta"><b>필요한 부품이 목록에 없거나 모델이 헷갈리세요?</b><br>기계 명판(모델명·호기)과 필요한 부품 사진을 보내 주시면 확인해 안내드립니다.<br><b>${TEL}</b> · <a href="${STORE}">스마트스토어에서 문의</a></div></main>${foot}</body></html>`;
 }
-const priceText = i => i.id === '9695469065' ? '1,067,000원부터 (기종별 상이)' : won(i.price);
-const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 포함</small>' : ''}</div><a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
+const priceText = i => i.id === '9695469065' ? '970,000원부터 (기종별 상이)' : wonX(i.price);
+const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</div><a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
 const itemLD = list => ({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((i, k) => ({ '@type': 'ListItem', position: k + 1, item: { '@type': 'Product', name: i.title, ...(images[i.id] ? { image: images[i.id] } : {}), brand: { '@type': 'Brand', name: /화천/.test(i.name) ? '화천기계 호환' : '화천이티씨' }, url: i.url, offers: { '@type': 'Offer', priceCurrency: 'KRW', ...(i.price >= 1000 ? { price: String(i.price) } : {}), availability: 'https://schema.org/InStock', url: i.url, seller: { '@type': 'Organization', name: '화천이티씨' } } } })) });
 function grouped(list, order) {
   const by = {}; list.forEach(i => (by[i.group] = by[i.group] || []).push(i));
@@ -191,7 +194,7 @@ await wr('accessories.html', page({ path: 'accessories.html', title: '공작기�
 const findRe = re => items.find(i => re.test(i.name));
 const pop = [/브레이크 마스터실린더 A\/S/, /절삭유펌프 쿨런트펌프 A\/S 부품 공작기계$/, /작업등/, /캠스위치/, /Z축 상하이송/, /속도변환명판/].map(findRe).filter(Boolean);
 const partCount = uniq([...latheAll, ...millAll]).length;
-const pr = id => { const x = items.find(i => i.id === id); return x ? `${esc(x.title.replace(/화천기계|화천|범용선반|A\/S 부품|A\/S 교체부품/g, '').replace(/\s+/g, ' ').trim())}(${won(x.price)})` : null; };
+const pr = id => { const x = items.find(i => i.id === id); return x ? `${esc(x.title.replace(/화천기계|화천|범용선반|A\/S 부품|A\/S 교체부품/g, '').replace(/\s+/g, ' ').trim())}(${wonX(x.price)})` : null; };
 const faqs = [
   ['화천 범용선반 브레이크 마스터실린더는 어디서 구매하나요?', `화천이티씨 스마트스토어와 이 홈페이지에서 판매합니다. ${[pr('9042280329'), pr('13643344752'), pr('9042297715'), pr('9075218802')].filter(Boolean).join(', ')}을 각각 구매할 수 있습니다. <a href="lathe-parts.html#%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC-%EB%A7%88%EC%8A%A4%ED%84%B0%EC%8B%A4%EB%A6%B0%EB%8D%94">브레이크·마스터실린더 부품 보기</a>`],
   ['우리 기계(모델·호기)에 맞는 부품인지 어떻게 확인하나요?', `기계 명판(모델명·호기)과 교체할 부품 사진을 보내 주세요. 같은 이름의 부품도 모델과 연식에 따라 규격이 다를 수 있어 확인 후 안내드립니다. 문의: ${TEL}`],
@@ -206,7 +209,7 @@ const faqs = [
   ['중고기계를 팔고 싶은데 어떻게 하나요?', '명판 사진, 전체 사진, 소재지를 문자(010-5424-6147)로 보내 주시면 국내 중고 시세를 조사해 보통 1~2일 안에 매입가를 안내합니다. <a href="sell-machines.html">매입 문의 안내</a>'],
   ['공작기계 수리도 하나요?', `화천이티씨는 공작기계 수리도 취급합니다. 증상과 기계 모델, 사진을 보내 주세요. 문의: ${TEL}`],
   ['상담 시간과 매장 위치는 어떻게 되나요?', `전화 상담은 24시간 연중무휴로 받습니다. 매장은 ${ADDR}(아산매장)이며, 방문하실 때는 미리 전화 주시면 장비와 부품을 준비해 두겠습니다. <a href="index.html#visit">오시는 길</a>`],
-  ['판매가는 부가세 포함인가요?', `이 사이트에 표시한 가격은 스마트스토어 판매가(부가세 포함) 기준이며 ${DATE} 기준입니다. 가격과 재고는 변동될 수 있어 스마트스토어 상품 페이지에서 최종 확인해 주세요.`],
+  ['표시 가격은 부가세 포함인가요?', `이 사이트에 표시한 가격은 부가세 별도 금액입니다. 스마트스토어에서는 부가세 포함 판매가로 결제되며, ${DATE} 기준입니다. 가격과 재고는 변동될 수 있어 스마트스토어 상품 페이지에서 최종 확인해 주세요.`],
 ];
 const strip = h => h.replace(/<[^>]+>/g, '');
 const faqLD = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) };
@@ -273,7 +276,7 @@ for (const i of itemsAll) {
   const place = placeOf(e.text);
   const gd = guideOf(i.name);
   const kindTxt = c === 'used' ? '중고' : '신품';
-  const descParts = [`${i.title}`, c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품 A/S·판매', place ? `소재지 ${place.trim()}` : '', priced ? `판매가 ${won(i.price)}(부가세 포함)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
+  const descParts = [`${i.title}`, c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품 A/S·판매', place ? `소재지 ${place.trim()}` : '', priced ? `가격 ${wonX(i.price)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
   let desc = descParts.join(' · '); if (desc.length > 158) desc = desc.slice(0, 157) + '…';
   const rel = itemsAll.filter(o => o.id !== i.id && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6);
   const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceText(o)}</li>`).join('')}</ul>` : '';
@@ -287,7 +290,7 @@ for (const i of itemsAll) {
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}p-${i.id}.html`, priceCurrency: 'KRW', price: String(i.price), priceValidUntil: until, availability: 'https://schema.org/InStock', itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enIds.has(i.id) ? `<link rel="alternate" hreflang="ko" href="${BASE}p-${i.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/m-${i.id}.html">` : '',
-    body: `<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 포함 판매가(부가세 별도 약 ' + won(exVat(i.price)) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place ? `<li>소재지: ${esc(place.trim())}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlock}` });
+    body: `<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 별도 (부가세 포함 ' + won(i.price) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place ? `<li>소재지: ${esc(place.trim())}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlock}` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id] });
 }
@@ -316,7 +319,7 @@ await wr('sell-machines.html', page({ path: 'sell-machines.html', title: '중고
 // 전체 상품 카탈로그
 const byKind = k => productPages.filter(p => p.kind === k).sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 await wr('catalog.html', page({ path: 'catalog.html', title: `전체 상품 목록 ${itemsAll.length}종 | 화천이티씨`, desc: `화천이티씨 판매 상품 전체 ${itemsAll.length}종: 중고 공작기계, 화천 범용선반·밀링 부품, 주변기기.`, h1: `전체 상품 목록 (${itemsAll.length}종)`, crumbs: [['전체 상품', 'catalog.html']],
-  body: `<p class="lead">${DATE} 기준 판매 중인 전체 상품입니다. 매일 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + won(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
+  body: `<p class="lead">${DATE} 기준 판매 중인 전체 상품입니다. 매일 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + wonX(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
 
 // 정적 페이지 상단 메뉴 통일
 for (const f of ['guide.html', 'guides.html', 'returns.html', 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html']) {
