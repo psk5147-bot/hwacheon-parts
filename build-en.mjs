@@ -33,7 +33,7 @@ const dict = [[/두산인프라코어|두산/g, 'Doosan'], [/화천기계|화천
   [/스크류콤프레샤|콤프레샤|컴프레서/g, 'Air Compressor'], [/(\d+(?:\.\d)?)호기/g, ''], [/((?:19|20)\d\d)(?:\.\d\d월|년\s?\d{1,2}월)?식|((?:19|20)\d\d)년/g, '$1$2'], [/디지털(\d)축/g, '$1-axis DRO'], [/방진구/g, 'steady rest'], [/칩콘베어|칩컨베어/g, 'chip conveyor'], [/심압대/g, 'tailstock'], [/공구일체포함|공구일체/g, 'with tooling'], [/중고|공작기계|CNC 가공기|가공기|현장가동중|판매/g, '']];
 const autoTitle = n => { let t = n.replace(/^\[중고\]\s*/, ''); for (const [a, b] of dict) t = t.replace(a, b); t = t.replace(/[가-힣]+/g, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim(); return t || 'Used Machine Tool'; };
 
-const items = [...new Map(rows.filter(p => p.id && isUsed(p.name) && (en[p.id] || (isMachine(p.name) && p.price >= 3000000))).map(p => [p.id, p])).values()].map(p => {
+const items = [...new Map(rows.filter(p => p.id && (en[p.id] || (isUsed(p.name) && isMachine(p.name) && p.price >= 3000000))).map(p => [p.id, p])).values()].map(p => {
   const c = en[p.id] || {}; const e = enrich[p.id] || {};
   const year = c.year || e.year || (p.name.match(/((?:19|20)\d\d)/) || [])[1] || '';
   const type = c.type || (/라우터/.test(p.name) ? 'CNC Router' : /보링/.test(p.name) ? 'Boring Machine' : /콤프|컴프/.test(p.name) ? 'Air Compressor' : /CNC선반|CUTEX/.test(p.name) ? 'CNC Lathe' : /선반/.test(p.name) ? 'Conventional Lathe' : /밀링/.test(p.name) ? 'Milling Machine' : 'Machining Center');

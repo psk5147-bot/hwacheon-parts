@@ -162,3 +162,6 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
  .stats b{font-size:19px}.stats span{font-size:11.5px}
 }
 .heroimg span b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.loc{font-size:12.5px;color:var(--sub);margin:2px 0 8px}.hc .loc{margin:0}
+.gone{background:#fff4d6;border:1px solid #f0d27a;border-radius:12px;padding:14px 16px;margin:8px 0 16px;line-height:1.6}
+.plist .dt{flex:none;font-size:13px;color:var(--sub)}.blogl .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

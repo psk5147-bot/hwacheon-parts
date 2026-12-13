@@ -1029,5 +1029,69 @@
         "Asan store, Chungnam, Korea (arriving Dec 14; loading onto buyer truck provided)"
       ]
     ]
+  },
+  "13719608344": {
+    "title": "JTNA DW130CNC CNC Pipe Bending Machine (130 mm, 2024, test run only)",
+    "type": "CNC Pipe Bending Machine",
+    "brand": "JTNA",
+    "year": "2024",
+    "specs": [
+      [
+        "Maker",
+        "JTNA (made in China, OEM)"
+      ],
+      [
+        "Model",
+        "DW130CNC"
+      ],
+      [
+        "Year",
+        "February 2024"
+      ],
+      [
+        "Use",
+        "Test run only, no production use"
+      ],
+      [
+        "Max. pipe diameter",
+        "130 mm"
+      ],
+      [
+        "Max. wall thickness",
+        "10 mm"
+      ],
+      [
+        "Max. bending radius",
+        "R450"
+      ],
+      [
+        "Max. bending angle",
+        "190°"
+      ],
+      [
+        "Feed bed length",
+        "6,000 mm"
+      ],
+      [
+        "Control",
+        "Industrial PC with dedicated software"
+      ],
+      [
+        "Machine size",
+        "6,630 x 1,860 x 1,265 mm"
+      ],
+      [
+        "Weight",
+        "8,000 kg"
+      ],
+      [
+        "Included dies",
+        "7 sets for 38 to 97 mm pipe (mandrel, bend, guide dies)"
+      ],
+      [
+        "Location",
+        "Ulsan, South Korea"
+      ]
+    ]
   }
 }
