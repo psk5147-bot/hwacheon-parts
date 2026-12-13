@@ -366,15 +366,21 @@ for (const i of itemsAll) {
 // 판매 목록에서 빠진 상품 페이지(판매 완료·판매 중지): 지우지 않고 '지금 판매하지 않는 상품'으로 바꾸고 검색 노출을 막는다.
 // 스마트스토어에 다시 올라오면 위 반복문이 정상 페이지로 다시 만든다.
 { const live = new Set(itemsAll.map(i => `p-${i.id}.html`));
+  const pick = (t, re) => (t.match(re) || [])[1] || '';
+  const fixPlace = h => h.replace(/(소재지(?:<\/th><td>|: ))([^<]+)/g, (m, a, v) => a + esc(placeLabel(unent(v)) || unent(v)));
   for (const f of await fs.readdir(OUT)) {
     if (!/^p-\d+\.html$/.test(f) || live.has(f)) continue;
-    const t = await fs.readFile(`${OUT}/${f}`, 'utf8'); if (t.includes('class="gone"')) continue;
-    const n = t.replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow"><meta name="viewport"')
-      .replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"Product"[^<]*<\/script>/, '')
-      .replace(/(<h1>[^<]*<\/h1>)/, `$1<div class="gone"><b>지금 판매하지 않는 상품입니다.</b> 판매가 끝났거나 판매를 멈춘 상품이에요. 비슷한 장비나 부품은 <a href="catalog.html">전체 상품</a>에서 찾아보시거나 전화로 문의해 주세요.<br><b>${TEL}</b></div>`)
-      .replace(/<div class="price">[^]*?<\/div>(?=<ul class="facts">)/, '<div class="price">판매 종료</div>')
-      .replace(/<p class="act">[^]*?<\/p>/, '<p class="act"><a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p>');
-    await fs.writeFile(`${OUT}/${f}`, n);
+    const t = await fs.readFile(`${OUT}/${f}`, 'utf8');
+    const h1 = unent(pick(t, /<h1>([^<]*)<\/h1>/)); if (!h1) continue;
+    const cat = unent(pick(t, /<div class="crumb">(?:(?!<\/div>)[^])*?›\s*([^›<]+?)\s*›/)) || '전체 상품';
+    const gal = (pick(t, /<div class="gal">([^]*?)<\/div>/).match(/<img [^>]*>/g) || []).join('');
+    const facts = (pick(t, /<ul class="facts">([^]*?)<\/ul>/).match(/<li>[^<]*<\/li>/g) || []).filter(l => !/판매:|인도:/.test(l)).join('');
+    const spec = pick(t, /(<table class="spec">[^]*?<\/table>)/);
+    const desc = pick(t, /<div class="desc">([^]*?)<\/div>(?=<h2|<div class="(?:ask|cta)|<p class="note|<\/main)/);
+    const html = page({ path: f, title: `${h1} (판매 종료) | 화천이티씨`, desc: `${h1} · 지금 판매하지 않는 상품입니다. 비슷한 장비·부품 문의 ${TEL}`, h1, crumbs: [[cat, 'catalog.html'], [h1, f]],
+      body: `<div class="gone"><b>지금 판매하지 않는 상품입니다.</b> 판매가 끝났거나 판매를 멈춘 상품이에요. 비슷한 장비나 부품은 <a href="catalog.html">전체 상품</a>${/중고/.test(cat) ? '이나 <a href="used-machines.html">중고기계</a>' : ''}에서 찾아보시거나 전화로 문의해 주세요.<br><b>${TEL}</b></div><div class="pd"><div class="gal">${gal}</div><div class="info"><div class="price">판매 종료</div><ul class="facts">${fixPlace(facts)}</ul><p class="act"><a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div>${spec ? `<h2>상품 정보</h2>${fixPlace(spec)}` : ''}${desc ? `<h2>상세 설명</h2><div class="desc">${desc}</div>` : ''}` })
+      .replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow"><meta name="viewport"');
+    await wr(f, html);
   }
 }
 
