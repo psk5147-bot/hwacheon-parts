@@ -179,7 +179,7 @@ const placeLabel = v => { if (!v) return ''; v = v.split(/\s[\/·|]\s|,|，/)[0]
   if (/아산\s*매장|배방\s*매장/.test(v)) return '아산매장 (충남 아산시 배방읍)';
   if (/판매자\s*보관|소재\s*업체/.test(v)) v = v.replace(/\(?\s*판매자\s*보관\s*\)?|\s*소재\s*업체.*$/g, '').trim() + ' 업체 현장';
   if (/현장/.test(v)) { const r = v.replace(/\(?\s*(?:업체\s*)?현장(?:\s*보관)?\s*\)?/g, '').replace(/[()]/g, '').trim(); return `업체 현장 보관${r ? ` (${r})` : ''}`; }
-  return v.replace(/\s*\(\s*\)/g, '').slice(0, 30); };
+  return v.replace(/\s*\(\s*\)/g, '').replace(/\s*\([^)]*$/, '').slice(0, 30); };
 const placeOf = t => { const v = placeRaw(t); if (v) return placeLabel(v); const m = unent(t).match(/당사\s*(아산|성환)\s*매장에\s*(?:입고|보관)/); return m ? placeLabel(m[1] + '매장') : undefined; };
 // 인도 조건(중고 장비): 상세 설명에 적힌 조건을 한 줄로
 const deliveryOf = t => { t = unent(t); return /상차/.test(t) ? '상차도 (판매자가 상차 지원, 운송비 구매자 부담)' : /착불|택배/.test(t) ? '착불 배송 (운송비 구매자 부담)' : /운송비는?\s*구매자/.test(t) ? '운송 방법 협의 (운송비 구매자 부담)' : '착불 배송 또는 방문 상차도 (문의)'; };
@@ -207,6 +207,8 @@ const { items, latheItems, both, millItems, usedItems, accItems } = classify(row
 for (const i of items) { if (!images[i.id] && enrich[i.id]?.images?.length) images[i.id] = enrich[i.id].images[0] + '?type=m510'; else await ensureImage(i.id, i.url); }
 await wr('images.json', JSON.stringify(images));
 if (blog.length) await wr('data/blog.json', JSON.stringify(blog, null, 1));
+// 사진·상세가 아직 안 들어간 상품 목록. 비어 있지 않으면 맥에서 node fill-images.mjs 실행 후 커밋·푸시하면 채워진다.
+await wr('data/needs-fill.json', JSON.stringify(items.filter(i => !images[i.id] || !enrich[i.id] || enrich[i.id].partial || !enrich[i.id].images?.length).map(i => ({ id: i.id, name: i.name, missing: [!images[i.id] || !enrich[i.id]?.images?.length ? '사진' : '', !enrich[i.id] || enrich[i.id].partial ? '스토어 상세' : ''].filter(Boolean) })), null, 1));
 
 const latheAll = uniq([...latheItems, ...both]), millAll = uniq([...millItems, ...both.map(i => ({ ...i, group: '안전·윤활·전기·기타' }))]);
 const order = { lathe: ['브레이크·마스터실린더', '방진구', '체인지기어', '공구대(툴포스트)', '기어·이송·변속 부품', '명판', '안전·절삭유·기타'], mill: ['헤드·퀼·풀리', '모터', '핸들·레버·변속', '브레이크', '기어·이송 부품', '안전·윤활·전기·기타'] };
@@ -243,7 +245,8 @@ for (const m of models) {
 
 // 중고기계
 const byNewest = l => [...l].sort((a, b) => (b.id.length - a.id.length) || (b.id < a.id ? -1 : b.id > a.id ? 1 : 0));
-const newestUsed = byNewest(usedItems);
+// 사진이 아직 없는 새 상품은 '새로 들어온 장비' 맨 앞에 빈 카드로 나오지 않게 사진 있는 상품 뒤로 보낸다(사진이 채워지면 제자리).
+const newestUsed = (l => [...l.filter(i => images[i.id]), ...l.filter(i => !images[i.id])])(byNewest(usedItems));
 const SOLD_N = '280대 이상'; // 스마트스토어 품절(판매완료) 중고 장비 281개 기준, 2026-11-27 집계
 const trustBox = `<div class="trust"><div><b>${SOLD_N}</b><span>판매완료한 중고 장비</span></div><div><b>2017년~</b><span>공작기계 부품·중고기계 영업</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중인 중고 장비</span></div><div><b>24시간</b><span>연중무휴 전화 상담</span></div></div><p class="note">판매완료 장비 목록은 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>`;
 await wr('used-machines.html', page({ path: 'used-machines.html', title: '중고 공작기계 중고 머시닝센터 중고선반 중고밀링 판매 | 화천이티씨',

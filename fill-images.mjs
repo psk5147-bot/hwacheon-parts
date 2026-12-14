@@ -8,7 +8,8 @@ const j = await (await fetch(SRC)).json();
 const ids = String(j.products || '').split('\n').map(s => (s.match(/products\/(\d+)/) || [])[1]).filter(Boolean);
 const images = JSON.parse(fs.readFileSync('images.json', 'utf8'));
 const prods = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
-const have = new Set(prods.map(p => p.id));
+// partial: 사진·상세 없이 임시로 넣어 둔 상품(예: 블로그·사장님 전달 내용만 있는 것). 스토어 사진·상세로 채우고 임시 표시를 지운다.
+const have = new Set(prods.filter(p => !p.partial && p.images?.length).map(p => p.id));
 const ent = s => s.replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 const strip = h => ent(h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|<\/h\d>|<\/tr>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 let n = 0;
@@ -24,7 +25,15 @@ for (const id of [...new Set(ids)]) {
   if (!have.has(id)) {
     const ns = o.detailAttribute?.naverShoppingSearchInfo || {};
     let t = strip(o.detailContent || '').split('\n').map(l => l.trim()).filter(l => l && !/041-552-5147/.test(l)).join('\n').slice(0, 4500);
-    prods.push({ id, origin: String(r.headers.get('x-origin') || ''), condition: o.saleType === 'OLD' ? 'used' : 'new', brand: (ns.brandName || '').replace(/\(주\)/, '').trim() || null, manufacturer: (ns.manufacturerName || '').replace(/\(주\)/, '').trim() || null, year: null, images: imgs, text: t, specs: [], tags: (o.detailAttribute?.seoInfo?.sellerTags || []).map(x => x.text), stock: o.stockQuantity });
+    const e = { id, origin: String(r.headers.get('x-origin') || ''), condition: o.saleType === 'OLD' ? 'used' : 'new', brand: (ns.brandName || '').replace(/\(주\)/, '').trim() || null, manufacturer: (ns.manufacturerName || '').replace(/\(주\)/, '').trim() || null, year: null, images: imgs, text: t, specs: [], tags: (o.detailAttribute?.seoInfo?.sellerTags || []).map(x => x.text), stock: o.stockQuantity };
+    const old = prods.find(p => p.id === id);
+    if (old) { // 임시 항목: 스토어 사진·상세로 바꾸되, 직접 넣은 사양·연식·소재지/인도 줄은 남긴다
+      const keep = (old.text || '').split('\n').filter(l => /소재지|상차|운송비/.test(l) && !t.includes(l.trim()));
+      if (keep.length && !/소재지/.test(t)) e.text = (t + '\n' + keep.join('\n')).trim();
+      if (old.specs?.length) e.specs = old.specs; if (old.year) e.year = old.year;
+      e.brand = e.brand || old.brand; e.manufacturer = e.manufacturer || old.manufacturer; if (!e.tags.length) e.tags = old.tags || [];
+      for (const k of Object.keys(old)) delete old[k]; Object.assign(old, e);
+    } else prods.push(e);
   }
   n++; console.log('filled', id, imgs.length, 'imgs');
 }
