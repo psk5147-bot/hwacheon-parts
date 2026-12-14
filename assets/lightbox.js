@@ -8,7 +8,7 @@
   var srcs = imgs.map(function (im) { return im.getAttribute('src'); });
   var big = function (u) { return u.replace(/\?type=w\d+$/, ''); };
   var css = '.gal img{cursor:zoom-in}' +
-    '.lb{position:fixed;inset:0;z-index:9999;background:rgba(5,14,34,.96);display:none;font-family:"GmarketSans",sans-serif;font-weight:700}' +
+    '.lb{position:fixed;inset:0;z-index:9999;background:#050e22;display:none;font-family:"GmarketSans",sans-serif;font-weight:700}' +
     '.lb.on{display:block}' +
     '.lb .tr{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
     '.lb .tr::-webkit-scrollbar{display:none}' +

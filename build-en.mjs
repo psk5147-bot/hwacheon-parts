@@ -55,7 +55,7 @@ const card = i => `<article class="p">${i.imgs[0] ? `<img loading="lazy" src="${
 
 await fs.mkdir(`${OUT}/en`, { recursive: true });
 const urls = [];
-const write = async (f, html) => { if (/^m-\d+\.html$/.test(f) && html.includes('class="gal"') && !html.includes('lightbox.js')) html = html.replace('</body>', '<script src="/assets/lightbox.js?v=20261214a" defer></script></body>'); await fs.writeFile(`${OUT}/en/${f}`, html); urls.push(`${BASE}en/${f === 'index.html' ? '' : f}`); };
+const write = async (f, html) => { if (/^m-\d+\.html$/.test(f) && html.includes('class="gal"') && !html.includes('lightbox.js')) html = html.replace('</body>', '<script src="/assets/lightbox.js?v=20261214b" defer></script></body>'); await fs.writeFile(`${OUT}/en/${f}`, html); urls.push(`${BASE}en/${f === 'index.html' ? '' : f}`); };
 
 // product pages
 for (const i of items) {
