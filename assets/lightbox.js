@@ -1,5 +1,5 @@
 /* 상품 사진 크게 보기 (2026-12-14): 사진을 누르면 화면 가득, 좌우로 넘기기(스와이프), 두 손가락 확대, 닫기 버튼·바깥 누르면 닫힘.
-   작은 사진을 누르면 위 대표 사진도 그 사진으로 바뀜. build.mjs·build-en.mjs가 상품 페이지에 넣는다. */
+   맨 위 큰 사진은 항상 대표 사진(1번) 그대로. 작은 사진을 누르면 그 사진부터 크게 보기만 열리고, 닫으면 페이지는 원래대로(2026-12-15). build.mjs·build-en.mjs가 상품 페이지에 넣는다. */
 (function () {
   var g = document.querySelector('.gal'); if (!g) return;
   var imgs = [].slice.call(g.querySelectorAll('img')); if (!imgs.length) return;
@@ -35,9 +35,8 @@
   var load = function (i) { var im = tr.children[i] && tr.children[i].firstChild; if (im && !im.getAttribute('src')) im.src = im.dataset.src; };
   var show = function (i) { cur = (i + srcs.length) % srcs.length; [cur - 1, cur, cur + 1].forEach(function (k) { if (k >= 0 && k < srcs.length) load(k); }); ct.textContent = (cur + 1) + ' / ' + srcs.length; };
   var go = function (i, smooth) { show(i); tr.scrollTo({ left: cur * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); };
-  var setMain = function (i) { if (!i && imgs[0].getAttribute('src') === srcs[0]) return; imgs[0].src = srcs[i]; imgs.forEach(function (im, k) { if (k) im.style.outline = (srcs[k] === srcs[i] ? '3px solid #ffd23c' : ''); }); };
   var open = function (i) { last = document.activeElement; lb.classList.add('on'); document.body.classList.add('lbopen'); go(i, false); requestAnimationFrame(function () { go(i, false); }); x.focus(); };
-  var close = function () { lb.classList.remove('on'); document.body.classList.remove('lbopen'); setMain(cur); if (last && last.focus) last.focus(); };
+  var close = function () { lb.classList.remove('on'); document.body.classList.remove('lbopen'); if (last && last.focus) last.focus(); };
   var t; tr.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { var i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur) show(i); }, 60); }, { passive: true });
   x.onclick = close; pv.onclick = function () { go(cur - 1, true); }; nx.onclick = function () { go(cur + 1, true); };
   tr.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });
@@ -45,7 +44,7 @@
   window.addEventListener('resize', function () { if (lb.classList.contains('on')) go(cur, false); });
   imgs.forEach(function (im, i) {
     im.tabIndex = 0; im.setAttribute('role', 'button'); im.setAttribute('aria-label', (im.alt || '') + ' ' + T.open);
-    var act = function () { var k = i ? i : srcs.indexOf(imgs[0].getAttribute('src')); if (i) setMain(i); open(k < 0 ? 0 : k); };
+    var act = function () { open(i); };
     im.addEventListener('click', act);
     im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
   });

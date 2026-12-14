@@ -42,7 +42,7 @@ const GA4 = 'G-JWGMDG6QKZ';
 const GA_EV = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h.indexOf('sms:')===0){gtag('event','sms_click',{page:location.pathname});}else if(h.indexOf('pf.kakao.com')>-1){gtag('event','kakao_click',{page:location.pathname});}else if(h.indexOf('blog.naver.com')>-1||h.indexOf('instagram.com')>-1||h.indexOf('facebook.com')>-1){gtag('event','sns_click',{page:location.pathname,link:h});}});</script>`;
 const addGA = t => (t.includes("gtag('config','AW-10992718426');") && !t.includes(GA4)) ? t.replace("gtag('config','AW-10992718426');", `gtag('config','AW-10992718426');gtag('config','${GA4}');`).replace('</body>', GA_EV + '</body>') : t;
 // 상품 사진 크게 보기(라이트박스, 2026-12-14): 상품 페이지에 assets/lightbox.js를 붙인다
-const LB = '<script src="assets/lightbox.js?v=20261214b" defer></script>';
+const LB = '<script src="assets/lightbox.js?v=20261215a" defer></script>';
 const addLB = (f, t) => /^p-\d+\.html$/.test(f) && t.includes('class="gal"') ? t.replace(/<script src="assets\/lightbox\.js[^"]*" defer><\/script>/g, '').replace('</body>', LB + '</body>') : t;
 const inject = (f, t) => addLB(f, addGA(inject0(f, t)));
 const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261213e"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
