@@ -204,8 +204,8 @@ const uniq = a => [...new Map(a.map(i => [i.id, i])).values()];
 const rows = (await load()).filter(r => !HIDE_IDS.has((r.url.match(/products\/(\d+)/) || [])[1]));
 if (rows.length < 50) throw new Error('상품 수가 너무 적어 중단: ' + rows.length);
 const { items, latheItems, both, millItems, usedItems, accItems } = classify(rows);
-// 대표 사진은 매번 data/products.json 첫 사진을 따른다(2026-12-15): 스토어 사진을 바꿔 products.json이 갱신되면 목록·첫 화면 사진도 같이 바뀐다.
-for (const i of items) { if (enrich[i.id]?.images?.length) images[i.id] = enrich[i.id].images[0] + '?type=m510'; else await ensureImage(i.id, i.url); }
+// 목록 대표 사진은 images.json이 기준(따로 고른 대표 사진이 있는 상품이 있어서). 사진을 바꿀 땐 fill-images.mjs가 images.json도 같이 바꾼다.
+for (const i of items) { if (!images[i.id] && enrich[i.id]?.images?.length) images[i.id] = enrich[i.id].images[0] + '?type=m510'; else await ensureImage(i.id, i.url); }
 await wr('images.json', JSON.stringify(images));
 if (blog.length) await wr('data/blog.json', JSON.stringify(blog, null, 1));
 // 사진·상세가 아직 안 들어간 상품 목록. 비어 있지 않으면 맥에서 node fill-images.mjs 실행 후 커밋·푸시하면 채워진다.
