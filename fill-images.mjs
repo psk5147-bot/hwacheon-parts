@@ -20,8 +20,9 @@ let changed = 0;
 for (const id of [...new Set(ids)]) {
   const filled = images[id] && have.has(id);
   if (filled && NEW_ONLY) continue;
-  if (filled) await new Promise(res => setTimeout(res, 150)); // API에 몰아서 요청하지 않게
-  const r = await fetch(`${B}/v2/products/channel-products/${id}`, { headers: H });
+  if (filled) await new Promise(res => setTimeout(res, 400)); // API에 몰아서 요청하지 않게
+  let r; // 네이버 API 429(요청 많음)면 잠깐 쉬고 다시 시도
+  for (let t = 0; t < 5; t++) { r = await fetch(`${B}/v2/products/channel-products/${id}`, { headers: H }); if (r.status !== 429) break; await new Promise(res => setTimeout(res, 1500 * (t + 1))); }
   if (!r.ok) { console.log('skip', id, r.status); continue; }
   const o = (await r.json()).originProduct; if (!o) continue;
   const urls = [o.images?.representativeImage?.url, ...(o.images?.optionalImages || []).map(x => x.url)].filter(Boolean);
