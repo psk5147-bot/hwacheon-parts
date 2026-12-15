@@ -37,7 +37,7 @@ const items = [...new Map(rows.filter(p => p.id && (en[p.id] || (isUsed(p.name) 
   const c = en[p.id] || {}; const e = enrich[p.id] || {};
   const year = c.year || e.year || (p.name.match(/((?:19|20)\d\d)/) || [])[1] || '';
   const type = c.type || (/라우터/.test(p.name) ? 'CNC Router' : /보링/.test(p.name) ? 'Boring Machine' : /콤프|컴프/.test(p.name) ? 'Air Compressor' : /CNC선반|CUTEX/.test(p.name) ? 'CNC Lathe' : /선반/.test(p.name) ? 'Conventional Lathe' : /밀링/.test(p.name) ? 'Milling Machine' : 'Machining Center');
-  const imgs = (e.images && e.images.length ? e.images : (images[p.id] ? [images[p.id].replace(/\?type=.*$/, '')] : [])).slice(0, 8);
+  const imgs = (e.images && e.images.length ? e.images : (images[p.id] ? [images[p.id].replace(/\?type=.*$/, '')] : [])).slice(0, 10);
   return { ...p, title: c.title || `Used ${autoTitle(p.name)}`, type, brand: c.brand || '', year, specs: c.specs || [['Model', autoTitle(p.name)], ...(year ? [['Year', year]] : [])], curated: !!en[p.id], imgs, exVat: p.price / 1.1 };
 });
 const groupOrder = ['Vertical Machining Center', 'CNC Lathe', 'Conventional Lathe', 'Universal Milling Machine', 'Conventional Milling Machine', 'Bed Type Milling Machine', 'Milling Machine', 'CNC Horizontal Boring Machine', 'Boring Machine', 'CNC Router', 'Screw Air Compressor', 'Air Compressor'];
