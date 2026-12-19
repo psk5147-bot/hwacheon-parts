@@ -2,6 +2,7 @@
 // 스마트스토어 판매중 상품 목록(챗봇 동기화 주소, 읽기 전용)을 읽어 동적 페이지와 구글 피드를 다시 만든다.
 // 정적 가이드 페이지(guide*.html, faq.html, returns.html 등)는 건드리지 않는다.
 import fs from 'node:fs/promises';
+import { altLinks } from './build-sea.mjs'; // hreflang ko/en/vi/id/th
 
 const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
@@ -158,7 +159,7 @@ const orgLD = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name
   contactPoint: [{ '@type': 'ContactPoint', telephone: '+82-41-552-5147', contactType: 'customer service', availableLanguage: ['Korean'], hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } }, { '@type': 'ContactPoint', telephone: '+82-10-5424-6147', contactType: 'sales' }] };
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 const nav = `<header class="top"><div class="in"><a class="brand" href="index.html"><img src="assets/logo_96.png" alt="화천이티씨 로고" width="34" height="34">화천이티씨</a><a class="tcall" href="tel:0415525147">전화 문의</a></div><nav aria-label="주요 메뉴"><div class="in"><a href="lathe-parts.html">범용선반 부품</a><a href="milling-parts.html">범용밀링 부품</a><a href="models.html">모델별 부품</a><a href="used-machines.html">중고기계</a><a href="accessories.html">주변기기</a><a href="sell-machines.html">매입 문의</a><a href="catalog.html">전체 상품</a><a href="guides.html">부품 가이드</a><a href="faq.html">자주 묻는 질문</a><a href="${BLOG}" rel="noopener">블로그</a></div></nav></header>`;
-const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TEL} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · 표시 가격은 부가세 별도이며(스마트스토어 판매가는 부가세 포함) ${DATE} 기준입니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
+const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TEL} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · <a href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a> · <a href="id/" hreflang="id" lang="id">Bahasa Indonesia</a> · <a href="th/" hreflang="th" lang="th">ไทย</a> · 표시 가격은 부가세 별도이며(스마트스토어 판매가는 부가세 포함) ${DATE} 기준입니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
 
 const headExtra = (url, title, img, alt = '') => `<meta property="og:image" content="${esc(img || LOGO)}"><meta property="og:site_name" content="화천이티씨"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">${alt}`;
 function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = '', alt = '' }) {
@@ -257,7 +258,7 @@ const SOLD_N = '280대 이상'; // 스마트스토어 품절(판매완료) 중�
 const trustBox = `<div class="trust"><div><b>${SOLD_N}</b><span>판매완료한 중고 장비</span></div><div><b>2017년~</b><span>공작기계 부품·중고기계 영업</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중인 중고 장비</span></div><div><b>24시간</b><span>연중무휴 전화 상담</span></div></div><p class="note">판매완료 장비 목록은 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>`;
 await wr('used-machines.html', page({ path: 'used-machines.html', title: '중고 공작기계 중고 머시닝센터 중고선반 중고밀링 판매 | 화천이티씨',
   desc: `중고 머시닝센터(두산·화천·유지인트·하스), 중고 선반, 중고 밀링 등 ${usedItems.length}종 판매·매입. 연식·사양·가격과 스마트스토어 링크.`,
-  h1: '중고 공작기계 판매·매입', crumbs: [['중고기계', 'used-machines.html']], extraLD: [itemLD(usedItems)], img: images[newestUsed[0]?.id] || '', alt: `<link rel="alternate" hreflang="ko" href="${BASE}used-machines.html"><link rel="alternate" hreflang="en" href="${BASE}en/">`,
+  h1: '중고 공작기계 판매·매입', crumbs: [['중고기계', 'used-machines.html']], extraLD: [itemLD(usedItems)], img: images[newestUsed[0]?.id] || '', alt: altLinks(BASE),
   body: `<p class="lead">두산·화천·유지인트·하스 등 중고 머시닝센터와 중고 선반·밀링, 부대 설비를 판매하고 중고 공작기계 매입도 합니다(${DATE} 기준 ${usedItems.length}종, 매시간 자동 갱신). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>${trustBox}<h2 id="new">새로 들어온 장비</h2><div class="grid">${newestUsed.slice(0, 3).map(card).join('')}</div>${bar(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}${grouped(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}<h2>중고 공작기계 매입</h2><div class="box">사용 중이거나 유휴 상태인 중고 공작기계(머시닝센터, 선반, 밀링 등) 매입 문의를 받습니다. 기종, 연식, 현재 상태 사진을 보내 주세요.<br><b>${TEL}</b></div>` }));
 
 // 주변기기
