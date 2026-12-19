@@ -70,6 +70,8 @@ let images = {};
 try { images = JSON.parse(await fs.readFile(`${OUT}/images.json`, 'utf8')); } catch { images = {}; }
 let enrich = {};
 try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
+// 사양표 보강(2026-12-19): rows = 스마트스토어 설명에 적힌 적용 기종 등, maker = 제조사 공개 자료 기준 사양(출처 포함)
+let specExtra = {}; try { specExtra = JSON.parse(await fs.readFile(`${OUT}/data/spec-extra.json`, 'utf8')); } catch { specExtra = {}; }
 let feedImgOverride = {}; try { feedImgOverride = JSON.parse(await fs.readFile(`${OUT}/data/feed-image-overrides.json`, 'utf8')); } catch { feedImgOverride = {}; } // 머천트센터 500x500 미만 대표이미지 대체
 
 // 네이버 블로그 최신 글(공개 RSS, 읽기 전용). 못 받으면 지난번에 받아 둔 data/blog.json을 그대로 쓴다.
@@ -374,14 +376,16 @@ for (const i of itemsAll) {
   const rel = itemsAll.filter(o => o.id !== i.id && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6);
   const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceText(o)}</li>`).join('')}</ul>` : '';
   const specRows = [...(brand ? [['브랜드·제조사', brand]] : []), ...(yr && c === 'used' ? [['연식', yr + '년']] : []), ['상태', c === 'used' ? '중고' : '신품'], ...(place || c === 'used' ? [['소재지', place || '문의 (장비별로 보관 장소가 다릅니다)']] : []), ...(deliv ? [['인도 조건', deliv]] : []), ...sp.filter(([a]) => !/제조사|제조일자|제조연도|^브랜드$/.test(a) && !(yr && c === 'used' && /^연식$/.test(a)))];
-  const specTable = `<table class="spec"><tbody>${specRows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
+  const ex = specExtra[i.id] || {}; { const have = new Set(specRows.map(([a]) => a)); for (const r of (ex.rows || [])) if (!have.has(r[0])) { specRows.push(r); have.add(r[0]); } }
+  const mk = ex.maker && ex.maker.rows && ex.maker.rows.length ? ex.maker : null;
+  const specTable = `<table class="spec"><tbody>${specRows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` + (mk ? `<h3>제조사 공개 사양</h3><table class="spec"><tbody>${mk.rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="note">출처: ${(mk.src || []).map(([n, u]) => `<a href="${esc(u)}" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}. ${mk.note ? esc(mk.note) + ' ' : ''}같은 모델의 공개 자료 기준이며, 실제 장비는 연식·옵션에 따라 다를 수 있어 명판과 현장 확인이 우선입니다.</p>` : '');
   const fallback = c === 'used' ? `<p>${esc(i.title)} 판매 안내입니다. 연식·사양·현재 상태와 시운전 가능 여부는 문의해 주세요. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>`
     : k === 'lathe' || k === 'mill' ? `<p>${esc(i.title)}입니다. 화천기계 ${k === 'lathe' ? '범용선반' : '범용밀링'}용 A/S 부품이며 모델과 호기에 맞는지 기계 명판 사진으로 확인해 드립니다.</p>` : `<p>${esc(i.title)} 판매 안내입니다. 사양과 설치 조건은 문의해 주세요.</p>`;
   const detail = (e.text && e.text.length > 80) ? bodyText(e.text) : fallback;
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: i.title, sku: i.id, ...(model ? { mpn: model } : {}), ...(imgs.length ? { image: imgs } : {}), description: desc,
     ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', category: kindLabel[k],
     ...((model || (sp.find(([a]) => /^모델명?$/.test(a)) || [])[1]) ? { model: model || sp.find(([a]) => /^모델명?$/.test(a))[1] } : {}), ...(yr && c === 'used' ? { productionDate: String(yr) } : {}),
-    additionalProperty: specRows.filter(([a]) => !/^브랜드·제조사$|^상태$/.test(a)).slice(0, 15).map(([a, b]) => ({ '@type': 'PropertyValue', name: a, value: String(b) })),
+    additionalProperty: [...specRows, ...(mk ? mk.rows : [])].filter(([a]) => !/^브랜드·제조사$|^상태$/.test(a)).slice(0, 15).map(([a, b]) => ({ '@type': 'PropertyValue', name: a, value: String(b) })),
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}p-${i.id}.html`, priceCurrency: 'KRW', price: String(i.price), priceValidUntil: until, availability: 'https://schema.org/InStock',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: String(i.price), priceCurrency: 'KRW', valueAddedTaxIncluded: true },
       ...(place ? { availableAtOrFrom: { '@type': 'Place', name: place, ...(/아산매장/.test(place) ? { address: { '@type': 'PostalAddress', streetAddress: '휴대길 167, 101동', addressLocality: '아산시 배방읍', addressRegion: '충청남도', addressCountry: 'KR' } } : {}) } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
