@@ -73,6 +73,8 @@ let enrich = {};
 try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
 // 사양표 보강(2026-12-19): rows = 스마트스토어 설명에 적힌 적용 기종 등, maker = 제조사 공개 자료 기준 사양(출처 포함)
 let specExtra = {}; try { specExtra = JSON.parse(await fs.readFile(`${OUT}/data/spec-extra.json`, 'utf8')); } catch { specExtra = {}; }
+// 신품 부품 상세 맨 위 질문·답(2026-12-20, 플레이북 1번 질문형 글): data/part-qa.json. 없는 신품 부품은 상품명·가격으로 기본 질문·답을 만든다.
+let partQA = {}; try { partQA = JSON.parse(await fs.readFile(`${OUT}/data/part-qa.json`, 'utf8')).items || {}; } catch { partQA = {}; }
 let feedImgOverride = {}; try { feedImgOverride = JSON.parse(await fs.readFile(`${OUT}/data/feed-image-overrides.json`, 'utf8')); } catch { feedImgOverride = {}; } // 머천트센터 500x500 미만 대표이미지 대체
 
 // 네이버 블로그 최신 글(공개 RSS, 읽기 전용). 못 받으면 지난번에 받아 둔 data/blog.json을 그대로 쓴다.
@@ -362,6 +364,16 @@ const kindLabel = { used: '중고 공작기계·장비', lathe: '화천 범용�
 const kindPage = { used: 'used-machines.html', lathe: 'lathe-parts.html', mill: 'milling-parts.html', acc: 'accessories.html' };
 const today = new Date(kst.getTime()); const until = new Date(today.getTime() + 30 * 86400000).toISOString().slice(0, 10);
 const productPages = [];
+const qaOf = (i, k) => {
+  const pt = priceText(i).replace(/ \((.+)\)$/, '');
+  const a3 = i.price >= 1000 ? `홈페이지 표시 가격은 ${pt}(부가세 별도)${/부터$/.test(pt) ? '예요' : '이에요'}.` : '가격은 전화나 스마트스토어로 문의해 주세요.';
+  const c = partQA[i.id]; if (c) return { q: c.q, a: `${c.a} ${a3}` };
+  const ms = modelOf(i.name), kind = k === 'mill' ? '범용밀링' : '범용선반', nm = short(i).replace(/\s*(HL\s?\d{3}용?|\d{3}용)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return { q: `${nm}, 제 화천 ${kind}에 맞나요?`, a: `${ms.length ? `화천 ${kind} ${ms.join('·')}용` : `화천기계 ${kind}용`} 신품 A/S 부품이에요. 맞는지 헷갈리면 기계 명판 사진과 기존 부품 사진을 보내 주시면 확인해 드려요. ${a3}` };
+};
+const QA_STYLE = 'background:#f3f6fb;border:1px solid #dfe5f1;border-left:5px solid #002464;border-radius:12px;padding:14px 16px;margin:6px 0 18px';
+const qaHtml = x => `<section class="qa" style="${QA_STYLE}" aria-label="자주 묻는 질문"><h2 style="font-size:19px;margin:0 0 8px">Q. ${esc(x.q)}</h2><p style="margin:0;line-height:1.7">${esc(x.a)}</p></section>`;
+const qaLD = (x, url) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', url, mainEntity: [{ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }] });
 
 for (const i of itemsAll) {
   const e = E(i), k = kindOf(i), c = cond(i), brand = brandOf(i), model = modelOfItem(i);
@@ -390,9 +402,10 @@ for (const i of itemsAll) {
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}p-${i.id}.html`, priceCurrency: 'KRW', price: String(i.price), priceValidUntil: until, availability: 'https://schema.org/InStock',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: String(i.price), priceCurrency: 'KRW', valueAddedTaxIncluded: true },
       ...(place ? { availableAtOrFrom: { '@type': 'Place', name: place, ...(/아산매장/.test(place) ? { address: { '@type': 'PostalAddress', streetAddress: '휴대길 167, 101동', addressLocality: '아산시 배방읍', addressRegion: '충청남도', addressCountry: 'KR' } } : {}) } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
-  const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
+  const qa = c !== 'used' && (k === 'lathe' || k === 'mill' || partQA[i.id]) ? qaOf(i, k) : null;
+  const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enIds.has(i.id) ? `<link rel="alternate" hreflang="ko" href="${BASE}p-${i.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/m-${i.id}.html">` : '',
-    body: `<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 별도 (부가세 포함 ' + won(i.price) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
+    body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 별도 (부가세 포함 ' + won(i.price) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id], yr: c === 'used' ? yr : '', place: place || '', model: model || '' });
 }

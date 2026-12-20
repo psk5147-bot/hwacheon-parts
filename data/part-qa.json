@@ -1,0 +1,485 @@
+{
+ "_about": "신품 부품 상세 페이지 맨 위 질문·답 (2026-12-20, 플레이북 1번 질문형 글). 질문 1개 + 답 2문장은 각 스마트스토어 상품 설명에 적힌 내용으로만 썼고, 세 번째 문장(가격)은 빌드할 때 그 페이지에 표시되는 가격으로 자동으로 붙음. 여기 없는 신품 부품은 상품명·가격으로 만든 기본 질문·답이 들어감.",
+ "items": {
+  "10042656320": {
+   "q": "화천 HL460 선반 오버사이즈 방진구는 몇 파이까지 잡나요?",
+   "a": "HL460 오버사이즈 방진구는 130~280파이를 잡아요(기본사이즈 메탈은 38~130파이). HL460용은 공장 재고가 없을 때가 많아 주문 제작이면 10일 정도 걸려요.",
+   "q_en": "What diameter range does the HL460 oversize steady rest hold?",
+   "a_en": "The HL460 oversize steady rest holds 130 to 280 mm (the standard metal type holds 38 to 130 mm). HL460 steady rests are often made to order, which takes about 10 days."
+  },
+  "10042669038": {
+   "q": "화천 HL580 선반 오버사이즈 방진구는 몇 파이까지 잡나요?",
+   "a": "HL580 오버사이즈 방진구는 150~300파이를 잡아요(기본사이즈 메탈은 40~190파이). 기본사이즈가 필요하면 따로 문의해 주세요.",
+   "q_en": "What diameter range does the HL580 oversize steady rest hold?",
+   "a_en": "The HL580 oversize steady rest holds 150 to 300 mm (the standard metal type holds 40 to 190 mm). Ask us if you need the standard size."
+  },
+  "10042676124": {
+   "q": "화천 HL720 선반 오버사이즈 방진구는 벌림 사이즈가 얼마인가요?",
+   "a": "HL720용 오버사이즈 롤러타입 방진구는 벌림 279~431이에요. 화천 범용선반 방진구는 모든 기종 갖춰 두고 있어요.",
+   "q_en": "What is the opening range of the HL720 oversize steady rest?",
+   "a_en": "The HL720 oversize roller steady rest opens from 279 to 431 mm. We keep steady rests for every Hwacheon lathe model."
+  },
+  "10042683673": {
+   "q": "화천 HL950 대형 선반에 맞는 방진구가 있나요?",
+   "a": "네, HL950용 오버사이즈 고정방진구 롤러타입 신품이 있어요. 상품 사진은 HL580용이고, 방진구는 모든 기종 갖춰 두고 있어요.",
+   "q_en": "Do you have a steady rest for the Hwacheon HL950 lathe?",
+   "a_en": "Yes, this is a new oversize fixed roller steady rest made for the HL950. The photos show the HL580 type, and we keep steady rests for every model."
+  },
+  "10042785291": {
+   "q": "화천 선반 공구대(툴포스트)만 따로 살 수 있나요?",
+   "a": "네, 화천 범용선반 공구대 신품을 모든 기종 갖춰 두고 있어요. 공구대 볼트는 별도라 필요하면 같이 주문해 주세요.",
+   "q_en": "Can I buy just the tool post for a Hwacheon lathe?",
+   "a_en": "Yes, we keep new tool posts for every Hwacheon lathe model; tell us your model. Tool post bolts are sold separately."
+  },
+  "10042845144": {
+   "q": "화천 선반 공구대 볼트는 기종마다 다른가요?",
+   "a": "네, 길이가 달라서 HL460용은 짧고 HL580용은 길어요. 볼트 머리는 12mm로 같고 HL380용만 10mm이며, 12개(1세트)로 주문하면 무료배송이에요.",
+   "q_en": "Are tool post bolts different for each Hwacheon lathe?",
+   "a_en": "Yes, the length differs: HL460 bolts are short and HL580 bolts are long. The bolt head is 12 mm on all of them except the HL380, which uses 10 mm."
+  },
+  "10298166956": {
+   "q": "화천 HL460 선반 체인지기어 36T 있나요?",
+   "a": "네, 화천 HL460용 36T 체인지기어 신품이에요. 맞는지 헷갈리면 기존 기어 사진을 보내 주세요.",
+   "q_en": "Do you have a 36-tooth change gear for the Hwacheon HL460?",
+   "a_en": "Yes, this is a new 36T change gear for the HL460. If you are not sure, send us a photo of your old gear."
+  },
+  "11271790339": {
+   "q": "선반 나사변환명판이 닳아서 안 보이는데 새로 살 수 있나요?",
+   "a": "네, 화천 범용선반 HL580·HL720용 나사변환명판이 있어요. 그 외 기종은 따로 문의해 주세요.",
+   "q_en": "My lathe's threading chart plate is worn out. Can I get a new one?",
+   "a_en": "Yes, we have thread change plates for the Hwacheon HL580 and HL720. Ask us for other models."
+  },
+  "11271871346": {
+   "q": "화천 선반 스위치명판(전기명판)만 살 수 있나요?",
+   "a": "네, 화천 범용선반 스위치명판이고 사진은 HL720용이에요. 그 외 기종은 따로 문의해 주세요.",
+   "q_en": "Can I buy just the switch name plate for a Hwacheon lathe?",
+   "a_en": "Yes, this is the electrical switch plate for Hwacheon lathes; the photo shows the HL720 plate. Ask us for other models."
+  },
+  "11351045862": {
+   "q": "화천 선반 헤드 쪽 명판을 한꺼번에 바꿀 수 있나요?",
+   "a": "네, 헤드스톡 쪽 명판 8개 세트(신형타입)예요. HL460용과 HL630·HL720용이 있어요.",
+   "q_en": "Can I replace all the headstock name plates on a Hwacheon lathe at once?",
+   "a_en": "Yes, this is a set of 8 headstock plates for new-type Hwacheon lathes. There are versions for the HL460 and for the HL630 and HL720."
+  },
+  "11382125822": {
+   "q": "선반 크로스(전후이송) 스크류가 헐거운데 통째로 바꿀 수 있나요?",
+   "a": "네, 전후이송(크로스) 스크류너트를 아세이로 팔아서 간편하게 바꿀 수 있어요. 화천 선반 모든 모델 갖춰 두고 있고 사진은 HL580용이에요.",
+   "q_en": "Can I replace the whole cross slide screw and nut on a Hwacheon lathe?",
+   "a_en": "Yes, the cross feed screw and nut come as one assembly, so replacement is simple. We keep them for all Hwacheon lathe models; the photo shows the HL580."
+  },
+  "11432622279": {
+   "q": "화천 선반 스타트레버는 어떻게 바꾸나요?",
+   "a": "아세이로 되어 있어서 안쪽 스냅링만 빼고 축 밖으로 밀어낸 뒤 역순으로 끼우면 돼요. HL460·HL580용이고 그 외 기종은 문의해 주세요.",
+   "q_en": "How do I replace the start lever on a Hwacheon lathe?",
+   "a_en": "It comes as an assembly: remove the inner snap ring, slide the old unit off the shaft and fit the new one in reverse order. It fits the HL460 and HL580; ask us for other models."
+  },
+  "11535466500": {
+   "q": "화천 HL380 선반 나사가공용 45T 체인지기어 있나요?",
+   "a": "네, HL380용 45T 체인지기어 신품이고 나사가공에 필요한 기어예요. 그 외 체인지기어는 문의해 주세요.",
+   "q_en": "Do you have the 45-tooth threading change gear for the Hwacheon HL380?",
+   "a_en": "Yes, this is a new 45T change gear for thread cutting on the HL380. Ask us for other change gears."
+  },
+  "11852878048": {
+   "q": "공구대가 90도에서 딱 안 서는데 어떤 부품을 바꾸나요?",
+   "a": "공구대를 돌릴 때 90도를 잡아 주는 노치세트를 보세요. 오래 쓰면 닳는 소모품이고 화천 HL460 선반부터 공용이에요.",
+   "q_en": "My tool post no longer locks at 90 degrees. Which part should I replace?",
+   "a_en": "Check the notch set, which holds the tool post at each 90 degree position. It is a wear part and is common to Hwacheon lathes from the HL460 upward."
+  },
+  "11886384298": {
+   "q": "화천 선반 왕복대 이송 피니온기어만 따로 살 수 있나요?",
+   "a": "네, 랙기어와 맞물려 왕복대를 움직이는 피니온기어 신품이에요. 모든 기종 갖춰 두고 있고 랙기어는 따로 문의해 주세요.",
+   "q_en": "Can I buy just the carriage pinion gear for a Hwacheon lathe?",
+   "a_en": "Yes, this is the new pinion that meshes with the rack to move the carriage. We keep it for all models; ask us about the rack separately."
+  },
+  "11957360883": {
+   "q": "화천 HL580 선반 속도변환기어를 세트로 살 수 있나요?",
+   "a": "네, HL580용 속도변환기어세트예요. 낱개 부품이나 다른 기종은 따로 문의해 주세요.",
+   "q_en": "Can I buy the headstock speed change gears for the HL580 as a set?",
+   "a_en": "Yes, this is the speed change gear set for the HL580. Ask us for single gears or other models."
+  },
+  "12233418230": {
+   "q": "화천 HL580 선반 심압대 감속기어 있나요?",
+   "a": "네, HL580용 심압대 감속장치 기어예요. 그 외 기종은 따로 문의해 주세요.",
+   "q_en": "Do you have the tailstock reduction gears for the Hwacheon HL580?",
+   "a_en": "Yes, this is the tailstock reduction gear set for the HL580. Ask us for other models."
+  },
+  "12397057484": {
+   "q": "선반 왕복대(에어프론) 와이퍼만 바꿀 수 있나요?",
+   "a": "네, 왕복대 와이퍼 4가지로 된 세트예요. 사진은 HL580용이고 다른 기종은 문의해 주세요.",
+   "q_en": "Can I replace just the carriage way wipers on a Hwacheon lathe?",
+   "a_en": "Yes, this is the 4-piece carriage (apron) wiper set. The photo shows the HL580 set; ask us for other models."
+  },
+  "12534381308": {
+   "q": "선반 하프너트 살 때 미리타입이랑 인치타입 중 뭘 사야 하나요?",
+   "a": "내 선반이 어느 쪽인지 먼저 보세요, 장비 80% 이상이 미리타입이에요. 하프너트는 한 덩어리로 발송돼서 설치할 때 반으로 잘라 써야 해요.",
+   "q_en": "Should I buy the metric or the inch half nut?",
+   "a_en": "Check which type your lathe uses first; over 80% of machines are metric. The half nut ships as one solid piece, and you cut it in half when you fit it."
+  },
+  "12677744456": {
+   "q": "선반 절삭유 배관만 따로 살 수 있나요?",
+   "a": "네, 선반용 절삭유 배관 세트가 있고 사진은 HL580용이에요. 기종에 따라 파이프 길이가 다를 수 있어 주문 전에 문의해 주세요.",
+   "q_en": "Can I buy just the coolant piping for a Hwacheon lathe?",
+   "a_en": "Yes, this is the lathe coolant piping set; the photo shows the HL580 set. Pipe length can differ by model, so ask us before ordering."
+  },
+  "12703489142": {
+   "q": "구형 녹색 화천 선반에도 이 자동이송 레버축이 맞나요?",
+   "a": "아니요, 이 레버축은 곤색 도색 신형 화천 선반용이고 녹색 구형과는 섞어 쓰지 않는 걸로 알고 있어요. 사진은 HL460용이고 사이즈 측정 사진이 있으니 기존 축과 비교해 보세요.",
+   "q_en": "Does this feed lever shaft fit the old green Hwacheon lathes?",
+   "a_en": "No, it is for new-type Hwacheon lathes painted navy blue, and as far as we know it does not interchange with the old green type. The photos show the HL460 shaft with measurements, so compare them with yours."
+  },
+  "13010806307": {
+   "q": "화천 선반 와이퍼를 한꺼번에 다 바꾸려면 뭘 사야 하나요?",
+   "a": "와이퍼 풀세트 하나면 돼요, 왕복대 4개·심압대 4개·공구대 1개·크로스 1개가 들어 있어요. 사진은 HL460용이고 다른 기종은 문의해 주세요.",
+   "q_en": "What do I need to replace every wiper on a Hwacheon lathe?",
+   "a_en": "One full wiper set: carriage 4 pieces, tailstock 4 pieces, tool post 1 piece and cross slide 1 piece. The photo shows the HL460 set; ask us for other models."
+  },
+  "13412791029": {
+   "q": "선반 척 후렌지는 받아서 바로 달 수 있나요?",
+   "a": "후렌지는 척 내경보다 살짝 크게 만들어서, 먼저 장착하고 척 내경을 잰 뒤 1~2mm 작게 가공해서 달면 돼요. HL380용 9인치 연동척 후렌지만 연마까지 된 상태(45C)로 나가서 따로 가공할 필요가 없어요.",
+   "q_en": "Can I fit the chuck back plate straight away?",
+   "a_en": "The spigot is made slightly over size: mount the flange, measure the chuck bore and turn the spigot 1 to 2 mm smaller. Only the HL380 9 inch flange ships ground (S45C) and needs no machining."
+  },
+  "13502860028": {
+   "q": "화천 HL460 선반 체인지기어 71T 있나요?",
+   "a": "네, HL460용 71T 체인지기어 신품이에요. 맞는지 헷갈리면 기존 기어 사진을 보내 주세요.",
+   "q_en": "Do you have a 71-tooth change gear for the Hwacheon HL460?",
+   "a_en": "Yes, this is a new 71T change gear for the HL460. If you are not sure, send us a photo of your old gear."
+  },
+  "13629668446": {
+   "q": "화천 HL460x1000 선반 리드스크류는 받아서 바로 끼울 수 있나요?",
+   "a": "32mm 정품 A/S 리드스크류인데, 앞쪽 끝은 쓰시는 기계에 맞춰 드릴 가공이 필요해요. 주문 전에 기계 명판과 기존 리드스크류 양쪽 끝 사진을 보내 주세요.",
+   "q_en": "Can the HL460x1000 lead screw be fitted as it comes?",
+   "a_en": "It is a genuine 32 mm lead screw, but the front end has to be drilled to suit your machine. Send photos of the nameplate and both ends of your old screw before ordering."
+  },
+  "13643344752": {
+   "q": "선반 브레이크 마스터실린더에 연결하는 파이프도 파나요?",
+   "a": "네, 마스터실린더 연결용 동관파이프 니플세트예요. 맞는지 헷갈리면 기계 명판 사진과 기존 부품 사진을 보내 주세요.",
+   "q_en": "Do you sell the brake pipe for the lathe master cylinder?",
+   "a_en": "Yes, this is the copper pipe and nipple set that connects to the brake master cylinder. If you are not sure, send photos of the nameplate and the old part."
+  },
+  "13655582929": {
+   "q": "공구대 고정 T너트는 기종마다 다른가요?",
+   "a": "아니요, 화천 선반 모든 모델에 똑같이 맞아요. M12 볼트 규격이에요.",
+   "q_en": "Is the tool post T-nut different for each lathe model?",
+   "a_en": "No, the same part fits every Hwacheon lathe model. It takes an M12 bolt."
+  },
+  "13746265001": {
+   "q": "선반이 충돌한 뒤 헤드 기어박스 축도 바꿔야 하나요?",
+   "a": "충돌이 나면 A축·B축 세트를 1543, 1575 기어와 같이 바꿔야 할 때가 많아요. 사진은 HL460용이고 기종마다 규격·가격이 달라 그 외 기종은 문의해 주세요.",
+   "q_en": "Do the headstock shafts need replacing after a crash?",
+   "a_en": "After a crash the A and B shaft set usually has to be replaced together with gears 1543 and 1575 (sold separately). The photos show the HL460 set; size and price differ by model, so ask us for others."
+  },
+  "13756092268": {
+   "q": "공구대 이송핸들은 아무 화천 선반에나 맞나요?",
+   "a": "네, 화천 범용선반 전 기종 공용이에요. 그립(볼핸들)까지 달려 있어서 바로 바꿔 달 수 있어요.",
+   "q_en": "Does this compound feed handle fit any Hwacheon lathe?",
+   "a_en": "Yes, it is common to all Hwacheon lathe models. The ball grip is already fitted, so it is ready to install."
+  },
+  "13912912063": {
+   "q": "HL720 심압대를 손으로 밀기 힘든데 이동장치를 달 수 있나요?",
+   "a": "네, 핸들을 돌려 심압대를 베드 따라 옮기는 이동장치 풀세트(본체·피니언 기어·핸들)예요. HL720용이고 발주 후 5일 안에 나가며, 그 외 기종은 문의해 주세요.",
+   "q_en": "Is there a way to move the heavy HL720 tailstock without pushing it?",
+   "a_en": "Yes, this full set (body, pinion gear and handle) lets you move the tailstock along the bed by turning a handle. It fits the HL720 and ships within 5 days of order; ask us for other models."
+  },
+  "13931224826": {
+   "q": "화천 HL580 하프너트 브라켓이 깨졌는데 브라켓만 살 수 있나요?",
+   "a": "네, HL580용 통 브라켓 1개이고 하프너트(황동너트)는 별도예요. 한 덩어리로 발송돼서 설치할 때 반으로 잘라 쓰고, 국산이에요.",
+   "q_en": "My HL580 half nut bracket is cracked. Can I buy just the bracket?",
+   "a_en": "Yes, this is one solid bracket for the HL580; the brass half nuts are sold separately. It ships uncut, you cut it in half when fitting, and it is made in Korea."
+  },
+  "9042280329": {
+   "q": "화천 선반 브레이크 마스터실린더에는 무슨 오일을 넣나요?",
+   "a": "꼭 DOT3 브레이크오일을 넣으세요, 유압유를 넣으면 고장 나요. 화천·남선 범용선반용이고, 보낼 때 오일 교체와 에어빼기 설명서를 같이 넣어 드려요.",
+   "q_en": "What fluid goes in the Hwacheon lathe brake master cylinder?",
+   "a_en": "Use DOT3 brake fluid only; hydraulic oil will damage it. It fits Hwacheon and Nam Sun lathes and ships with a bleeding instruction sheet (in Korean)."
+  },
+  "9042297715": {
+   "q": "선반 브레이크 캘리퍼만 바꾸면 되나요, 마스터실린더도 같이 바꿔야 하나요?",
+   "a": "오일이 탁하거나 오염됐다면 두 부품 고무 파킹이 같이 상했을 가능성이 커서 같이 바꾸는 게 보통이에요. 이 캘리퍼(은색)는 화천·남선 범용선반과 그 외 메이커 범용선반용이에요.",
+   "q_en": "Should I replace the brake caliper alone or with the master cylinder?",
+   "a_en": "If the brake fluid is cloudy or dirty, the rubber seals in both parts are probably worn, so they are usually replaced together. This silver caliper fits Hwacheon, Nam Sun and other makers' lathes using the same type."
+  },
+  "9075218802": {
+   "q": "화천 선반 브레이크 패드는 몇 개 들어 있나요?",
+   "a": "2개 1세트예요. 화천 범용선반 전 기종과 남선 범용선반에 맞고, 다른 선반도 캘리퍼 모양이 같으면 쓸 수 있어요.",
+   "q_en": "How many brake pads come in a set?",
+   "a_en": "A set is 2 pads. They fit all Hwacheon and Nam Sun lathes, and other lathes whose caliper looks the same as in our photos."
+  },
+  "9133917499": {
+   "q": "선반 작업등 전구는 어떤 걸 끼우나요?",
+   "a": "베이스 E26 규격이라 형광등이나 LED등 중 원하는 걸 사서 돌려 끼우면 돼요. 화천·남선 범용선반과 밀링에 쓰는 작업등이에요.",
+   "q_en": "What bulb does this machine work lamp take?",
+   "a_en": "It has an E26 base, so you can screw in a fluorescent or LED bulb of your choice. The lamp fits Hwacheon and Nam Sun lathes and milling machines."
+  },
+  "9161235187": {
+   "q": "화천 HL580 선반 50T 체인지기어는 구형·신형이 다른가요?",
+   "a": "네, HL580용 50T는 구형과 신형이 있어요. 기존 기어 사진을 보내 주시면 맞는 쪽으로 보내 드려요.",
+   "q_en": "Is the HL580 50-tooth change gear different on old and new lathes?",
+   "a_en": "Yes, there are old and new types of the HL580 50T gear. Send us a photo of your old gear and we will send the matching type."
+  },
+  "9211664237": {
+   "q": "화천 선반 공구대를 통째로 바꾸고 싶은데 풀세트가 있나요?",
+   "a": "네, 공구대까지 들어간 공구대 아세이 풀세트 신품이에요. 화천 범용선반 모든 기종 갖춰 두고 있으니 기종을 알려 주세요.",
+   "q_en": "Can I replace the whole tool post assembly on a Hwacheon lathe?",
+   "a_en": "Yes, this is a new complete tool post assembly including the tool post. We keep it for every Hwacheon lathe model; tell us yours."
+  },
+  "9359760153": {
+   "q": "공구대 스크류너트는 화천 선반 기종 상관없이 맞나요?",
+   "a": "네, 화천 선반 공용 부품이에요. 아세이로 되어 있어 간편하게 바꿀 수 있어요.",
+   "q_en": "Does the compound slide screw and nut fit every Hwacheon lathe?",
+   "a_en": "Yes, it is common to all Hwacheon lathes. It comes as an assembly, so it is easy to replace."
+  },
+  "9376543539": {
+   "q": "공구대 핸들 10mm·12mm·14mm는 뭘 기준으로 고르나요?",
+   "a": "핸들 길이가 아니라 끼우는 사각부 크기예요. 기존 핸들 사각부를 재서 같은 규격을 고르세요.",
+   "q_en": "How do I choose between the 10, 12 and 14 mm tool post handles?",
+   "a_en": "The size is the square socket, not the handle length. Measure the square on your old handle and choose the same size."
+  },
+  "9526498500": {
+   "q": "화천 선반 속도변환명판만 살 수 있나요?",
+   "a": "네, HL460·HL580용 속도변환명판이 있어요. 그 외 기종은 따로 문의해 주세요.",
+   "q_en": "Can I buy just the speed change plate for a Hwacheon lathe?",
+   "a_en": "Yes, we have speed change plates for the HL460 and HL580. Ask us for other models."
+  },
+  "9530057239": {
+   "q": "선반 절삭유펌프는 220V, 380V 중 뭘 사야 하나요?",
+   "a": "220V·380V 겸용 모터라 하나로 둘 다 쓸 수 있어요. 연결 전에 뚜껑 안쪽 결선도를 꼭 확인하세요.",
+   "q_en": "Which voltage coolant pump do I need for my lathe?",
+   "a_en": "The motor is dual-voltage, 220 V and 380 V, so one pump covers both. Check the wiring diagram inside the terminal cover before connecting."
+  },
+  "9648487191": {
+   "q": "선반이 가공 중 충돌했는데 어떤 기어가 제일 많이 상하나요?",
+   "a": "충돌이나 끼임이 생기면 이 속도변환기어세트가 가장 많이 손상돼요. HL460·HL580·HL720용이고 A축·B축은 따로 사셔야 해요.",
+   "q_en": "Which gears are most often damaged when a lathe crashes?",
+   "a_en": "These speed change gears are the ones most often damaged by a crash or jam. The set fits the HL460, HL580 and HL720; the A and B shafts are sold separately."
+  },
+  "9648495428": {
+   "q": "기계 수평 맞추는 레벨링 블록은 한 개 가격인가요?",
+   "a": "네, 1개당 가격이에요. 장비 바닥에 놓고 수평을 맞추는 블록이에요.",
+   "q_en": "Is the leveling block price for one piece?",
+   "a_en": "Yes, the price is per piece. The block goes under the machine base to level it."
+  },
+  "9695469065": {
+   "q": "화천 선반 안전커버세트는 뭐가 들어 있고 언제 받나요?",
+   "a": "척커버(후렌지 포함)·백커버·슬라이드형 공구대커버 세트이고, 주문 후 제작해서 결제 후 영업일 14일 안에 보내요. 전기장치는 별도 옵션이고 HL380·HL460·HL580·HL720 기종마다 가격이 달라요.",
+   "q_en": "What is in the lathe safety cover set and when does it ship?",
+   "a_en": "It is a chuck cover with flange, a back cover and a sliding tool post cover, made to order and shipped within 14 business days. The electrical interlock is an extra option, and the price differs for the HL380, HL460, HL580 and HL720."
+  },
+  "9795195236": {
+   "q": "화천 HL460 선반 속도변환기어세트에는 어떤 기어가 들어 있나요?",
+   "a": "HL460용 세트로 1574, 1517, 1578, 1577 기어예요. 낱개 부품이나 다른 기종은 따로 문의해 주세요.",
+   "q_en": "Which gears are in the HL460 speed change gear set?",
+   "a_en": "The HL460 set has gears 1574, 1517, 1578 and 1577. Ask us for single gears or other models."
+  },
+  "10233665498": {
+   "q": "화천 밀링 X축·Y축 핸들에 볼트·그립도 들어 있나요?",
+   "a": "아니요, 사진에 있는 와샤·볼트·그립은 빠져 있어요. 화천 범용밀링 X·Y축 이송핸들이에요.",
+   "q_en": "Do the X and Y milling handles come with the bolt and grip?",
+   "a_en": "No, the washer, bolt and grip shown in the photo are not included. These are the X and Y axis handles for Hwacheon milling machines."
+  },
+  "10298103692": {
+   "q": "밀링 스타트레버를 바꾸면 전기 배선을 새로 해야 하나요?",
+   "a": "아니요, 리미트스위치와 전기장치까지 들어 있어서 기존 전선을 그대로 연결하면 돼요. 화천 범용밀링용 스타트레버 아세이예요.",
+   "q_en": "Do I need to rewire when I replace the milling start lever?",
+   "a_en": "No, the limit switch and electrical parts are included, so you connect the existing wires as they are. It is the start lever assembly for Hwacheon milling machines."
+  },
+  "10298135484": {
+   "q": "화천 밀링 X축 스톱퍼(리미트블록)는 한 개 가격인가요?",
+   "a": "네, 개당 가격이에요. 위치는 상품 사진을 참고해 주세요.",
+   "q_en": "Is the X axis stopper price for one piece?",
+   "a_en": "Yes, the price is per piece. See the photos for where it fits."
+  },
+  "10305247962": {
+   "q": "화천 밀링 헤드 상하 퀼 핸들은 구형도 있나요?",
+   "a": "이 상품은 신형이고 핸들 끝 플라스틱 그립도 같이 드려요. 구형은 따로 문의해 주세요.",
+   "q_en": "Do you have the quill handle for the old-type milling head?",
+   "a_en": "This set is the new type, and plastic grips for the handle ends are included. Ask us for the old type."
+  },
+  "10337750710": {
+   "q": "판스프링 바꾸다 케이스가 깨졌는데 케이스만 살 수 있나요?",
+   "a": "네, 구형 화천 범용밀링용 판스프링 케이스이고 교체하다 자주 깨지는 부품이에요. 55파이와 61파이 두 가지라 사진처럼 재 보고 고르세요.",
+   "q_en": "The leaf spring case broke while I changed the spring. Can I buy just the case?",
+   "a_en": "Yes, this is the leaf spring case for old-type Hwacheon milling machines, and it often breaks during spring changes. It comes in 55 mm and 61 mm, so measure yours as shown in the photos."
+  },
+  "10344752227": {
+   "q": "밀링 브레이크 쉬프터(잠자리)만 따로 살 수 있나요?",
+   "a": "네, 밀링 브레이크 쉬프터 단품이에요. 쉬프터가 들어간 아세이도 있으니 필요한 쪽으로 고르세요.",
+   "q_en": "Can I buy just the milling brake shifter?",
+   "a_en": "Yes, this is the brake shifter on its own. There is also an assembly that includes the shifter."
+  },
+  "11210614913": {
+   "q": "밀링 브레이크 라이닝을 당겨 주는 체인만 따로 살 수 있나요?",
+   "a": "네, 화천 범용밀링 브레이크 라이닝을 당겨 주는 체인세트예요. 앞쪽에 길이 조절 볼트가 연결되어 있어요.",
+   "q_en": "Can I buy just the chain that pulls the milling brake lining?",
+   "a_en": "Yes, this is the chain set that pulls the spindle brake lining on Hwacheon milling heads. The length adjusting bolt is attached at the front."
+  },
+  "11514456828": {
+   "q": "화천 밀링 모터풀리는 구형·신형이 다른가요?",
+   "a": "아니요, 구형·신형 상관없이 내경 22파이로 같아요. 위치는 상품 사진을 참고해 주세요.",
+   "q_en": "Is the milling motor pulley different on old and new machines?",
+   "a_en": "No, old and new types share the same 22 mm bore. See the photos for where it fits."
+  },
+  "11619500873": {
+   "q": "밀링 퀼 자동이송을 걸면 조금만 힘을 받아도 헛도는데 왜 그런가요?",
+   "a": "퀼 자동이송 기어가 닳아서 생기는 현상이에요. 왼쪽 뚜껑을 떼면 간단히 바꿀 수 있어요.",
+   "q_en": "Why does the quill power feed slip under light load?",
+   "a_en": "The quill feed gears are worn. You can replace them easily after removing the left cover."
+  },
+  "12006323014": {
+   "q": "화천 밀링 Y축 볼스크류는 구형·신형을 어떻게 구분하나요?",
+   "a": "스크류 파이(지름)를 알려 주시면 구형·신형을 맞춰 드려요. 구형·신형 다 갖춰 두고 있고 아세이라 간편하게 바꿀 수 있어요.",
+   "q_en": "How do I tell whether I need the old or new Y axis ball screw?",
+   "a_en": "Tell us the screw diameter and we will match the old or new type. We keep both, and the assembly is easy to replace."
+  },
+  "12048364676": {
+   "q": "밀링 퀼 자동이송 샤프트가 부러졌는데 따로 살 수 있나요?",
+   "a": "네, 화천 밀링 퀼 자동이송 샤프트 신품이에요. 퀼을 무리하게 내리면 종종 부러지는 부품이에요.",
+   "q_en": "The quill power feed shaft broke. Can I buy just the shaft?",
+   "a_en": "Yes, this is a new quill power feed shaft for Hwacheon milling heads. It often breaks when the quill is forced down."
+  },
+  "12284451848": {
+   "q": "화천 밀링 테이블 자동이송이 안 되면 뭘부터 확인하나요?",
+   "a": "안전핀, 새들 베벨기어, 자동이송 모터기어세트 순서로 확인하세요. 평기어 핀타입 구형은 단종돼서 신형 키타입으로 설치해야 해요.",
+   "q_en": "The table power feed on my Hwacheon mill stopped working. What should I check first?",
+   "a_en": "Check the safety pin, then the saddle bevel gears, then this motor gear set. The old spur-gear pin type is discontinued, so installation uses the new key type."
+  },
+  "12753238895": {
+   "q": "밀링 헤드 하이로우 레버가 잘 안 돌아가는데 원인이 뭔가요?",
+   "a": "헤드에 충격이 가서 맨 아래 베어링케이스 볼트 자리 세 군데가 깨지거나 금이 가면 수평이 안 맞아 레버가 잘 안 돌아가요. 다시 조립할 땐 볼트 자리에 이물질이 없는지 보고 단단히 조여 주세요.",
+   "q_en": "Why is the hi-low lever on my milling head hard to turn?",
+   "a_en": "A crash can crack the three bolt seats of the bearing case at the bottom of the head; it then loses level and the lever gets stiff. When you refit it, clean the bolt seats and tighten firmly."
+  },
+  "12771393953": {
+   "q": "밀링 급이송 핸들을 끝까지 올려도 급이송이 안 되면 뭘 봐야 하나요?",
+   "a": "자동이송 기어박스 안 컵기어가 닳았거나 CF-10 베어링이 닳았을 수 있어요. 클러치 샤프트는 지금 15파이 신형만 나오고 구형 20파이는 생산이 끝났어요.",
+   "q_en": "Rapid traverse does not work even with the lever fully up. What should I check?",
+   "a_en": "The cup gears or the CF-10 bearing in the power feed gearbox may be worn. Only the new 15 mm clutch shaft is made now; the old 20 mm type is discontinued."
+  },
+  "12982982167": {
+   "q": "화천 밀링 퀼 자동이송 부품세트에는 뭐가 들어 있나요?",
+   "a": "M8 신주삽입그립, 레버, 로드, 푸시로드, 쉬프터, 웜기어(신주기어), 기어샤프트가 들어 있어요. 기어샤프트는 구형·신형이 있으니 주문할 때 적어 주시고, 낱개는 연락 주세요.",
+   "q_en": "What is in the quill power feed parts set?",
+   "a_en": "It has an M8 brass-insert grip, lever, rod, push rod, shifter, brass worm gear and gear shaft. The gear shaft comes in old and new types, so tell us which when ordering; ask us for single parts."
+  },
+  "12995628156": {
+   "q": "밀링을 고속으로 돌리다 충격이 갔는데 어떤 기어를 보나요?",
+   "a": "스핀들 고속 회전 때 충격으로 상하는 하이기어(고속기어)를 보세요. 로우기어 위에 볼트 3개로 붙어 있고 로우기어는 따로 문의해 주세요.",
+   "q_en": "The spindle took a shock at high speed. Which gear should I check?",
+   "a_en": "Check the high speed gear, which is the one damaged by shock at high spindle speed. It bolts onto the low gear with 3 bolts; ask us for the low gear separately."
+  },
+  "13000322411": {
+   "q": "밀링 퀼 자동이송 신주기어만 따로 살 수 있나요?",
+   "a": "네, 화천 밀링 퀼 자동이송 신주기어 신품이에요. 위치는 상품 사진을 참고해 주세요.",
+   "q_en": "Can I buy just the brass quill feed gear?",
+   "a_en": "Yes, this is a new brass worm gear for quill power feed on Hwacheon milling heads. See the photos for where it fits."
+  },
+  "13242293277": {
+   "q": "화천 밀링 보조테이블은 좌우를 따로 사야 하나요?",
+   "a": "좌측·우측이 같은 부품이라 필요한 개수만큼 사면 되고 가격은 개당이에요. X축 테이블 양쪽 끝에 붙는 화천 밀링 공용 부품이에요.",
+   "q_en": "Are the left and right auxiliary table pieces different?",
+   "a_en": "No, left and right are the same part, and the price is per piece. It fits each end of the X axis table and is common to Hwacheon milling machines."
+  },
+  "13483377128": {
+   "q": "화천 밀링 Z축 상하이송 핸들만 살 수 있나요?",
+   "a": "네, 화천기계 밀링용 상하이송핸들(Z축 핸들) 세트예요. 맞는지 헷갈리면 기계 명판 사진을 보내 주세요.",
+   "q_en": "Can I buy just the Z axis handle for a Hwacheon mill?",
+   "a_en": "Yes, this is the knee elevating (Z axis) handle set for Hwacheon milling machines. If you are not sure, send a nameplate photo."
+  },
+  "13498712740": {
+   "q": "화천 밀링 헤드 눈금자 명판이 지워졌는데 새로 살 수 있나요?",
+   "a": "네, 화천기계 밀링용 헤드 눈금자 명판이에요. 맞는지 헷갈리면 기계 명판 사진과 기존 명판 사진을 보내 주세요.",
+   "q_en": "The depth scale on my milling head is worn off. Can I get a new one?",
+   "a_en": "Yes, this is the head scale plate for Hwacheon milling machines. If you are not sure, send photos of the machine nameplate and the old plate."
+  },
+  "13733918699": {
+   "q": "화천 밀링 자동이송 모터가 고장 났는데 신품으로 바꿀 수 있나요?",
+   "a": "네, 테이블 자동이송용 신형 정품 피드모터 신품이에요. 220V·380V 겸용이고 착불배송이에요.",
+   "q_en": "My Hwacheon mill's feed motor failed. Can I replace it with a new one?",
+   "a_en": "Yes, this is a genuine new-type feed motor for table power feed. It is dual-voltage, 220 V and 380 V."
+  },
+  "9042031138": {
+   "q": "화천 밀링 칩커버 크기가 얼마인가요?",
+   "a": "롱타입 900x900이고, 가공 칩이 튀는 걸 막고 Y축 베드를 지켜 줘요. 2025년 12월 2일부터 화천기계 정품 고무 재질로 바뀌었어요.",
+   "q_en": "What size is the Hwacheon milling chip cover?",
+   "a_en": "The long type is 900 x 900 mm; it stops chips spreading and protects the Y axis ways. Since 2 December 2025 the genuine Hwacheon cover is made of rubber."
+  },
+  "9068938035": {
+   "q": "화천 밀링 헤드 판스프링은 다른 메이커 밀링에도 맞나요?",
+   "a": "네, 화천·남선 범용밀링용이고 다른 메이커와도 호환돼요. 구형·신형이 있으니 사진을 보고 고르세요.",
+   "q_en": "Does the Hwacheon milling head leaf spring fit other makers' mills?",
+   "a_en": "Yes, it fits Hwacheon and Nam Sun milling machines and other makers' heads. There are old and new types, so compare with the photos."
+  },
+  "9073705136": {
+   "q": "밀링 자동오일펌프에는 무슨 오일을 넣나요?",
+   "a": "68번 습동유를 써요. 30~120분 간격과 양을 맞춰 두면 베드면에 자동으로 오일을 넣고, 오일이 모자라면 부저가 울려요.",
+   "q_en": "What oil does the milling lubrication pump use?",
+   "a_en": "Use ISO 68 slideway oil. Set the interval (30 to 120 minutes) and amount and it oils the ways automatically; a buzzer sounds when oil is low."
+  },
+  "9075288091": {
+   "q": "화천 밀링 브레이크 라이닝은 다른 브랜드 밀링에도 맞나요?",
+   "a": "네, 화천·남선 범용밀링용 브레이크 라이닝세트이고 다른 브랜드 밀링과도 호환돼요. 맞는지 헷갈리면 기존 라이닝 사진을 보내 주세요.",
+   "q_en": "Does the Hwacheon milling brake lining fit other brands?",
+   "a_en": "Yes, this lining set fits Hwacheon and Nam Sun milling machines and is compatible with other brands. If you are not sure, send a photo of your old lining."
+  },
+  "9128774058": {
+   "q": "화천 밀링 헤드모터는 몇 볼트인가요?",
+   "a": "220V·380V 화천 범용밀링 헤드(주축) 모터예요. 출력과 장착 치수는 주문 전에 문의해 주세요.",
+   "q_en": "What voltage is the Hwacheon milling head motor?",
+   "a_en": "It is a 220 V / 380 V head (spindle) motor for Hwacheon milling machines. Ask us for output and mounting details before ordering."
+  },
+  "9161264167": {
+   "q": "밀링 캠스위치를 바꿀 때 배선은 어떻게 하나요?",
+   "a": "기존 캠스위치를 헤드모터에서 떼기 전에 사진을 찍어 두고 그대로 연결하면 돼요. 캠스위치와 커버, 배선까지 들어 있는 아세이예요.",
+   "q_en": "How do I wire the replacement milling cam switch?",
+   "a_en": "Photograph the old wiring before you remove the cam switch from the head motor, and connect the new one the same way. The assembly includes the cover and wiring."
+  },
+  "9227435166": {
+   "q": "밀링 하이로우 쉬프터는 화천 말고 다른 밀링에도 맞나요?",
+   "a": "화천·남선, 그 외 밀링 헤드에 쓰는 하이로우 변속 쉬프터예요. 맞는지 헷갈리면 기계 명판 사진과 기존 부품 사진을 보내 주세요.",
+   "q_en": "Does the hi-low shifter fit mills other than Hwacheon?",
+   "a_en": "It is a head hi-low shifter for Hwacheon, Nam Sun and other milling machines. If you are not sure, send photos of the nameplate and the old part."
+  },
+  "9492164241": {
+   "q": "밀링 절삭유가 새는데 누수방지판만 살 수 있나요?",
+   "a": "네, 화천·남선, 그 외 밀링용 절삭유 누수방지판이에요. 발송까지 2일 정도 걸려요.",
+   "q_en": "Coolant leaks from my mill. Can I buy just the guard plate?",
+   "a_en": "Yes, this is the coolant leak guard plate for Hwacheon, Nam Sun and other milling machines. It ships in about 2 days."
+  },
+  "9526379586": {
+   "q": "밀링을 로우로 깎은 뒤 주축이 이상하면 어떤 기어가 상한 건가요?",
+   "a": "백크기어(로우기어)일 확률이 꽤 높아요. 백크라이트로 된 기어라 로우로 무리하면 먼저 상해서 다른 쇠 기어를 지켜 주고, 남선 밀링용은 따로 문의해 주세요.",
+   "q_en": "The spindle acts up after heavy low-range cutting. Which gear is damaged?",
+   "a_en": "Most likely the back gear (low gear). It is made of Bakelite, so it fails first under heavy low-range load and protects the metal gears; for Nam Sun mills, ask us."
+  },
+  "9530030036": {
+   "q": "밀링 절삭유펌프는 220V, 380V 중 뭘 사야 하나요?",
+   "a": "220V·380V 겸용 모터라 하나로 둘 다 쓸 수 있어요. 화천·남선, 그 외 메이커 밀링용이고 연결 전에 뚜껑 안쪽 결선도를 꼭 확인하세요.",
+   "q_en": "Which voltage coolant pump do I need for my mill?",
+   "a_en": "The motor is dual-voltage, 220 V and 380 V, so one pump covers both. It fits Hwacheon, Nam Sun and other mills; check the wiring diagram inside the terminal cover before connecting."
+  },
+  "9530218325": {
+   "q": "화천 밀링 앞쪽 큰 헤드풀리만 살 수 있나요?",
+   "a": "네, 화천 밀링용 헤드풀리 신품이에요. 위치는 상품 사진을 참고해 주세요.",
+   "q_en": "Can I buy just the large front head pulley for a Hwacheon mill?",
+   "a_en": "Yes, this is a new head pulley for Hwacheon milling machines. See the photos for where it fits."
+  },
+  "9695495904": {
+   "q": "다른 회사 밀링에도 이 안전커버를 달 수 있나요?",
+   "a": "네, 화천 범용밀링용이지만 타사 밀링에도 설치할 수 있어요. 헤드 스핀들 쪽 아크릴 안전커버 세트로 연결지그가 들어 있고 전기장치는 별도예요.",
+   "q_en": "Can this safety cover be fitted to other makers' mills?",
+   "a_en": "Yes, it is made for Hwacheon milling machines but can be fitted to other mills. It is an acrylic spindle cover set with a mounting jig; the electrical interlock is separate."
+  },
+  "9697156773": {
+   "q": "밀링 새들 베벨기어를 하나만 바꿔도 되나요?",
+   "a": "세 기어가 서로 맞물려 돌아가서 세트로 바꾸는 걸 추천해요. 자동이송 중 안전핀이 강하거나 갑자기 충격이 오면 이 기어가 상하는 경우가 많아요.",
+   "q_en": "Can I replace just one saddle bevel gear?",
+   "a_en": "We recommend replacing all three as a set, because they run together. They are often damaged by a sudden shock or an over-strong safety pin during table power feed."
+  },
+  "11239605159": {
+   "q": "화천 머시닝센터 조그핸들(MPG) 있나요?",
+   "a": "네, 화천기계 머시닝센터용 조그핸들 스위치예요. 선반용은 따로 문의해 주세요.",
+   "q_en": "Do you have the jog handle (MPG) for Hwacheon machining centers?",
+   "a_en": "Yes, this is the jog handle switch for Hwacheon machining centers. For lathes, ask us."
+  }
+ }
+}
