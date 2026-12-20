@@ -344,7 +344,7 @@ const kindOf = i => usedSet.has(i.id) ? 'used' : (latheSet.has(i.id) ? 'lathe' :
 const usedSet = new Set(usedItems.map(i => i.id)), latheSet = new Set(latheAll.map(i => i.id)), millSet = new Set(millAll.map(i => i.id));
 const itemsAll = uniq([...usedItems, ...latheAll, ...millAll, ...accItems]);
 const groupOf = {}; [...usedItems, ...latheAll, ...millAll, ...accItems].forEach(i => { groupOf[i.id] = groupOf[i.id] || i.group; });
-const guideOf = n => /브레이크|마스터실린더|캘리퍼/.test(n) ? ['guide-brake.html', '브레이크 교체 가이드'] : /방진구/.test(n) ? ['guide-steady-rest.html', '방진구 선택 가이드']
+const guideOf = n => /브레이크|마스터실린더|캘리퍼/.test(n) ? ['guide-brake.html', '브레이크 교체 가이드'] : /하프너트/.test(n) ? ['guide-halfnut.html', '하프너트 교체 가이드'] : /절삭유펌프|쿨런트펌프|절삭유 라인|절삭유판/.test(n) ? ['guide-coolant-pump.html', '절삭유펌프 교체 가이드'] : /자동이송|피드모터|컵기어|베벨기어/.test(n) ? ['guide-power-feed.html', '자동이송 점검 가이드'] : /방진구/.test(n) ? ['guide-steady-rest.html', '방진구 선택 가이드']
   : /체인지기어|하프너트|리드스크류|스크류/.test(n) ? ['guide-thread-parts.html', '나사가공 부품 가이드'] : /안전커버|칩커버/.test(n) ? ['guide-safety-cover.html', '안전커버 가이드'] : null;
 const brandOf = i => (E(i).brand || (/두산/.test(i.name) ? '두산' : /화천/.test(i.name) ? '화천기계' : /위아|WIA/.test(i.name) ? '위아' : '')) || '';
 const modelOfItem = i => { const sp = E(i).specs || []; const m = sp.find(([k]) => /^모델명$|^모델$/.test(k)); return m ? m[1] : null; };
@@ -457,6 +457,59 @@ const byKind = k => productPages.filter(p => p.kind === k).sort((a, b) => a.titl
 await wr('catalog.html', page({ path: 'catalog.html', title: `전체 상품 목록 ${itemsAll.length}종 | 화천이티씨`, desc: `화천이티씨 판매 상품 전체 ${itemsAll.length}종: 중고 공작기계, 화천 범용선반·밀링 부품, 주변기기.`, h1: `전체 상품 목록 (${itemsAll.length}종)`, crumbs: [['전체 상품', 'catalog.html']],
   body: `<p class="lead">${DATE} 기준 판매 중인 전체 상품입니다. 매시간 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + wonX(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
 
+// 질문형 교체 가이드 3종(2026-12-20, 네이버 AI 브리핑 보강): 하프너트·절삭유펌프·자동이송. 내용은 상품 상세설명에 적힌 것만, 가격은 판매 목록에서 매번 다시 읽는다.
+{
+  const live = id => itemsAll.find(i => i.id === id);
+  const lk = (id, label) => { const x = live(id); return x ? `<a href="p-${id}.html">${esc(label || x.title)}</a> (${priceText(x)}${x.price >= 1000 ? ', 부가세 별도' : ''})` : esc(label || ''); };
+  const partList = ids => { const l = ids.filter(live); return l.length ? `<ul class="rel">${l.map(id => `<li>${lk(id)}</li>`).join('')}</ul>` : ''; };
+  const faqBlock = qs => `<h2>자주 묻는 질문</h2>${qs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}`;
+  const faqLDg = (qs, url) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', url, mainEntity: qs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
+  const SRC_NOTE = `<p class="note">이 글은 화천이티씨 스마트스토어 상품 상세설명 내용을 바탕으로 정리했습니다. 분해·조립 순서는 기계 모델과 상태에 따라 다르니, 작업 전에 기계 명판 사진과 기존 부품 사진을 보내 주시면 확인해 드립니다. 문의 ${TEL}</p>`;
+  const answerBox = t => `<section class="qa" style="${QA_STYLE}" aria-label="바로 답"><p style="margin:0;line-height:1.7">${t}</p></section>`;
+  const G = [
+    { f: 'guide-halfnut.html', h1: '범용선반 하프너트 교체 어떻게 하나요?', title: '범용선반 하프너트 교체 어떻게 하나요? | 화천 선반 하프너트·브라켓 - 화천이티씨',
+      desc: '화천 범용선반 하프너트 교체: 미리타입·인치타입 확인, 하프너트 브라켓 상태 확인, 통으로 오는 하프너트·브라켓은 반으로 잘라 설치. 화천이티씨 041-552-5147.',
+      answer: '먼저 기존 리드스크류 사이즈를 재서 내 선반이 미리타입인지 인치타입인지 확인하고, 하프너트가 붙는 브라켓이 깨지지 않았는지도 같이 보세요. 저희 하프너트와 HL580용 하프너트 브라켓은 한 덩어리(통)로 발송되니, 설치할 때 반으로 잘라서 씁니다. 분해·조립 순서는 기종과 상태마다 달라서, 기계 명판 사진과 기존 하프너트·브라켓 사진을 보내 주시면 맞는 부품과 함께 확인해 드려요.',
+      body: `<h2>1. 미리타입인지 인치타입인지 확인</h2><p>하프너트는 나사가공 때 리드스크류를 위아래로 잡아 주는 황동너트이고, 미리타입과 인치타입 두 가지입니다. 기존 리드스크류 사이즈를 재 보면 구별할 수 있고, 장비의 80% 이상은 미리타입입니다. 확실하지 않으면 스크류 사진과 기계 명판 사진을 보내 주세요.</p>
+<h2>2. 하프너트 브라켓이 깨졌는지 확인</h2><p>하프너트가 붙는 브라켓이 깨지면 하프너트만 바꿔서는 안 됩니다. HL580용 하프너트 브라켓은 통 브라켓 1개 기준이고, 하프너트(황동너트)는 별도입니다. 주문 화면의 추가상품에서 HL580용 하프너트(미리타입/인치타입)를 함께 고를 수 있습니다. 국산이며, HL580 외 기종은 기계 명판 사진을 보내 주시면 확인해 드립니다.</p>
+<h2>3. 통으로 온 하프너트·브라켓은 반으로 잘라 설치</h2><p>하프너트와 HL580 하프너트 브라켓은 둘 다 한 덩어리 상태로 발송됩니다. 설치할 때 반으로 직접 절단해서 사용하세요. 하프너트 상품 사진은 HL580용이고, 그 외 기종은 문의해 주세요.</p>
+<h2>리드스크류도 상했다면</h2><p>HL460X1000용 리드스크류(지름 32mm)가 있습니다. 앞쪽 끝은 쓰시는 기계에 맞춰 드릴 가공이 필요하니, 주문 전에 기계 명판과 기존 리드스크류 양쪽 끝단 사진을 보내 주세요. 다른 선반 모델은 규격이 다를 수 있습니다.</p>
+<h2>관련 부품</h2>${partList(['12534381308', '13931224826', '13629668446'])}<p>체인지기어·나사변환명판 같은 다른 나사가공 부품은 <a href="guide-thread-parts.html">나사가공 부품 가이드</a>에 있습니다.</p>`,
+      faq: [['하프너트는 어떤 부품인가요?', '나사가공 시 리드스크류를 위아래로 잡아 주는 황동너트 세트입니다. 미리타입과 인치타입 2가지가 있고 장비의 80% 이상은 미리타입입니다.'],
+        ['하프너트 미리타입과 인치타입은 어떻게 구별하나요?', '기존 리드스크류 사이즈를 재 보면 구별됩니다. 확실하지 않으면 스크류 사진과 기계 명판 사진을 보내 주세요.'],
+        ['하프너트는 반으로 잘린 상태로 오나요?', '아니요, 한 덩어리 상태로 발송됩니다. 설치할 때 반으로 직접 절단해서 사용하세요.'],
+        ['하프너트 브라켓에 하프너트도 들어 있나요?', 'HL580용 하프너트 브라켓은 통 브라켓 1개이고 하프너트는 별도입니다. 주문 화면의 추가상품에서 HL580용 하프너트(미리타입/인치타입)를 함께 고를 수 있습니다.']] },
+    { f: 'guide-coolant-pump.html', h1: '범용선반·밀링 절삭유펌프 교체 어떻게 하나요?', title: '범용선반·밀링 절삭유펌프 교체 어떻게 하나요? | 220V 380V 겸용 - 화천이티씨',
+      desc: '범용선반·밀링 절삭유펌프 교체: 선반용·밀링용 고르기, 220V·380V 겸용 모터 결선도 확인, 새면 배관·누수방지판 확인. 화천이티씨 041-552-5147.',
+      answer: '먼저 선반용인지 밀링용인지 고르세요, 저희 절삭유펌프는 선반용과 밀링용이 따로 있고 화천·남선·그 외 메이커 장비에 씁니다. 모터는 220V·380V 겸용이라, 연결하기 전에 뚜껑 안쪽 결선도를 꼭 확인한 뒤 연결하세요. 펌프를 바꿨는데도 절삭유가 새면 배관이나 누수방지판을 보시고, 맞는 펌프가 헷갈리면 기계 명판과 기존 펌프 사진을 보내 주세요.',
+      body: `<h2>1. 선반용인지 밀링용인지 고르기</h2><p>선반용 절삭유펌프와 밀링용 절삭유펌프가 따로 있습니다. 둘 다 화천, 남선, 그 외 메이커 장비에 씁니다.</p>${partList(['9530057239', '9530030036'])}
+<h2>2. 결선도 확인 후 연결</h2><p>220V·380V 겸용 모터입니다. 연결하기 전에 뚜껑 안쪽의 결선도를 꼭 확인한 뒤 연결하세요.</p>
+<h2>3. 새는 곳이 펌프가 아니라면</h2><p>선반용 절삭유 배관세트가 있습니다. 상품 사진은 HL580용이고, 기종에 따라 파이프 길이가 다를 수 있으니 구매 전에 문의해 주세요. 밀링은 절삭유 누수방지판도 있으며, 발송까지 2일 정도 걸립니다.</p>${partList(['12677744456', '9492164241'])}
+<h2>주문 전에 보내 주시면 빨라요</h2><p>기계 명판 사진, 기존 펌프 사진, 펌프가 붙어 있는 자리 사진을 보내 주시면 맞는 부품을 확인해 드립니다.</p>`,
+      faq: [['절삭유펌프는 220V와 380V 중 어느 쪽인가요?', '220V/380V 겸용 모터입니다. 연결하기 전에 뚜껑 안쪽의 결선도를 꼭 확인한 뒤 연결하세요.'],
+        ['선반용과 밀링용 절삭유펌프가 다른가요?', '네, 선반용과 밀링용이 따로 있습니다. 둘 다 화천, 남선, 그 외 메이커 장비에 씁니다.'],
+        ['선반 절삭유 배관은 기종마다 같나요?', '기종에 따라 파이프 길이가 다를 수 있습니다. 상품 사진은 HL580용이니 구매 전에 문의해 주세요.']] },
+    { f: 'guide-power-feed.html', h1: '화천 범용밀링 자동이송이 안 될 때 어디부터 보나요?', title: '화천 범용밀링 자동이송이 안 될 때 어디부터 보나요? | 테이블·급이송·퀼 자동이송 - 화천이티씨',
+      desc: '화천 범용밀링 자동이송 고장 점검: 안전핀·새들 베벨기어·자동이송 모터기어세트 순서, 급이송 안 될 때 컵기어·CF-10 베어링, 퀼 자동이송 헛돎. 화천이티씨 041-552-5147.',
+      answer: '테이블 자동이송이 안 되면 안전핀, 새들 베벨기어, 자동이송 모터기어세트 순서로 확인하세요. 급이송 핸들을 끝까지 올려도 급이송이 안 되면 자동이송 기어박스 안 컵기어나 CF-10 베어링이 닳았을 수 있어요. 퀼 자동이송이 작은 힘에도 헛돌면 퀼 자동이송 기어가 닳은 것이라, 왼쪽 뚜껑을 떼고 간단히 바꿀 수 있습니다.',
+      body: `<h2>1. 테이블 자동이송(X·Y축)이 안 될 때</h2><ol><li>안전핀 확인</li><li>새들 베벨기어 확인</li><li>자동이송 모터기어세트 확인</li></ol><p>평기어 핀타입 구형 모터기어세트는 단종되어, 신형 키타입으로 설치해야 합니다. 새들 베벨기어는 테이블 자동이송 중 안전핀이 강하거나 갑자기 충격이 오면 상하는 경우가 많고, 세 기어가 서로 맞물려 돌아가서 세트로 바꾸는 것을 추천합니다. 자동이송 모터 자체가 고장 났다면 신형 정품 피드모터(220V·380V 겸용)가 있습니다.</p>${partList(['12284451848', '9697156773', '13733918699'])}
+<h2>2. 급이송이 안 될 때</h2><p>급이송 핸들을 최대한 위로 올려도 급이송이 안 되면 컵기어가 마모되었거나 CF-10 베어링이 마모되었을 수 있습니다. 컵기어세트는 자동이송 속도변환 기어박스 안의 소모성 부품입니다. 클러치 샤프트는 지금 15파이 신형만 생산되고 구형 20파이는 생산이 끝났습니다. 안전핀 쪽 샤프트 사이즈를 재 보면 분해하지 않고도 확인할 수 있습니다.</p>${partList(['12771393953'])}
+<h2>3. 퀼 자동이송이 헛돌거나 부러졌을 때</h2><p>홀가공 때 상하 자동이송을 걸어 두면 작은 부하에도 기어가 헛도는 경우는 퀼 자동이송 기어 마모 때문이고, 왼쪽 뚜껑을 떼면 간단히 바꿀 수 있습니다. 퀼 자동이송 샤프트는 퀼을 무리하게 내리면 종종 부러집니다. 퀼 자동이송에 필요한 부품세트(M8 신주삽입그립, 레버, 로드, 푸시로드, 쉬프터, 웜기어, 기어샤프트)도 있고, 기어샤프트는 구형·신형이 있으니 주문할 때 적어 주세요.</p>${partList(['11619500873', '12048364676', '13000322411', '12982982167'])}
+<h2>화천 범용선반 자동이송 레버축</h2><p>범용선반 자동이송 레버축은 곤색 도색 신형 화천 선반용입니다. 녹색 도색 구형과는 혼용되지 않는 것으로 알고 있으니, 상품의 사이즈 측정 사진과 비교해 보세요. 상품 사진은 HL460용이고 다른 기종은 문의해 주세요.</p>${partList(['12703489142'])}`,
+      faq: [['화천 범용밀링 테이블 자동이송이 안 되면 무엇부터 확인하나요?', '안전핀, 새들 베벨기어, 자동이송 모터기어세트 순서로 확인하세요.'],
+        ['급이송 핸들을 올려도 급이송이 안 되면 어디가 문제인가요?', '컵기어가 마모되었거나 CF-10 베어링이 마모되었을 수 있습니다.'],
+        ['퀼 자동이송이 작은 힘에도 헛돌아요.', '퀼 자동이송 기어 마모 때문입니다. 왼쪽 뚜껑을 떼면 간단히 바꿀 수 있습니다.'],
+        ['클러치 샤프트 구형 20파이도 구할 수 있나요?', '구형 20파이는 생산이 끝났고 지금은 15파이 신형만 생산됩니다. 안전핀 쪽 샤프트 사이즈를 재 보면 분해 없이 확인할 수 있습니다.'],
+        ['자동이송 모터기어세트 구형 핀타입이 있나요?', '평기어 핀타입 구형은 단종되어 신형 키타입으로 설치해야 합니다.']] },
+  ];
+  for (const g of G) {
+    const url = BASE + g.f;
+    const art = { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'ko', author: { '@type': 'Organization', name: '화천이티씨' }, publisher: { '@type': 'Organization', name: '화천이티씨', logo: { '@type': 'ImageObject', url: LOGO } }, mainEntityOfPage: url, dateModified: DATE };
+    await wr(g.f, page({ path: g.f, title: g.title, desc: g.desc, h1: g.h1, crumbs: [['기술 가이드', 'guides.html'], [g.h1, g.f]], extraLD: [art, faqLDg(g.faq, url)],
+      body: `${answerBox(esc(g.answer))}${g.body}${faqBlock(g.faq)}${SRC_NOTE}` }));
+  }
+}
+
 // 정적 페이지 상단 메뉴 통일
 for (const f of ['guide.html', 'guides.html', 'returns.html', 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html']) {
   try { const t = await fs.readFile(`${OUT}/${f}`, 'utf8'); let n = disp(t).replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"LocalBusiness"[^<]*<\/script>/, ld(orgLD)).replace(/<header class="top">[\s\S]*?<\/header>/, nav).replace(/<footer>[\s\S]*?<\/footer>/, foot); if (!n.includes('og:image')) n = n.replace('<link rel="stylesheet"', headExtra('', '', LOGO) + '<link rel="stylesheet"'); n = inject(f, n); if (n !== t) await fs.writeFile(`${OUT}/${f}`, n); } catch { /* 없는 파일 */ }
@@ -486,7 +539,7 @@ await wr('feed.tsv', [hdr.join('\t'), ...feedRows.map(r => r.map(clean).join('\t
 
 // 사이트맵
 const staticPages = ['', 'lathe-parts.html', 'milling-parts.html', 'models.html', 'used-machines.html', 'used-machining-centers.html', 'used-lathes.html', 'used-milling.html', 'accessories.html', 'catalog.html', 'sell-machines.html', 'faq.html', 'guide.html', 'guides.html', 'returns.html',
-  ...models.map(x => `model-${x.toLowerCase()}.html`), 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html',
+  ...models.map(x => `model-${x.toLowerCase()}.html`), 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html', 'guide-halfnut.html', 'guide-coolant-pump.html', 'guide-power-feed.html',
   'used-doosan.html', 'used-hwacheon.html', 'used-wia.html'];
 const allUrls = [...staticPages, ...productPages.map(p => `p-${p.id}.html`)];
 const existing = []; for (const p of allUrls) { if (p === '') { existing.push(p); continue; } try { await fs.access(`${OUT}/${p}`); existing.push(p); } catch { /* 없는 허브 제외 */ } }
