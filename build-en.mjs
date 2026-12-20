@@ -56,7 +56,7 @@ const card = i => `<article class="p">${i.imgs[0] ? `<img loading="lazy" src="${
 
 await fs.mkdir(`${OUT}/en`, { recursive: true });
 const urls = [];
-const write = async (f, html) => { if (/^m-\d+\.html$/.test(f) && html.includes('class="gal"') && !html.includes('lightbox.js')) html = html.replace('</body>', '<script src="/assets/lightbox.js?v=20261215a" defer></script></body>'); await fs.writeFile(`${OUT}/en/${f}`, html); urls.push(`${BASE}en/${f === 'index.html' ? '' : f}`); };
+const write = async (f, html) => { if (/^(?:m|part)-\d+\.html$/.test(f) && html.includes('class="gal"') && !html.includes('lightbox.js')) html = html.replace('</body>', '<script src="/assets/lightbox.js?v=20261215a" defer></script></body>'); await fs.writeFile(`${OUT}/en/${f}`, html); urls.push(`${BASE}en/${f === 'index.html' ? '' : f}`); };
 
 // product pages
 for (const i of items) {
@@ -75,16 +75,43 @@ await write('index.html', head('en/', `Used CNC Machines from Korea for Export: 
   + `<h1>Used CNC Machines from South Korea</h1><p class="lead">We are a used machine tool dealer in Asan, South Korea (near Pyeongtaek port, 2 to 3 hours to Busan and Incheon). ${items.length} used machines are in stock now: Hwacheon, Doosan and Hyundai WIA machining centers, CNC lathes, conventional lathes, milling and boring machines. Prices below are in Korean won excluding VAT. Export quotations are available on request.</p>${contactBox('Used machine inquiry from hwacheonetc.com')}<div class="box"><b>Need Hwacheon lathe or milling spare parts?</b> Brake master cylinders, calipers, change gears, quill feed parts and more ship worldwide through our eBay store. <a class="btn" href="${BASE}en/parts.html" data-ev="en_parts_click">Browse spare parts</a></div><h2>Why buy from us</h2><ul class="why"><li>Korean brand machines (Hwacheon, Doosan, Hyundai WIA) with FANUC controls, widely supported worldwide.</li><li>We are also a Hwacheon Machinery parts distributor, so spare parts for Hwacheon machines can be supplied after purchase.</li><li>Video inspection before you decide, loading support at site.</li><li>One contact person in English by email.</li></ul>`
   + groups.map(g => `<h2>${esc(plural(g))}</h2><div class="grid">${items.filter(i => i.type === g).sort((a, b) => b.price - a.price).map(card).join('')}</div>`).join('') + foot);
 
+// English detail pages for new Hwacheon parts (en/part-<id>.html). Data: data/export-parts-en.json (English title, description and fit,
+// written only from the Korean product page). Only parts still listed in the store get a page. Price shown like the machine pages: KRW excl. VAT.
+let xparts = []; try { xparts = JSON.parse(await fs.readFile(`${OUT}/data/export-parts-en.json`, 'utf8')).items || []; } catch { xparts = []; }
+const rowById = new Map(rows.map(p => [p.id, p]));
+const enParts = xparts.filter(x => rowById.has(x.id)).map(x => {
+  const p = rowById.get(x.id); const e = enrich[x.id] || {};
+  const imgs = (e.images && e.images.length ? e.images : (images[x.id] ? [images[x.id].replace(/\?type=.*$/, '')] : [])).slice(0, 10);
+  return { ...x, price: p.price, exVat: p.price / 1.1, imgs };
+});
+const catName = { lathe: 'Lathe Parts', milling: 'Milling Machine Parts', mct: 'Machining Center Parts' };
+const partCard = x => `<article class="p">${x.imgs[0] ? `<img loading="lazy" src="${esc(x.imgs[0])}?type=m510" alt="${esc(x.title_en)}">` : ''}<div class="b"><h3>${esc(x.title_en)}</h3><div class="price">${x.price >= 1000 ? krw(x.exVat) : 'Price on request'}</div><a class="btn" href="${BASE}en/part-${x.id}.html">Details</a></div></article>`;
+for (const x of enParts) {
+  const priced = x.price >= 1000;
+  const desc = `${x.title_en}. ${x.description_en}`.slice(0, 160);
+  const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: x.title_en, sku: x.id, ...(x.imgs.length ? { image: x.imgs } : {}), description: x.description_en, brand: { '@type': 'Brand', name: 'Hwacheon Machinery' }, itemCondition: 'https://schema.org/NewCondition', category: catName[x.category] || 'Machine Tool Parts',
+    ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}en/part-${x.id}.html`, priceCurrency: 'KRW', price: String(Math.round(x.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } } : {}) };
+  const subj = `Parts inquiry: ${x.title_en} (ID ${x.id})`;
+  const ebayBox = x.ebay_url ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
+  const html = head(`en/part-${x.id}.html`, `${x.title_en} | HWACHEON ETC Korea`.slice(0, 100), desc, [org, ldp], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', `<link rel="alternate" hreflang="ko" href="${BASE}p-${x.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/part-${x.id}.html"></head>`)
+    + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1><p class="price">${priced ? `${krw(x.exVat)} <small>(price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
+    + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
+    + `<h2>Details</h2><table class="spec"><tbody><tr><th>Condition</th><td>New</td></tr><tr><th>Brand</th><td>Hwacheon Machinery service (A/S) part</td></tr><tr><th>Fits</th><td>${esc(x.fits)}</td></tr><tr><th>Category</th><td>${esc(catName[x.category] || 'Parts')}</td></tr><tr><th>Part ID</th><td>${esc(x.id)}</td></tr><tr><th>Korean product page</th><td><a href="${BASE}p-${x.id}.html" hreflang="ko">${esc(x.name_ko)}</a></td></tr></tbody></table>`
+    + (x.imgs.length ? `<h2>Photos</h2><div class="gal">${x.imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(x.title_en)} photo ${n + 1}">`).join('')}</div>` : '')
+    + `<p><small>Fit is as stated on our Korean product page. If you are not sure, send us photos before ordering.</small></p>` + foot;
+  await write(`part-${x.id}.html`, html);
+}
+
 // spare parts sold on eBay (ships worldwide). data/ebay-parts.json is kept by the eBay weekly routine. Items whose Naver product is no longer listed are hidden.
 let ebay = []; try { ebay = JSON.parse(await fs.readFile(`${OUT}/data/ebay-parts.json`, 'utf8')); } catch { ebay = []; }
 const liveIds = new Set(rows.map(p => p.id));
 const parts = ebay.filter(e => !e.nid || liveIds.has(e.nid));
 const pimg = e => e.nid && images[e.nid] ? images[e.nid].replace(/\?type=.*$/, '') : '';
 const pcard = e => `<article class="p">${pimg(e) ? `<img loading="lazy" src="${esc(pimg(e))}?type=m510" alt="${esc(e.title)}">` : ''}<div class="b"><h3>${esc(e.title)}</h3><div class="price">${e.usd ? 'US $' + e.usd.toFixed(2) : 'See options'}</div><a class="btn" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">Buy on eBay</a></div></article>`;
-if (parts.length) {
-  const pl = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: parts.map((e, k) => ({ '@type': 'ListItem', position: k + 1, url: e.url, name: e.title })) };
+if (parts.length || enParts.length) {
+  const pl = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: enParts.length ? enParts.map((x, k) => ({ '@type': 'ListItem', position: k + 1, url: `${BASE}en/part-${x.id}.html`, name: x.title_en })) : parts.map((e, k) => ({ '@type': 'ListItem', position: k + 1, url: e.url, name: e.title })) };
   await write('parts.html', head('en/parts.html', `Hwacheon Lathe & Milling Spare Parts (${parts.length}) - Ships Worldwide via eBay | HWACHEON ETC`, `Hwacheon (Webb Whacheon, Nam Sun) manual lathe and knee milling machine spare parts: brake master cylinder, caliper, change gears, way wipers, quill feed parts. Worldwide shipping via eBay.`.slice(0, 160), [org, pl])
-    + `<h1>Hwacheon Lathe & Milling Machine Spare Parts</h1><p class="lead">We are a Hwacheon Machinery parts distributor in South Korea. Parts for Hwacheon manual lathes (HL380, HL460, HL580, HL720, also sold as Webb and Whacheon) and Hwacheon / Nam Sun knee milling machines. ${parts.length} parts are listed on our eBay store with secure checkout and worldwide tracked shipping. For parts not listed, send us a photo of the machine name plate and the old part.</p>${contactBox('Spare parts inquiry from hwacheonetc.com')}<h2>Lathe parts</h2><div class="grid">${parts.filter(e => e.cat === 'lathe').map(pcard).join('')}</div><h2>Milling machine parts</h2><div class="grid">${parts.filter(e => e.cat !== 'lathe').map(pcard).join('')}</div><p><a class="btn" href="https://www.ebay.com/sch/i.html?_ssn=hwacheon_etc" rel="noopener" target="_blank" data-ev="en_ebay_store_click">See all items on eBay (seller hwacheon_etc)</a></p>` + foot);
+    + `<h1>Hwacheon Lathe & Milling Machine Spare Parts</h1><p class="lead">We are a Hwacheon Machinery parts distributor in South Korea. Parts for Hwacheon manual lathes (HL380, HL460, HL580, HL720, also sold as Webb and Whacheon) and Hwacheon / Nam Sun knee milling machines. ${parts.length} parts are listed on our eBay store with secure checkout and worldwide tracked shipping. For parts not listed, send us a photo of the machine name plate and the old part.</p>${contactBox('Spare parts inquiry from hwacheonetc.com')}${enParts.length ? `<h2>Parts catalog (${enParts.length} new parts)</h2><p>Each part has a detail page with photos, fit and price in Korean won excl. VAT. Ask us for a shipping quotation.</p>` + ['lathe', 'milling', 'mct'].filter(c => enParts.some(x => x.category === c)).map(c => `<h3>${catName[c]}</h3><div class="grid">${enParts.filter(x => x.category === c).map(partCard).join('')}</div>`).join('') + '<h2>On our eBay store</h2>' : ''}<h2>Lathe parts</h2><div class="grid">${parts.filter(e => e.cat === 'lathe').map(pcard).join('')}</div><h2>Milling machine parts</h2><div class="grid">${parts.filter(e => e.cat !== 'lathe').map(pcard).join('')}</div><p><a class="btn" href="https://www.ebay.com/sch/i.html?_ssn=hwacheon_etc" rel="noopener" target="_blank" data-ev="en_ebay_store_click">See all items on eBay (seller hwacheon_etc)</a></p>` + foot);
 }
 
 // contact
@@ -105,6 +132,6 @@ try {
 } catch (e) { console.log('sitemap update skipped', e.message); }
 
 // remove pages of sold machines
-const keep = new Set(['index.html', 'contact.html', 'parts.html', ...items.map(i => `m-${i.id}.html`)]);
+const keep = new Set(['index.html', 'contact.html', 'parts.html', ...items.map(i => `m-${i.id}.html`), ...enParts.map(x => `part-${x.id}.html`)]);
 for (const f of await fs.readdir(`${OUT}/en`)) if (!keep.has(f)) await fs.unlink(`${OUT}/en/${f}`);
-console.log(JSON.stringify({ en_pages: items.length, curated: items.filter(i => i.curated).length, auto: items.filter(i => !i.curated).map(i => i.title) }));
+console.log(JSON.stringify({ en_parts: enParts.length, en_pages: items.length, curated: items.filter(i => i.curated).length, auto: items.filter(i => !i.curated).map(i => i.title) }));
