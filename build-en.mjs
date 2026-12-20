@@ -12,6 +12,10 @@ const PHONE = '+82-10-5424-6147';
 const OFFICE = '+82-41-552-5147';
 const kst = new Date(Date.now() + 9 * 3600 * 1000);
 const DATE = kst.toISOString().slice(0, 10);
+// eBay 리스팅 종료 표시(2026-12-21): data/ebay-parts.json / export-parts-en.json 항목에 ended:true(또는 ebay_ended:true, status·ebay_status가 ended/sold/inactive)이거나
+// data/ebay-ended.json(종료된 eBay 상품 주소 또는 itm 번호 배열)에 있으면 eBay 링크를 숨긴다. eBay 페이지를 빌드 때 직접 확인하지는 않는다(GitHub 러너는 봇 확인 페이지를 받을 수 있어 종료 여부를 확실히 알 수 없음).
+let ebayEnded = new Set(); try { for (const v of JSON.parse(await fs.readFile(`${process.env.OUT_DIR || '.'}/data/ebay-ended.json`, 'utf8'))) ebayEnded.add(String(v).match(/(\d{9,})/)?.[1] || String(v)); } catch { /* 없음 */ }
+const ebayLive = (url, x = {}) => !(x.ended || x.ebay_ended || /ended|sold|inactive|closed/i.test(`${x.status || ''} ${x.ebay_status || ''}`) || ebayEnded.has(String(url || '').match(/(\d{9,})/)?.[1] || ''));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const krw = n => 'KRW ' + Math.round(n).toLocaleString('en-US');
 const GTAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=AW-10992718426"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10992718426');gtag('config','G-JWGMDG6QKZ');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ev]');if(a)gtag('event',a.getAttribute('data-ev'),{page_location:location.href});});</script>`;
@@ -92,7 +96,7 @@ for (const x of enParts) {
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}en/part-${x.id}.html`, priceCurrency: 'KRW', price: String(Math.round(x.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } } : {}) };
   const qa = qaEn(x); const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', url: `${BASE}en/part-${x.id}.html`, mainEntity: [{ '@type': 'Question', name: qa.q, acceptedAnswer: { '@type': 'Answer', text: qa.a } }] };
   const subj = `Parts inquiry: ${x.title_en} (ID ${x.id})`;
-  const ebayBox = x.ebay_url ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
+  const ebayBox = x.ebay_url && ebayLive(x.ebay_url, x) ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
   const html = head(`en/part-${x.id}.html`, `${x.title_en} | HWACHEON ETC Korea`.slice(0, 100), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', `<link rel="alternate" hreflang="ko" href="${BASE}p-${x.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/part-${x.id}.html"></head>`)
     + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krw(x.exVat)} <small>(price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
     + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
@@ -112,7 +116,7 @@ await write('index.html', head('en/', `Used CNC Machines from Korea for Export: 
 // spare parts sold on eBay (ships worldwide). data/ebay-parts.json is kept by the eBay weekly routine. Items whose Naver product is no longer listed are hidden.
 let ebay = []; try { ebay = JSON.parse(await fs.readFile(`${OUT}/data/ebay-parts.json`, 'utf8')); } catch { ebay = []; }
 const liveIds = new Set(rows.map(p => p.id));
-const parts = ebay.filter(e => !e.nid || liveIds.has(e.nid));
+const parts = ebay.filter(e => (!e.nid || liveIds.has(e.nid)) && ebayLive(e.url, e));
 const pimg = e => e.nid && images[e.nid] ? images[e.nid].replace(/\?type=.*$/, '') : '';
 const pcard = e => `<article class="p">${pimg(e) ? `<img loading="lazy" src="${esc(pimg(e))}?type=m510" alt="${esc(e.title)}">` : ''}<div class="b"><h3>${esc(e.title)}</h3><div class="price">${e.usd ? 'US $' + e.usd.toFixed(2) : 'See options'}</div><a class="btn" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">Buy on eBay</a></div></article>`;
 if (parts.length || enParts.length) {

@@ -8,6 +8,8 @@ const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
 const STORE = 'https://smartstore.naver.com/hwacheonetc';
 const TEL = '화천이티씨 041-552-5147 / 모바일 010-5424-6147';
+// 화면 표시용: 전화번호가 모바일에서 '010-' / '5424-6147'처럼 줄바꿈되지 않게 번호마다 nowrap(2026-12-21). 번호 자체는 그대로.
+const TELH = TEL.replace(/(\d{2,3}-\d{3,4}-\d{4})/g, '<span class="nw">$1</span>');
 const OUT = process.env.OUT_DIR || '.';
 const kst = new Date(Date.now() + 9 * 3600 * 1000);
 const DATE = kst.toISOString().slice(0, 10);
@@ -22,7 +24,8 @@ const unent = s => String(s || '').replace(/&#(\d+);/g, (_, n) => String.fromCod
 const slug = s => s.replace(/[^\w가-힣]+/g, '-').replace(/^-|-$/g, '');
 const norm = t => String(t).replace(/20\d\d-\d\d-\d\d/g, "D");
 // 화면 표시용 표기 통일(네이버 상품명은 그대로 두고 사이트에서만 치환): 6인지 -> 6인치, 터릿 -> 터렛
-const disp = s => String(s || '').replace(/(\d)\s*인지/g, '$1인치').replace(/터릿/g, '터렛');
+// 2026-12-21: 에어프론 -> 에프론(선반 왕복대 앞판 apron 표기)
+const disp = s => String(s || '').replace(/(\d)\s*인지/g, '$1인치').replace(/터릿/g, '터렛').replace(/에어프론/g, '에프론');
 const LOGO = 'https://hwacheonetc.com/assets/logo.png';
 const SOLD_CAT = 'https://smartstore.naver.com/hwacheonetc/category/340b8a1e62454c4a98f6245c6cd34671?cp=1';
 const BLOG = 'https://blog.naver.com/hwacheonetc';
@@ -48,8 +51,16 @@ const addGA = t => (t.includes("gtag('config','AW-10992718426');") && !t.include
 // 상품 사진 크게 보기(라이트박스, 2026-12-14): 상품 페이지에 assets/lightbox.js를 붙인다
 const LB = '<script src="assets/lightbox.js?v=20261215a" defer></script>';
 const addLB = (f, t) => /^p-\d+\.html$/.test(f) && t.includes('class="gal"') ? t.replace(/<script src="assets\/lightbox\.js[^"]*" defer><\/script>/g, '').replace('</body>', LB + '</body>') : t;
-const inject = (f, t) => addLB(f, addGA(inject0(f, t)));
-const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261213e"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
+const inject = (f, t) => ldFix(f, addLB(f, addGA(inject0(f, t))));
+// JSON-LD 검사(2026-12-21): 모든 .html의 ld+json을 JSON.parse로 확인한다. 깨진 블록은 값 안의 HTML 태그(<a href="..."> 등 따옴표가 섞인 것)를 빼고 다시 만들고,
+// 그래도 안 되면 그 블록을 빼고 GitHub Actions 로그에 ::error 로 남긴다. 파싱되는 블록도 Answer 등 글자 값의 HTML 태그는 뺀다.
+const LD_ERR = [];
+const ldStripTags = v => typeof v === 'string' ? v.replace(/<[^>]+>/g, '') : Array.isArray(v) ? v.map(ldStripTags) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' || k === 'item' || k === '@id' ? x : ldStripTags(x)])) : v;
+const ldFix = (f, t) => { if (!f.endsWith('.html')) return t;
+  return t.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, js) => {
+    let o; try { o = JSON.parse(js); } catch { try { o = JSON.parse(js.replace(/<[^>]*>/g, '')); console.log(`json-ld fixed: ${f}`); } catch (e) { LD_ERR.push(f); console.log(`::error file=${f}::JSON-LD 파싱 오류(블록 제외함): ${e.message}`); return ''; } }
+    const n = JSON.stringify(ldStripTags(o)).replace(/</g, '\\u003c'); return n === js ? all : `<script type="application/ld+json">${n}</script>`; }); };
+const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261221a"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
 const wr = async (f, t) => {
   t = inject(f, t);
   try { const old = await fs.readFile(`${OUT}/${f}`, "utf8"); if (norm(old) === norm(t)) return; } catch { /* 새 파일 */ }
@@ -160,18 +171,18 @@ const orgLD = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' }],
   contactPoint: [{ '@type': 'ContactPoint', telephone: '+82-41-552-5147', contactType: 'customer service', availableLanguage: ['Korean'], hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } }, { '@type': 'ContactPoint', telephone: '+82-10-5424-6147', contactType: 'sales' }] };
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
-const nav = `<header class="top"><div class="in"><a class="brand" href="index.html"><img src="assets/logo_96.png" alt="화천이티씨 로고" width="34" height="34">화천이티씨</a><a class="tcall" href="tel:0415525147">전화 문의</a></div><nav aria-label="주요 메뉴"><div class="in"><a href="lathe-parts.html">범용선반 부품</a><a href="milling-parts.html">범용밀링 부품</a><a href="models.html">모델별 부품</a><a href="used-machines.html">중고기계</a><a href="accessories.html">주변기기</a><a href="sell-machines.html">매입 문의</a><a href="catalog.html">전체 상품</a><a href="guides.html">부품 가이드</a><a href="faq.html">자주 묻는 질문</a><a href="${BLOG}" rel="noopener">블로그</a></div></nav></header>`;
-const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TEL} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · <a href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a> · <a href="id/" hreflang="id" lang="id">Bahasa Indonesia</a> · <a href="th/" hreflang="th" lang="th">ไทย</a> · 표시 가격은 부가세 별도이며(스마트스토어 판매가는 부가세 포함) ${DATE} 기준입니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
+const nav = `<header class="top"><div class="in"><a class="brand" href="index.html"><img src="assets/logo_96.png" alt="화천이티씨 로고" width="34" height="34">화천이티씨</a><a class="tcall" href="tel:0415525147">전화 문의</a></div><nav aria-label="주요 메뉴"><div class="in"><a href="lathe-parts.html">범용선반 부품</a><a href="milling-parts.html">범용밀링 부품</a><a href="models.html">모델별 부품</a><a href="used-machines.html">중고기계</a><a href="accessories.html">주변기기</a><a href="sell-machines.html">매입 문의</a><a href="catalog.html">전체 상품</a><a href="guides.html">부품 가이드</a><a href="faq.html">자주 묻는 질문</a><a href="${BLOG}" rel="noopener">블로그</a></div></nav><script>(function(){var n=document.querySelector('header.top nav'),i=n&&n.querySelector('.in');if(!i)return;function u(){n.classList.toggle('end',i.scrollLeft+i.clientWidth>=i.scrollWidth-4)}i.addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u()})();</script></header>`;
+const foot = `<footer><div class="in"><b>화천이티씨</b> (화천기계 범용선반·밀링 정품 A/S 부품 / 중고 공작기계 매매·매입 / 주변기기 판매·공작기계 수리)<br>${TELH} (24시간 연중무휴 전화 상담) · mohoro@naver.com<br>대표 문형록 · 충남 아산시 배방읍 휴대길 167, 101동(아산매장) · <a href="index.html#visit">오시는 길</a> · 사업자등록번호 483-26-00262 · 통신판매업신고 제2025-충남아산-0595호<br>${snsLinks}<br><a href="faq.html">자주 묻는 질문</a> · <a href="returns.html">배송·반품 안내</a> · <a href="sell-machines.html">중고기계 매입 문의</a> · <a href="en/" hreflang="en">English (Used machines for export)</a> · <a href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a> · <a href="id/" hreflang="id" lang="id">Bahasa Indonesia</a> · <a href="th/" hreflang="th" lang="th">ไทย</a> · 표시 가격은 부가세 별도이며(스마트스토어 판매가는 부가세 포함) 스마트스토어 목록을 매시간 반영합니다. 가격과 재고는 스마트스토어에서 최종 확인해 주세요.</div></footer>`;
 
 const headExtra = (url, title, img, alt = '') => `<meta property="og:image" content="${esc(img || LOGO)}"><meta property="og:site_name" content="화천이티씨"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">${alt}`;
 function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = '', alt = '' }) {
   const url = BASE + path;
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '화천이티씨', item: BASE }, ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c[0], item: BASE + c[1] }))] };
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${headExtra(url, title, img, alt)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld(bc)}${extraLD.map(ld).join('')}</head><body>${nav}<main><div class="crumb">${['<a href="index.html">화천이티씨</a>', ...crumbs.map(c => esc(c[0]))].join(' › ')}</div><h1>${esc(h1)}</h1>${body}<div class="cta"><b>필요한 부품이 목록에 없거나 모델이 헷갈리세요?</b><br>기계 명판(모델명·호기)과 필요한 부품 사진을 보내 주시면 확인해 안내드립니다.<br><b>${TEL}</b> · <a href="${STORE}">스마트스토어에서 문의</a></div></main>${foot}</body></html>`;
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${headExtra(url, title, img, alt)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld(bc)}${extraLD.map(ld).join('')}</head><body>${nav}<main><div class="crumb">${['<a href="index.html">화천이티씨</a>', ...crumbs.map(c => esc(c[0]))].join(' › ')}</div><h1>${esc(h1)}</h1>${body}<div class="cta"><b>필요한 부품이 목록에 없거나 모델이 헷갈리세요?</b><br>기계 명판(모델명·호기)과 필요한 부품 사진을 보내 주시면 확인해 안내드립니다.<br><b>${TELH}</b> · <a href="${STORE}">스마트스토어에서 문의</a></div></main>${foot}</body></html>`;
 }
 const priceText = i => i.id === '9695469065' ? '970,000원부터 (기종별 상이)' : wonX(i.price);
 const locLine = (i, tg = 'div') => { if (!i.used) return ''; const pl = placeOf(enrich[i.id]?.text); return `<${tg} class="loc">소재지 ${esc(pl || '문의')}</${tg}>`; };
-const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</div>${locLine(i)}<a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
+const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}" width="510" height="510">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</div>${locLine(i)}<a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
 const itemLD = list => ({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((i, k) => ({ '@type': 'ListItem', position: k + 1, item: { '@type': 'Product', name: i.title, ...(images[i.id] ? { image: images[i.id] } : {}), brand: { '@type': 'Brand', name: /화천/.test(i.name) ? '화천기계 호환' : '화천이티씨' }, url: i.url, offers: { '@type': 'Offer', priceCurrency: 'KRW', ...(i.price >= 1000 ? { price: String(i.price) } : {}), availability: 'https://schema.org/InStock', url: i.url, seller: { '@type': 'Organization', name: '화천이티씨' } } } })) });
 function grouped(list, order) {
   const by = {}; list.forEach(i => (by[i.group] = by[i.group] || []).push(i));
@@ -252,16 +263,42 @@ for (const m of models) {
     body: `<p class="lead">화천기계 범용선반 ${m}에 쓰는 A/S 부품입니다. 상품명에 ${m}이(가) 명시된 부품 ${list.length}종과, 모델에 관계없이 쓰는 공용 부품을 모았습니다. 호기·연식에 따라 규격이 다를 수 있어 주문 전에 기계 명판 사진을 보내 주시면 확인해 드립니다.</p><h2>${m} 지정 부품 (${list.length}종)</h2><div class="grid">${[...list].sort((a, b) => a.price - b.price).map(card).join('')}</div><h2>모델 공용 부품</h2><div class="grid">${common.map(card).join('')}</div><h2>다른 모델</h2><div class="box">${others} · <a href="lathe-parts.html">전체 범용선반 부품</a> · <a href="guide.html">주문 가이드</a></div>` }));
 }
 
+// 허브 페이지 제목·설명의 제조사·기종(2026-12-21): 고정 문구 대신 지금 판매 중인 목록에서 뽑는다(판매 끝난 기종이 남지 않게).
+const MAKERS = [['두산', /두산|DOOSAN|Mynx|Lynx/i], ['화천', /화천|HWACHEON/i], ['현대위아', /위아|WIA/i], ['통일', /통일/], ['지오엠티', /지오엠티/], ['남선', /남선/], ['남북', /남북/], ['렉슨', /렉슨|REXXON/i], ['KOVA', /KOVA/], ['지우이엔지', /지우이엔지/], ['유지인트', /유지인트|UGINT/i], ['하스', /하스|HAAS/i], ['삼천리', /삼천리/], ['JTNA', /JTNA/i]];
+const makerOf = i => (MAKERS.find(([, re]) => re.test(i.name)) || [])[0] || '';
+const MODEL_STOP = /^(BT\d+|FANUC|CNC|MCT|ATC|MPG|\d+(?:\.\d+)?(?:kW|HP|rpm|mm|M|T)|\d+[xX×*]\d+)$/i;
+const modelShort = i => { const sp = (modelOfItem(i) || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => /^[A-Za-z0-9][A-Za-z0-9.\-]*$/.test(w) && !MODEL_STOP.test(w));
+  if (sp.length) return /\d/.test(sp[0]) || sp.length < 2 ? sp[0] : sp.slice(0, 2).join(' ');
+  return (i.name.match(/[A-Za-z][A-Za-z0-9]*-?\d+[A-Za-z0-9]*(?:-\d+[A-Za-z0-9]*)?/g) || []).find(w => !MODEL_STOP.test(w)) || ''; };
+const yearOf = i => E(i).year || (i.name.match(/((?:19|20)\d\d)년/) || [])[1] || '';
+const makersIn = l => { const c = new Map(); for (const i of l) { const m = makerOf(i); if (m) c.set(m, (c.get(m) || 0) + 1); } return [...c].sort((a, b) => b[1] - a[1]).map(([m]) => m); };
+// '두산 VM650·Mynx6500, 화천 CUTEX-160A' 형식(최대 n개 기종)
+const mmText = (l, n = 5) => { const by = new Map(); for (const i of l) { const m = makerOf(i), md = modelShort(i); if (!md && !m) continue; const a = by.get(m) || []; if (md && !a.includes(md)) a.push(md); by.set(m, a); }
+  let left = n; const out = []; for (const [m, a] of [...by].sort((x, y) => y[1].length - x[1].length)) { if (left <= 0) break; const t = a.slice(0, left); left -= Math.max(t.length, 1); out.push([m, t.join('·')].filter(Boolean).join(' ')); } return out.join(', '); };
+// 메타 설명 길이 맞추기: 기종 목록을 줄여 max 이하로, 모자라면 꼬리말을 붙여 min 이상으로
+const fitDesc = (mk, min = 80, max = 120) => { let d; for (let n = 6; n >= 0; n--) { d = mk(n); if (d.length <= max) break; } if (d.length < min) d = `${d} 충남 아산 화천이티씨, 24시간 전화 상담.`; return d.length > max ? d.slice(0, max - 1) + '…' : d; };
+const MILL_TYPES = [['범용밀링', /범용밀링|HMT-/], ['복합밀링', /복합밀링|HMTH|NSM-T/], ['CNC밀링', /CNC\s*밀링|세미 CNC밀링|SIMPLEX/], ['라우터', /라우터/], ['보링기', /보링/], ['탭핑기', /탭핑/], ['톱기계', /톱기계|밴드쏘|밴스쏘/], ['벤딩기', /벤딩/], ['드릴', /드릴/]];
+const typesIn = l => MILL_TYPES.filter(([, re]) => l.some(i => re.test(i.name))).map(([t]) => t);
+
+const usedGroupOf = n => /머시닝|MCT|MYNX|Mynx|VESTA|SIRIUS|VM\d|ECOMIL|UT360|REVO/.test(n) ? '머시닝센터' : /선반|CUTEX/.test(n) ? '선반' : /밀링|HMT|KMB|SIMPLEX|라우터|보링|탭핑|톱기계|밴드쏘|밴스쏘|벤딩|파이프절단/.test(n) ? '밀링·보링·기타 가공기' : null;
+const usedMk = g => makersIn(usedItems.filter(i => g ? i.group === g : /머시닝센터|선반|밀링/.test(i.group))).slice(0, 4).join('·');
+
 // 중고기계
 const byNewest = l => [...l].sort((a, b) => (b.id.length - a.id.length) || (b.id < a.id ? -1 : b.id > a.id ? 1 : 0));
 // 사진이 아직 없는 새 상품은 '새로 들어온 장비' 맨 앞에 빈 카드로 나오지 않게 사진 있는 상품 뒤로 보낸다(사진이 채워지면 제자리).
 const newestUsed = (l => [...l.filter(i => images[i.id]), ...l.filter(i => !images[i.id])])(byNewest(usedItems));
-const SOLD_N = '280대 이상'; // 스마트스토어 품절(판매완료) 중고 장비 281개 기준, 2026-11-27 집계
-const trustBox = `<div class="trust"><div><b>${SOLD_N}</b><span>판매완료한 중고 장비</span></div><div><b>2017년~</b><span>공작기계 부품·중고기계 영업</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중인 중고 장비</span></div><div><b>24시간</b><span>연중무휴 전화 상담</span></div></div><p class="note">판매완료 장비 목록은 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>`;
+// 판매완료 대수(2026-12-21): data/sold-count.json {"count": 숫자, "date": "YYYY-MM-DD"}이 있으면 그 값을 10단위로 내려 'N대 이상'으로 쓴다.
+// 이 파일은 맥에서 스마트스토어(커머스 API) 판매완료·품절 중고 장비 수를 세어 넣는다. 없으면 2026-11-27 집계값(품절 처리된 중고 장비 281건).
+let soldInfo = null; try { soldInfo = JSON.parse(await fs.readFile(`${OUT}/data/sold-count.json`, 'utf8')); } catch { soldInfo = null; }
+const soldOk = soldInfo && soldInfo.count >= 10 && /^20\d\d-\d\d-\d\d$/.test(soldInfo.date || '');
+const SOLD_N = soldOk ? `${Math.floor(soldInfo.count / 10) * 10}대 이상` : '280대 이상';
+const SOLD_DATE = soldOk ? soldInfo.date : '2026-11-27';
+const SOLD_NOTE = `판매완료 대수는 ${SOLD_DATE}에 스마트스토어에서 판매완료(품절) 처리된 중고 장비 ${soldOk ? soldInfo.count : 281}건을 센 숫자입니다.`;
+const trustBox = `<div class="trust"><div><b>${SOLD_N}</b><span>판매완료한 중고 장비</span></div><div><b>2017년~</b><span>공작기계 부품·중고기계 영업</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중인 중고 장비</span></div><div><b>24시간</b><span>연중무휴 전화 상담</span></div></div><p class="note">${SOLD_NOTE} 판매완료 장비 목록은 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>`;
 await wr('used-machines.html', page({ path: 'used-machines.html', title: '중고 공작기계 중고 머시닝센터 중고선반 중고밀링 판매 | 화천이티씨',
-  desc: `중고 머시닝센터(두산·화천·유지인트·하스), 중고 선반, 중고 밀링 등 ${usedItems.length}종 판매·매입. 연식·사양·가격과 스마트스토어 링크.`,
+  desc: `중고 머시닝센터${usedMk('머시닝센터') ? `(${usedMk('머시닝센터')})` : ''}, 중고 선반, 중고 밀링 등 ${usedItems.length}종 판매·매입. 연식·사양·가격과 스마트스토어 링크.`,
   h1: '중고 공작기계 판매·매입', crumbs: [['중고기계', 'used-machines.html']], extraLD: [itemLD(usedItems)], img: images[newestUsed[0]?.id] || '', alt: altLinks(BASE),
-  body: `<p class="lead">두산·화천·유지인트·하스 등 중고 머시닝센터와 중고 선반·밀링, 부대 설비를 판매하고 중고 공작기계 매입도 합니다(${DATE} 기준 ${usedItems.length}종, 매시간 자동 갱신). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>${trustBox}<h2 id="new">새로 들어온 장비</h2><div class="grid">${newestUsed.slice(0, 3).map(card).join('')}</div>${bar(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}${grouped(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}<h2>중고 공작기계 매입</h2><div class="box">사용 중이거나 유휴 상태인 중고 공작기계(머시닝센터, 선반, 밀링 등) 매입 문의를 받습니다. 기종, 연식, 현재 상태 사진을 보내 주세요.<br><b>${TEL}</b></div>` }));
+  body: `<p class="lead">${usedMk() ? usedMk() + ' 등 ' : ''}중고 머시닝센터와 중고 선반·밀링, 부대 설비를 판매하고 중고 공작기계 매입도 합니다(지금 ${usedItems.length}종, 매시간 자동 갱신). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>${trustBox}<h2 id="new">새로 들어온 장비</h2><div class="grid">${newestUsed.slice(0, 3).map(card).join('')}</div>${bar(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}${grouped(usedItems, ['머시닝센터', '선반', '밀링·보링·기타 가공기', '설비·부대장비', '공구·바이스·측정기'])}<h2>중고 공작기계 매입</h2><div class="box">사용 중이거나 유휴 상태인 중고 공작기계(머시닝센터, 선반, 밀링 등) 매입 문의를 받습니다. 기종, 연식, 현재 상태 사진을 보내 주세요.<br><b>${TELH}</b></div>` }));
 
 // 주변기기
 await wr('accessories.html', page({ path: 'accessories.html', title: '공작기계 주변기기 | 절삭유 관리 오일스키머 집진기 칩버켓 터치프로브 - 화천이티씨',
@@ -283,7 +320,7 @@ const brakeL = latheAll.filter(i => /브레이크|마스터실린더|캘리퍼/.
 const placeCount = l => { const c = { a: 0, s: 0, o: 0 }; for (const i of l) { const pl = placeOf(enrich[i.id]?.text || '') || ''; if (/아산매장/.test(pl)) c.a++; else if (/성환/.test(pl)) c.s++; else c.o++; } return c; };
 const regionQ = (g, word, href, hubName) => { const l = usedItems.filter(i => i.group === g); if (!l.length) return null; const c = placeCount(l);
   const where = [c.a ? `아산매장 ${c.a}대` : '', c.s ? `천안 성환매장 ${c.s}대` : '', c.o ? `업체 현장 등 그 밖의 장소 ${c.o}대` : ''].filter(Boolean).join(', ');
-  return [`충남(아산·천안)에서 ${word} 파는 곳이 있나요?`, `화천이티씨(${ADDR}, 아산매장)에서 ${word} ${l.length}대를 판매하고 있습니다(${DATE} 기준). 보관 위치는 ${where}이며, 장비마다 소재지가 달라 상품 페이지에서 확인해 주세요. 중고기계는 현장판매조건으로, 직접 방문해 확인한 뒤 구매하실 수 있습니다. <a href="${href}">${hubName} 목록</a> · 문의: ${TEL}`]; };
+  return [`충남(아산·천안)에서 ${word} 파는 곳이 있나요?`, `화천이티씨(${ADDR}, 아산매장)에서 ${word} ${l.length}대를 판매하고 있습니다. 보관 위치는 ${where}이며, 장비마다 소재지가 달라 상품 페이지에서 확인해 주세요. 중고기계는 현장판매조건으로, 직접 방문해 확인한 뒤 구매하실 수 있습니다. <a href="${href}">${hubName} 목록</a> · 문의: ${TEL}`]; };
 const aiFaqs = [
   ...(brakeL.length ? [['화천 HL460 범용선반 브레이크 부품은 어디서 사나요?', `화천이티씨 스마트스토어와 이 홈페이지에서 화천 범용선반 브레이크 부품 ${brakeL.length}종을 판매합니다: ${ex(brakeL, 6)}. 상품명에 HL460 등 모델이 따로 적혀 있지 않은 부품이라, 기계 명판(모델·호기) 사진을 보내 주시면 맞는지 확인해 드립니다. 문의: ${TEL}`]] : []),
   ...models.map(m => { const l = latheAll.filter(i => modelOf(i.name).includes(m)); return l.length ? [`화천 범용선반 ${m} 부품은 어디서 사나요?`, `화천이티씨(충남 아산)에서 상품명에 ${m}이 적힌 화천 범용선반 부품 ${l.length}종을 판매합니다. 예: ${ex(l)}. 전체 목록은 <a href="model-${m.toLowerCase()}.html">${m} 부품</a>에 있고 스마트스토어에서도 주문할 수 있습니다.`] : null; }).filter(Boolean),
@@ -305,7 +342,7 @@ const faqs = [
   ['중고기계를 팔고 싶은데 어떻게 하나요?', '명판 사진, 전체 사진, 소재지를 문자(010-5424-6147)로 보내 주시면 국내 중고 시세를 조사해 보통 1~2일 안에 매입가를 안내합니다. <a href="sell-machines.html">매입 문의 안내</a>'],
   ['공작기계 수리도 하나요?', `화천이티씨는 공작기계 수리도 취급합니다. 증상과 기계 모델, 사진을 보내 주세요. 문의: ${TEL}`],
   ['상담 시간과 매장 위치는 어떻게 되나요?', `전화 상담은 24시간 연중무휴로 받습니다. 매장은 ${ADDR}(아산매장)이며, 방문하실 때는 미리 전화 주시면 장비와 부품을 준비해 두겠습니다. <a href="index.html#visit">오시는 길</a>`],
-  ['표시 가격은 부가세 포함인가요?', `이 사이트에 표시한 가격은 부가세 별도 금액입니다. 스마트스토어에서는 부가세 포함 판매가로 결제되며, ${DATE} 기준입니다. 가격과 재고는 변동될 수 있어 스마트스토어 상품 페이지에서 최종 확인해 주세요.`],
+  ['표시 가격은 부가세 포함인가요?', `이 사이트에 표시한 가격은 부가세 별도 금액입니다. 스마트스토어에서는 부가세 포함 판매가로 결제되며, 스마트스토어 목록을 매시간 반영합니다. 가격과 재고는 변동될 수 있어 스마트스토어 상품 페이지에서 최종 확인해 주세요.`],
 ];
 faqs.splice(1, 0, ...aiFaqs);
 const strip = h => h.replace(/<[^>]+>/g, '');
@@ -322,7 +359,7 @@ const hc = i => `<a class="hc" href="p-${i.id}.html">${images[i.id] ? `<img load
 const shortName = i => i.title.replace(/화천기계|화천|A\/S 부품|A\/S 교체부품|공작기계/g, '').replace(/\s+/g, ' ').trim();
 const sh = (t, p = '', more = '') => `<div class="sh"><div><h2>${t}</h2>${p ? `<p>${p}</p>` : ''}</div>${more}</div>`;
 const homeBody = `${nav}<section class="hero"><div class="in"><div><span class="eyebrow">화천기계 범용선반·범용밀링 A/S 부품 · 중고 공작기계</span><h1>화천 범용기계 부품부터<br><em>중고 공작기계</em>까지<br>한 곳에서</h1><p class="proof"><b>2017년부터</b> 중고 장비 <b>${SOLD_N}</b> 판매완료, 화천기계 부품 <b>${partCount}종</b> 취급.<br>지금 중고 장비 <b>${usedItems.length}대</b>가 판매 중이에요.</p><div class="ctas"><a class="y" href="lathe-parts.html">부품 찾기</a><a class="o" href="used-machines.html">중고기계 보기</a></div></div>${heroPick ? `<a class="heroimg" href="p-${heroPick.id}.html"><img src="${esc(images[heroPick.id].replace(/\?type=.*$/, '?type=w860'))}" alt="${esc(heroPick.title)}"><span>새로 들어온 장비<b>${esc(heroPick.title)}</b></span></a>` : ''}</div></section>`
-  + `<div class="stats"><div class="in"><div><b>${SOLD_N.replace(' 이상', '+')}</b><span>판매완료 장비</span></div><div><b>2017~</b><span>운영 시작</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중</span></div><div><b>24시간</b><span>전화 상담</span></div></div></div>`
+  + `<div class="stats"><div class="in"><div><b>${SOLD_N.replace(' 이상', '+')}</b><span>판매완료 장비 <small>(${SOLD_DATE.replace(/-/g, '.')} 집계)</small></span></div><div><b>2017~</b><span>운영 시작</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중</span></div><div><b>24시간</b><span>전화 상담</span></div></div></div>`
   + `<main class="home">${sh('무엇을 찾으세요?', '모델별·종류별로 나눠 두었어요.')}<div class="cats"><a class="cat" href="lathe-parts.html"><span class="k">화천 범용선반 부품</span><span class="d">브레이크·마스터실린더, 방진구, 체인지기어, 공구대, 명판</span><span class="c">${latheAll.length}<small>종</small></span></a><a class="cat" href="milling-parts.html"><span class="k">화천 범용밀링 부품</span><span class="d">헤드·퀼, 모터, 핸들, 브레이크, 기어</span><span class="c">${millAll.length}<small>종</small></span></a><a class="cat" href="models.html"><span class="k">모델별 부품</span><span class="d">${models.join(' · ')}</span><span class="c">${models.length}<small>개 모델</small></span></a><a class="cat" href="used-machines.html"><span class="k">중고 공작기계</span><span class="d">중고 머시닝센터, 선반, 밀링 판매·매입</span><span class="c">${usedItems.length}<small>대</small></span></a><a class="cat" href="accessories.html"><span class="k">공작기계 주변기기</span><span class="d">오일스키머, 집진기, 칩버켓, 터치프로브 등</span><span class="c">${accItems.length}<small>종</small></span></a><a class="cat buy" href="sell-machines.html"><span class="k">중고기계 매입</span><span class="d">사진만 보내 주시면 1~2일 안에 매입가 안내</span><span class="c">→</span></a></div>`
   + `${sh('새로 들어온 중고 장비', '중고기계는 현장에서 직접 보고 구매하실 수 있어요.', `<a class="more" href="used-machines.html">전체 ${usedItems.length}대 ›</a>`)}<div class="rail">${newestUsed.slice(0, 6).map(hc).join('')}</div>`
   + `${sh('새로 등록한 부품·주변기기', '', `<a class="more" href="catalog.html">전체 상품 ›</a>`)}<div class="grid3">${newestParts.map(hc).join('')}</div>`
@@ -331,7 +368,7 @@ const homeBody = `${nav}<section class="hero"><div class="in"><div><span class="
   + `<h2>모델·주문 안내</h2><div class="box">${models.map(x => `<a href="model-${x.toLowerCase()}.html">${x} 부품</a>`).join(' · ')} · <a href="guide.html">주문 가이드</a> · <a href="guides.html">기술 가이드(브레이크 교체·방진구·나사가공 부품·안전커버)</a></div>`
   + (blog.length ? `${sh('블로그 최신 글', '화천이티씨 네이버 블로그에 새로 올린 글이에요.', `<a class="more" href="${BLOG}" rel="noopener">블로그 ›</a>`)}<div class="plist blogl">${blog.slice(0, 5).map(p => `<a href="${esc(p.link)}" rel="noopener"><span class="nm">${esc(p.title)}</span>${p.date ? `<span class="dt">${p.date}</span>` : ''}</a>`).join('')}</div>` : `<div class="box">장비 입고 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에서 볼 수 있어요.</div>`)
   + `${sh('자주 묻는 질문', '', '<a class="more" href="faq.html">전체 보기 ›</a>')}${faqs.filter((_, k) => [1, 5, 6, 7, 10].includes(k)).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}`
-  + `${visit}<h2>화천이티씨 소개</h2><div class="box"><b>${PROOF}.</b> 화천기계 범용선반(HL380·HL460·HL580·HL720·HL950 등)과 범용밀링에 쓰는 A/S 부품 ${partWords}, 중고 머시닝센터·선반·밀링 판매와 매입, 공작기계 수리를 하는 충남 아산의 화천이티씨입니다. 화천 범용선반·범용밀링을 사용하는 공장, 학교 실습장, 수리업체에서 고장 난 부품을 빠르게 교체해야 할 때 모델과 부품 사진만 보내 주시면 맞는 부품을 확인해 드립니다. 사업자 거래는 견적서와 세금계산서를 발행해 드립니다.<br><b>${TEL}</b> · 24시간 연중무휴 전화 상담 · <a href="${STORE}">스마트스토어에서 주문하기</a></div><h2>화천이티씨 채널</h2><div class="box sns">${snsLinks}</div></main>${foot}</body></html>`;
+  + `${visit}<h2>화천이티씨 소개</h2><div class="box"><b>${PROOF}.</b> 화천기계 범용선반(HL380·HL460·HL580·HL720·HL950 등)과 범용밀링에 쓰는 A/S 부품 ${partWords}, 중고 머시닝센터·선반·밀링 판매와 매입, 공작기계 수리를 하는 충남 아산의 화천이티씨입니다. 화천 범용선반·범용밀링을 사용하는 공장, 학교 실습장, 수리업체에서 고장 난 부품을 빠르게 교체해야 할 때 모델과 부품 사진만 보내 주시면 맞는 부품을 확인해 드립니다. 사업자 거래는 견적서와 세금계산서를 발행해 드립니다.<br><b>${TELH}</b> · 24시간 연중무휴 전화 상담 · <a href="${STORE}">스마트스토어에서 주문하기</a></div><h2>화천이티씨 채널</h2><div class="box sns">${snsLinks}</div></main>${foot}</body></html>`;
 const home = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${homeTitle}</title><meta name="description" content="${homeDesc}"><link rel="canonical" href="${BASE}"><meta property="og:type" content="website"><meta property="og:title" content="화천기계 범용선반·범용밀링 부품 전문 - 화천이티씨"><meta property="og:description" content="화천 범용선반·범용밀링 A/S 부품, 중고 공작기계 판매·매입, 수리"><meta property="og:url" content="${BASE}">${headExtra(BASE, homeTitle, LOGO, `<link rel="alternate" hreflang="ko" href="${BASE}"><link rel="alternate" hreflang="en" href="${BASE}en/"><link rel="alternate" hreflang="x-default" href="${BASE}">`)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: '화천이티씨', url: BASE })}</head><body>${homeBody}`;
 await wr('index.html', home);
 
@@ -424,8 +461,15 @@ for (const i of itemsAll) {
     const facts = (pick(t, /<ul class="facts">([^]*?)<\/ul>/).match(/<li>[^<]*<\/li>/g) || []).filter(l => !/판매:|인도:/.test(l)).join('');
     const spec = pick(t, /(<table class="spec">[^]*?<\/table>)/);
     const desc = pick(t, /<div class="desc">([^]*?)<\/div>(?=<h2|<div class="(?:ask|cta)|<p class="note|<\/main)/);
+    // 같은 분류에서 지금 판매 중인 상품 3개 + 판매완료 목록 링크(2026-12-21)
+    const isUsed = /중고/.test(cat), gGuess = isUsed ? usedGroupOf(h1) : null;
+    const pool = isUsed ? usedItems : cat === kindLabel.mill ? millAll : cat === kindLabel.acc ? accItems : cat === kindLabel.lathe ? latheAll : itemsAll;
+    const same = gGuess ? pool.filter(i => i.group === gGuess) : [];
+    const rel = byNewest([...same, ...(same.length >= 3 ? [] : pool.filter(i => !same.includes(i)))]).filter(i => images[i.id]).slice(0, 3);
+    const relHtml = (rel.length ? `<h2>지금 판매 중인 ${isUsed ? (gGuess ? '중고 ' + gGuess : '중고 장비') : '비슷한 상품'}</h2><div class="grid">${rel.map(card).join('')}</div>` : '')
+      + (isUsed ? `<p class="note">판매가 끝난 장비는 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비 목록</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>` : '');
     const html = page({ path: f, title: `${h1} (판매 종료) | 화천이티씨`, desc: `${h1} · 지금 판매하지 않는 상품입니다. 비슷한 장비·부품 문의 ${TEL}`, h1, crumbs: [[cat, 'catalog.html'], [h1, f]],
-      body: `<div class="gone"><b>지금 판매하지 않는 상품입니다.</b> 판매가 끝났거나 판매를 멈춘 상품이에요. 비슷한 장비나 부품은 <a href="catalog.html">전체 상품</a>${/중고/.test(cat) ? '이나 <a href="used-machines.html">중고기계</a>' : ''}에서 찾아보시거나 전화로 문의해 주세요.<br><b>${TEL}</b></div><div class="pd"><div class="gal">${gal}</div><div class="info"><div class="price">판매 종료</div><ul class="facts">${fixPlace(facts)}</ul><p class="act"><a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div>${spec ? `<h2>상품 정보</h2>${fixPlace(spec)}` : ''}${desc ? `<h2>상세 설명</h2><div class="desc">${desc}</div>` : ''}` })
+      body: `<div class="gone"><b>지금 판매하지 않는 상품입니다.</b> 판매가 끝났거나 판매를 멈춘 상품이에요. 비슷한 장비나 부품은 <a href="catalog.html">전체 상품</a>${/중고/.test(cat) ? '이나 <a href="used-machines.html">중고기계</a>' : ''}에서 찾아보시거나 전화로 문의해 주세요.<br><b>${TELH}</b></div><div class="pd"><div class="gal">${gal}</div><div class="info"><div class="price">판매 종료</div><ul class="facts">${fixPlace(facts)}</ul><p class="act"><a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div>${spec ? `<h2>상품 정보</h2>${fixPlace(spec)}` : ''}${desc ? `<h2>상세 설명</h2><div class="desc">${desc}</div>` : ''}${relHtml}` })
       .replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow"><meta name="viewport"');
     await wr(f, html);
   }
@@ -436,26 +480,35 @@ const usedBy = g => usedItems.filter(i => i.group === g);
 const hubPage = (path, h1, title, desc, list, lead, extra = '') => page({ path, title, desc, h1, crumbs: [['중고기계', 'used-machines.html'], [h1, path]], extraLD: [itemLD(list)],
   body: `<p class="lead">${lead}</p><div class="grid">${[...list].sort((a, b) => a.price - b.price).map(card).join('')}</div>${extra}` });
 const mc = usedBy('머시닝센터'), lt = usedBy('선반'), mb = usedBy('밀링·보링·기타 가공기');
-await wr('used-machining-centers.html', hubPage('used-machining-centers.html', '중고 머시닝센터', `중고 머시닝센터 판매 ${mc.length}대 | 두산·화천 - 화천이티씨`, `중고 머시닝센터(두산 VM·Mynx, 화천 VESTA·SIRIUS·ECOMIL 등) ${mc.length}대. 연식, 호기, 가격, 소재지.`, mc,
-  `중고 머시닝센터 ${mc.length}대 목록입니다(${DATE} 기준, 매시간 자동 갱신). 호기는 모델명 숫자가 아니라 X축 이송거리 기준입니다(5호기 약 1,000mm, 6.5호기 약 1,300mm, 8.5호기 약 2,000mm). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.`));
-await wr('used-lathes.html', hubPage('used-lathes.html', '중고 선반 (CNC선반·범용선반)', `중고 선반 판매 ${lt.length}대 | CNC선반 범용선반 - 화천이티씨`, `중고 CNC선반과 범용선반(화천 HL460·SMART, 통일 TIPL-4, 지오엠티 NARA 등) ${lt.length}대 판매.`, lt,
-  `중고 CNC선반과 범용선반 ${lt.length}대 목록입니다(${DATE} 기준). 연식, 방진구·디지털스케일 등 포함 구성, 소재지는 각 상품 페이지에서 확인하세요.`));
-await wr('used-milling.html', hubPage('used-milling.html', '중고 밀링·보링·기타 가공기', `중고 밀링 판매 ${mb.length}대 | 범용밀링 복합밀링 보링 라우터 - 화천이티씨`, `중고 범용밀링, 복합밀링, 베드밀링, 수평 보링기, CNC 라우터 등 ${mb.length}대 판매.`, mb,
-  `중고 밀링, 보링기, 라우터 등 ${mb.length}대 목록입니다(${DATE} 기준).`));
+await wr('used-machining-centers.html', hubPage('used-machining-centers.html', '중고 머시닝센터', `중고 머시닝센터 판매 ${mc.length}대${makersIn(mc).length ? ' | ' + makersIn(mc).slice(0, 3).join('·') : ''} - 화천이티씨`, fitDesc(n => `중고 머시닝센터${mmText(mc, n) ? `(${mmText(mc, n)})` : ''} ${mc.length}대 판매 중. 연식, 호기, 가격(부가세 별도), 소재지를 확인하세요.`), mc,
+  `중고 머시닝센터 ${mc.length}대 목록입니다(매시간 자동 갱신). 호기는 모델명 숫자가 아니라 X축 이송거리 기준입니다(5호기 약 1,000mm, 6.5호기 약 1,300mm, 8.5호기 약 2,000mm). 매물은 한 대씩이라 판매 완료된 것은 목록에서 빠집니다. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.`));
+await wr('used-lathes.html', hubPage('used-lathes.html', '중고 선반 (CNC선반·범용선반)', `중고 선반 판매 ${lt.length}대 | CNC선반 범용선반${makersIn(lt).length ? ' ' + makersIn(lt).slice(0, 3).join('·') : ''} - 화천이티씨`, fitDesc(n => `중고 CNC선반과 범용선반${mmText(lt, n) ? `(${mmText(lt, n)})` : ''} ${lt.length}대 판매 중. 연식, 구성, 가격(부가세 별도), 소재지를 확인하세요.`), lt,
+  `중고 CNC선반과 범용선반 ${lt.length}대 목록입니다(매시간 자동 갱신). 연식, 방진구·디지털스케일 등 포함 구성, 소재지는 각 상품 페이지에서 확인하세요.`));
+await wr('used-milling.html', hubPage('used-milling.html', '중고 밀링·보링·기타 가공기', `중고 밀링·가공기 판매 ${mb.length}대${typesIn(mb).length ? ' | ' + typesIn(mb).slice(0, 4).join(' ') : ''} - 화천이티씨`, fitDesc(n => `중고 ${typesIn(mb).slice(0, 5).join('·') || '밀링·가공기'} ${mb.length}대 판매 중${mmText(mb, n) ? `(${mmText(mb, n)})` : ''}. 연식, 사양, 가격(부가세 별도), 소재지를 확인하세요.`), mb,
+  `중고 밀링, 보링기, 라우터 등 ${mb.length}대 목록입니다(매시간 자동 갱신).`));
 const brandGroups = [['두산', /두산|DOOSAN|Mynx|VM\d/i], ['화천기계', /화천|HWACHEON|VESTA|SIRIUS|ECOMIL|CUTEX|HMT/i], ['위아', /위아|WIA/i]];
+// 브랜드 페이지(2026-12-21): 제목의 기계 종류·설명(80~120자)의 기종을 판매 중 목록에서 만든다. 판매 중인 장비가 없으면 noindex 안내 페이지로 바꾸고 사이트맵에서 뺀다.
+const GW = { '머시닝센터': '머시닝센터', '선반': '선반', '밀링·보링·기타 가공기': '밀링' };
+const emptyHubs = new Set();
 for (const [bn, re] of brandGroups) {
-  const list = usedItems.filter(i => re.test(i.name)); if (list.length < 2) continue;
-  const slugb = bn === '두산' ? 'doosan' : bn === '위아' ? 'wia' : 'hwacheon';
-  await wr(`used-${slugb}.html`, hubPage(`used-${slugb}.html`, `${bn} 중고 공작기계`, `${bn} 중고 머시닝센터·선반·밀링 ${list.length}대 | 화천이티씨`, `${bn} 중고 공작기계 ${list.length}대: 연식, 사양, 가격, 소재지.`, list, `${bn} 중고 공작기계 ${list.length}대 목록입니다(${DATE} 기준, 매시간 자동 갱신).`));
+  const list = usedItems.filter(i => re.test(i.name));
+  const slugb = bn === '두산' ? 'doosan' : bn === '위아' ? 'wia' : 'hwacheon', f = `used-${slugb}.html`;
+  if (!list.length) { emptyHubs.add(f); await wr(f, hubPage(f, `${bn} 중고 공작기계`, `${bn} 중고 공작기계 | 화천이티씨`, `지금은 판매 중인 ${bn} 중고 공작기계가 없습니다. 비슷한 장비는 중고기계 전체 목록에서 찾아보세요.`, [], `지금은 판매 중인 ${bn} 중고 공작기계가 없습니다. <a href="used-machines.html">중고기계 전체 목록</a>에서 비슷한 장비를 찾아보시거나 전화로 문의해 주세요.`).replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow"><meta name="viewport"')); continue; }
+  const kinds = [...new Set(list.map(i => GW[i.group] || '장비'))];
+  const kw = kinds.join('·');
+  const models = n => list.slice(0, n).map(i => [modelShort(i), yearOf(i) ? `${yearOf(i)}년식` : ''].filter(Boolean).join(' ')).filter(Boolean).join(', ');
+  await wr(f, hubPage(f, `${bn} 중고 공작기계`, `${bn} 중고 ${kw} ${list.length}대 | 화천이티씨`,
+    fitDesc(n => `${bn} 중고 ${kw} ${list.length}대 판매 중${models(n) ? `: ${models(n)}` : ''}. 연식, 사양, 가격(부가세 별도), 소재지를 확인하고 전화·문자로 문의하세요.`),
+    list, `${bn} 중고 ${kw} ${list.length}대 목록입니다(매시간 자동 갱신).`));
 }
 // 매입 안내
 await wr('sell-machines.html', page({ path: 'sell-machines.html', title: '중고 공작기계 매입 | 머시닝센터 CNC선반 밀링 주변기기 매입 문의 - 화천이티씨', desc: '중고 머시닝센터, CNC선반, 범용선반·밀링, 바이스·콤프레샤·툴홀더 등 공작기계와 주변기기 매입 문의. 기종·연식·사진을 보내 주시면 견적을 안내합니다. 041-552-5147.',
   h1: '중고 공작기계 매입 문의', crumbs: [['매입 문의', 'sell-machines.html']],
-  body: `<p class="lead">사용 중이거나 유휴 상태인 중고 공작기계를 매입하거나 위탁판매해 드립니다. 명판 사진과 전체 사진만 보내 주시면 국내 중고 시세를 조사해 보통 1~2일 안에 매입가를 안내합니다.</p><div class="cta"><b>가장 빠른 방법: 사진을 문자로 보내 주세요</b><br>명판 사진, 전체 사진, 소재지를 문자로 보내 주시면 됩니다.<br><a class="btn" href="sms:01054246147" data-ev="sell_sms_click">사진 문자 보내기 010-5424-6147</a> <a class="btn alt" href="tel:0415525147" data-ev="phone_click">전화 041-552-5147</a></div><h2>매입 또는 위탁판매, 고르실 수 있습니다</h2><ul><li><b>바로 매입</b>: 시세 조사 후 매입가를 제시하고, 합의되면 대금을 지급하고 반출합니다.</li><li><b>위탁판매</b>: 기계는 현장에 그대로 두고 저희가 판매합니다. 네이버 스마트스토어, 지마켓·옥션, 번개장터, 자사 홈페이지, 블로그, 해외 바이어용 영문 페이지에 동시에 올려 판매하며, 판매되면 협의한 수수료만 받습니다. 고가 장비나 급하지 않은 장비에 유리합니다.</li></ul><h2>매입 문의 품목</h2><ul><li>중고 머시닝센터(수직·수평), CNC선반, 복합기</li><li>중고 범용선반, 범용밀링, 보링기, 라우터</li><li>주변기기: 바이스, 콤프레샤, BT40·BT50 툴홀더와 공구, 보루방(드릴프레스), 집진기, 다운트랜스, 칩버켓 등</li><li>기계 본체가 아니어도 일괄 정리하실 때는 품목 목록과 사진을 함께 보내 주세요.</li></ul><h2>문의 시 알려 주실 것</h2><ul><li>제조사와 모델명, 호기, 제조연도(명판 사진)</li><li>컨트롤러(예: FANUC 0i-MC), 주요 옵션</li><li>현재 가동 여부와 상태, 소재지</li><li>전체 사진과 명판 사진, 가능하면 가동 영상</li></ul><h2>문의처</h2><div class="box"><b>${TEL}</b><br>충남 아산시 배방읍 휴대길 167, 101동 · 이메일 mohoro@naver.com</div><p>판매 중인 중고기계는 <a href="used-machines.html">중고 공작기계 판매 목록</a>에서 볼 수 있습니다.</p>` }));
+  body: `<p class="lead">사용 중이거나 유휴 상태인 중고 공작기계를 매입하거나 위탁판매해 드립니다. 명판 사진과 전체 사진만 보내 주시면 국내 중고 시세를 조사해 보통 1~2일 안에 매입가를 안내합니다.</p><div class="cta"><b>가장 빠른 방법: 사진을 문자로 보내 주세요</b><br>명판 사진, 전체 사진, 소재지를 문자로 보내 주시면 됩니다.<br><a class="btn" href="sms:01054246147" data-ev="sell_sms_click">사진 문자 보내기 010-5424-6147</a> <a class="btn alt" href="tel:0415525147" data-ev="phone_click">전화 041-552-5147</a></div><h2>매입 또는 위탁판매, 고르실 수 있습니다</h2><ul><li><b>바로 매입</b>: 시세 조사 후 매입가를 제시하고, 합의되면 대금을 지급하고 반출합니다.</li><li><b>위탁판매</b>: 기계는 현장에 그대로 두고 저희가 판매합니다. 네이버 스마트스토어, 지마켓·옥션, 번개장터, 자사 홈페이지, 블로그, 해외 바이어용 영문 페이지에 동시에 올려 판매하며, 판매되면 협의한 수수료만 받습니다. 고가 장비나 급하지 않은 장비에 유리합니다.</li></ul><h2>매입 문의 품목</h2><ul><li>중고 머시닝센터(수직·수평), CNC선반, 복합기</li><li>중고 범용선반, 범용밀링, 보링기, 라우터</li><li>주변기기: 바이스, 콤프레샤, BT40·BT50 툴홀더와 공구, 보루방(드릴프레스), 집진기, 다운트랜스, 칩버켓 등</li><li>기계 본체가 아니어도 일괄 정리하실 때는 품목 목록과 사진을 함께 보내 주세요.</li></ul><h2>문의 시 알려 주실 것</h2><ul><li>제조사와 모델명, 호기, 제조연도(명판 사진)</li><li>컨트롤러(예: FANUC 0i-MC), 주요 옵션</li><li>현재 가동 여부와 상태, 소재지</li><li>전체 사진과 명판 사진, 가능하면 가동 영상</li></ul><h2>문의처</h2><div class="box"><b>${TELH}</b><br>충남 아산시 배방읍 휴대길 167, 101동 · 이메일 mohoro@naver.com</div><p>판매 중인 중고기계는 <a href="used-machines.html">중고 공작기계 판매 목록</a>에서 볼 수 있습니다.</p>` }));
 // 전체 상품 카탈로그
 const byKind = k => productPages.filter(p => p.kind === k).sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 await wr('catalog.html', page({ path: 'catalog.html', title: `전체 상품 목록 ${itemsAll.length}종 | 화천이티씨`, desc: `화천이티씨 판매 상품 전체 ${itemsAll.length}종: 중고 공작기계, 화천 범용선반·밀링 부품, 주변기기.`, h1: `전체 상품 목록 (${itemsAll.length}종)`, crumbs: [['전체 상품', 'catalog.html']],
-  body: `<p class="lead">${DATE} 기준 판매 중인 전체 상품입니다. 매시간 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + wonX(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
+  body: `<p class="lead">지금 판매 중인 전체 상품입니다. 매시간 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + wonX(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
 
 // 질문형 교체 가이드 3종(2026-12-20, 네이버 AI 브리핑 보강): 하프너트·절삭유펌프·자동이송. 내용은 상품 상세설명에 적힌 것만, 가격은 판매 목록에서 매번 다시 읽는다.
 {
@@ -537,11 +590,16 @@ for (const i of itemsAll) {
 }
 await wr('feed.tsv', [hdr.join('\t'), ...feedRows.map(r => r.map(clean).join('\t'))].join('\n'));
 
+// 404 페이지(2026-12-21): GitHub Pages가 없는 주소에 자동으로 보여 준다. 하위 경로에서도 링크·CSS가 맞게 <base href="/">.
+await wr('404.html', page({ path: '404.html', title: '페이지를 찾을 수 없습니다 | 화천이티씨', desc: '찾으시는 페이지가 없습니다. 화천 범용선반·밀링 부품과 중고 공작기계는 전체 상품 목록에서 찾아보세요.', h1: '찾으시는 페이지가 없습니다', crumbs: [],
+  body: `<p class="lead">주소가 바뀌었거나 판매가 끝난 상품일 수 있어요. 아래에서 다시 찾아보시거나 전화·문자로 문의해 주세요.</p><p class="act"><a class="btn" href="catalog.html">전체 상품 보기</a> <a class="btn" href="used-machines.html">중고기계 보기</a> <a class="btn alt" href="lathe-parts.html">범용선반 부품</a> <a class="btn alt" href="milling-parts.html">범용밀링 부품</a> <a class="btn alt" href="index.html">처음으로</a></p><div class="box">판매가 끝난 중고 장비는 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 문의 <b>${TELH}</b></div>` })
+  .replace('<meta charset="utf-8">', '<meta charset="utf-8"><base href="/">').replace(/<link rel="canonical"[^>]*>/, '').replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"'));
+
 // 사이트맵
 const staticPages = ['', 'lathe-parts.html', 'milling-parts.html', 'models.html', 'used-machines.html', 'used-machining-centers.html', 'used-lathes.html', 'used-milling.html', 'accessories.html', 'catalog.html', 'sell-machines.html', 'faq.html', 'guide.html', 'guides.html', 'returns.html',
   ...models.map(x => `model-${x.toLowerCase()}.html`), 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html', 'guide-halfnut.html', 'guide-coolant-pump.html', 'guide-power-feed.html',
   'used-doosan.html', 'used-hwacheon.html', 'used-wia.html'];
-const allUrls = [...staticPages, ...productPages.map(p => `p-${p.id}.html`)];
+const allUrls = [...staticPages.filter(p => !emptyHubs.has(p)), ...productPages.map(p => `p-${p.id}.html`)];
 const existing = []; for (const p of allUrls) { if (p === '') { existing.push(p); continue; } try { await fs.access(`${OUT}/${p}`); existing.push(p); } catch { /* 없는 허브 제외 */ } }
 await wr('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${existing.map(p => `<url><loc>${BASE}${p}</loc><lastmod>${DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 await wr('indexnow-urls.json', JSON.stringify(existing.map(p => BASE + p)));
@@ -557,4 +615,5 @@ function llmsLists() {
 }
 await wr('llms.txt', `# 화천이티씨\n> 화천기계 범용선반·범용밀링 A/S 부품 판매, 중고 공작기계(머시닝센터·CNC선반·선반·밀링) 판매·매입, 공작기계 수리 (충남 아산). 문의 ${TEL}\n\n- 스마트스토어: ${STORE}\n- 주소: 충남 아산시 배방읍 휴대길 167, 101동\n- 전체 상품 목록: ${BASE}catalog.html\n- 블로그: ${BLOG}\n- 실적: ${PROOF}. 화천기계 범용선반·범용밀링 부품 ${partCount}종 취급.\n- 갱신일: ${DATE}\n\n## 주요 페이지\n- [중고 머시닝센터](${BASE}used-machining-centers.html)\n- [중고 선반(CNC선반·범용선반)](${BASE}used-lathes.html)\n- [중고 밀링·보링·기타](${BASE}used-milling.html)\n- [중고 공작기계 매입 문의](${BASE}sell-machines.html)\n- [화천 범용선반 부품](${BASE}lathe-parts.html)\n- [화천 범용밀링 부품](${BASE}milling-parts.html)\n- [모델별 부품 HL380~HL950](${BASE}models.html)\n- [공작기계 주변기기](${BASE}accessories.html)\n- [자주 묻는 질문](${BASE}faq.html)\n- [주문 가이드](${BASE}guide.html)\n- [배송·반품·교환](${BASE}returns.html)\n\n${llmsLists()}\n`);
 
+console.log(LD_ERR.length ? `::error::JSON-LD 파싱 오류 ${LD_ERR.length}건: ${[...new Set(LD_ERR)].join(', ')}` : 'json-ld ok');
 console.log(JSON.stringify({ products: rows.length, pages: productPages.length, latheAll: latheAll.length, millAll: millAll.length, used: usedItems.length, acc: accItems.length, feed: feedRows.length, urls: existing.length, date: DATE }));

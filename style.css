@@ -37,7 +37,7 @@ h3{font-size:16px;margin:0 0 4px;font-weight:700}
 /* 상품 카드 */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .p{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 8px 22px rgba(0,36,100,.06)}
-.p img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eef1f6}
+.p img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:#eef1f6}
 .p .b{padding:13px 14px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
 .p h3{font-size:15px;line-height:1.45;font-family:inherit;font-weight:600;letter-spacing:0}
 .price{font-size:19px;color:var(--wine)}
@@ -166,3 +166,7 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
 .gone{background:#fff4d6;border:1px solid #f0d27a;border-radius:12px;padding:14px 16px;margin:8px 0 16px;line-height:1.6}
 .plist .dt{flex:none;font-size:13px;color:var(--sub)}.blogl .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:759px){.hero .in>div:first-child{text-align:center}.hero .eyebrow{display:block;text-align:center}.hero .ctas{justify-content:center}}
+
+/* 2026-12-21: 전화번호 줄바꿈 방지, 모바일 상단 메뉴 오른쪽 스크롤 힌트(끝까지 밀면 사라짐) */
+.nw{white-space:nowrap}
+@media(max-width:759px){header.top nav{position:relative}header.top nav::after{content:"›";position:absolute;top:0;right:0;bottom:0;width:48px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-size:22px;font-weight:700;background:linear-gradient(90deg,rgba(0,36,100,0),#002464 65%);pointer-events:none;transition:opacity .2s}header.top nav.end::after{opacity:0}}

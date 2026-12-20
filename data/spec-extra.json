@@ -1,9 +1,9 @@
 {
- "_설명": "상품 페이지 사양표 보강(2026-12-19). rows = 스마트스토어 상품 설명에 적힌 내용을 표로 옮긴 것(적용 기종 등). maker = 제조사 공개 자료 기준 사양(출처 src). 실제 장비 값은 명판·현장 확인이 우선.",
- "13185983429": { "maker": { "rows": [["스윙(베드 위)", "550mm"], ["최대 가공경", "약 300mm"], ["터렛", "12스테이션"], ["급이송(X·Z)", "36m/min"], ["최고 회전수", "6,000rpm"], ["주축 끝단", "A2-5"]],
-   "src": [["화천기계 CUTEX-160 시리즈 제품 페이지 (DirectIndustry)", "https://directindustry.com/prod/hwacheon/product-61452-2511448.html"], ["해외 중고 매물 사양표 (CUTEX-160A)", "https://surplusrecord.com/listing/hwacheon-cutex-160a-cnc-lathe-21-6-swing-6-hydraulic-chuck-11-81-max-cutting-diameter-2-2-bore-a2-5-6000-rpm-15-hp-fanuc-0i-tc-tailstock-2006-1163920/"]] } },
+ "_설명": "상품 페이지 사양표 보강(2026-12-19). rows = 스마트스토어 상품 설명에 적힌 내용을 표로 옮긴 것(적용 기종 등). maker = 제조사 공개 자료 기준 사양(출처 src). 실제 장비 값은 명판·현장 확인이 우선. 출처에는 제조사·공식 대리점·제조사 카탈로그 자료만 넣고 다른 업체의 중고 매물 페이지는 넣지 않는다(2026-12-21).",
+ "13185983429": { "maker": { "rows": [["스윙(베드 위)", "550mm"], ["터렛", "12스테이션"], ["급이송(X·Z)", "36m/min"], ["최고 회전수", "6,000rpm"], ["주축 끝단", "A2-5 / A2-6 (사양별)"]],
+   "src": [["화천기계 CUTEX-160 시리즈 제품 페이지 (DirectIndustry)", "https://directindustry.com/prod/hwacheon/product-61452-2511448.html"]] } },
  "13675162239": { "maker": { "rows": [["이동거리 X·Y·Z", "1,270 × 670 × 625mm"]],
-   "src": [["DN솔루션즈(구 두산) Mynx 6500 제품 사양 (Mills CNC)", "https://www.millscnc.co.uk/product/mynx-6500-50-ii/"], ["해외 중고 매물 사양표 (Mynx 6500, 2011년식)", "https://surplusrecord.com/listing/daewoo-doosan-mynx-6500-vertical-machining-center-50-x-26-4-y-24-6-z-8000-rpm-21-hp-fanuc-spindle-chiller-chip-conveyor-2011-1092839/"]] } },
+   "src": [["DN솔루션즈(구 두산) Mynx 6500 제품 사양 (Mills CNC)", "https://www.millscnc.co.uk/product/mynx-6500-50-ii/"]] } },
  "13937065436": { "maker": { "rows": [["이동거리 X·Y·Z", "750 × 300 × 450mm"]],
    "src": [["화천기계 HMTH-1100 제품 페이지 (DirectIndustry)", "https://www.directindustry.com/prod/hwacheon/product-61452-2511499.html"]] } },
  "13872363332": { "maker": { "rows": [["테이블 작업면", "1,100 × 280mm (T홈 16mm × 3)"], ["이동거리 좌우·전후·상하", "820 × 360 × 450mm"], ["수직 주축", "40번 테이퍼, 75~5,000rpm (16단)"], ["수평 주축", "50번 테이퍼, 90~1,400rpm (9단)"], ["퀼 이동거리", "140mm"], ["테이블 급이송", "3,000mm/min"], ["주축 모터", "수직 2/1kW, 수평 3.7kW"], ["기계 중량", "약 2,300kg"]],
