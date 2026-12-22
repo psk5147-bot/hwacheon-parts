@@ -430,7 +430,8 @@ for (const i of itemsAll) {
   const place = placeOf(e.text), deliv = c === 'used' ? deliveryOf(e.text) : '';
   const gd = guideOf(i.name), relBlog = blogFor(i.name);
   const kindTxt = c === 'used' ? '중고' : '신품';
-  const descParts = [`${i.title}`, c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${wonX(i.price)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
+  const usedTag = [/중고/.test(i.title) ? '' : '중고', yr && !new RegExp(`${yr}\\s*년`).test(i.title) ? `${yr}년식` : ''].filter(Boolean).join(' ');
+  const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${wonX(i.price)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
   let desc = descParts.join(' · '); if (desc.length > 158) desc = desc.slice(0, 157) + '…';
   const rel = itemsAll.filter(o => o.id !== i.id && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6);
   const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceText(o)}</li>`).join('')}</ul>` : '';
