@@ -254,13 +254,22 @@ await wr('models.html', page({ path: 'models.html', title: '화천 범용선반 
   desc: '화천 범용선반 HL380, HL460, HL580, HL720, HL950 모델별 A/S 부품 목록: 체인지기어, 방진구, 리드스크류, 안전커버 등.',
   h1: '화천 범용선반 모델별 부품 (HL380·​HL460·​HL580·​HL720·​HL950)', crumbs: [['모델별 부품', 'models.html']],
   body: `<p class="lead">상품명에 모델이 명시된 부품을 모델별로 모았습니다. 같은 부품이라도 호기·연식에 따라 규격이 다를 수 있으니, 주문 전에 기계 명판 사진을 보내 주시면 확인해 드립니다.</p><div class="box">모델별 상세 페이지: ${models.map(x => `<a href="model-${x.toLowerCase()}.html">${x}</a>`).join(' · ')} · <a href="guide.html">주문 가이드</a></div><table><thead><tr><th>모델</th><th>모델 지정 부품</th></tr></thead><tbody>${rowsM}</tbody></table><h2>모델에 관계없이 쓰는 공용 부품</h2><div class="grid">${common.map(card).join('')}</div>` }));
+// 2026-12-22: 화천 HL-Series 공식 카달로그(2016-03) 기준 기종 제원. 리드스크류는 연식마다 달라 넣지 않음(사장님)
+const hlSpec = {
+  HL380: [['베드 위 스윙', '400mm'], ['센터 간 거리', '750mm'], ['주축 끝단', 'A2-5'], ['주축 관통경', '52mm'], ['주축 회전수', '45~1,800rpm (12단)'], ['주축 모터', '3.2kW'], ['바이트 홀더', '20 x 20mm'], ['설치 크기(길이 x 폭 x 높이)', '1,960 x 940 x 1,290mm'], ['기계 중량', '1,240kg']],
+  HL460: [['베드 위 스윙', '460mm'], ['센터 간 거리', '1,000 / 1,500mm'], ['주축 끝단', 'A1-6 또는 D1-6'], ['주축 관통경', '52mm'], ['주축 회전수', '32~1,800rpm (12단)'], ['주축 모터', '5.5kW'], ['바이트 홀더', '25 x 25mm'], ['설치 크기(길이 x 폭 x 높이)', '2,530 / 3,020 x 940 x 1,358mm'], ['기계 중량', '2,004 / 2,270kg']],
+  HL580: [['베드 위 스윙', '580mm'], ['센터 간 거리', '1,500 / 2,000mm'], ['주축 끝단', 'A1-8 또는 D1-8'], ['주축 관통경', '77mm'], ['주축 회전수', '28~1,350rpm (12단)'], ['주축 모터', '7.5kW'], ['바이트 홀더', '32 x 32mm'], ['설치 크기(길이 x 폭 x 높이)', '3,190 / 3,700 x 1,141 x 1,430mm'], ['기계 중량', '2,930 / 3,260kg']],
+  HL720: [['베드 위 스윙', '720mm'], ['센터 간 거리', '2,000 / 3,000mm'], ['주축 끝단', 'A1-8 또는 D1-8'], ['주축 관통경', '77mm'], ['주축 회전수', '27~1,205rpm'], ['주축 모터', '11kW'], ['설치 크기(길이 x 폭 x 높이)', '3,730 / 4,730 x 1,544 x 1,467mm'], ['기계 중량', '3,500 / 4,620kg']],
+  HL950: [['베드 위 스윙', '950mm'], ['센터 간 거리', '3,000 / 4,000 / 5,000 / 6,000mm'], ['주축 끝단', 'A2-11'], ['주축 관통경', '105mm'], ['주축 회전수', '17~850rpm'], ['주축 모터', '15kW'], ['설치 크기(길이 x 폭 x 높이)', '5,590 / 6,590 / 7,590 / 8,590 x 1,600 x 1,510mm'], ['기계 중량', '8,600 / 9,200 / 9,800 / 10,400kg']],
+};
+const hlSpecHtml = m => `<h2>화천 ${m} 선반 제원</h2><table class="spec"><tbody>${hlSpec[m].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</tbody></table><p class="lead">화천기계 HL-Series 카달로그 기준입니다. 연식과 사양에 따라 다를 수 있으니 실제 규격은 기계 명판으로 확인해 주세요.</p>`;
 for (const m of models) {
   const list = latheAll.filter(i => modelOf(i.name).includes(m));
   const others = models.filter(x => x !== m).map(x => `<a href="model-${x.toLowerCase()}.html">${x}</a>`).join(' · ');
   await wr(`model-${m.toLowerCase()}.html`, page({ path: `model-${m.toLowerCase()}.html`, title: `화천 범용선반 ${m} 부품 | ${list.length}종 - 화천이티씨`,
     desc: `화천기계 범용선반 ${m}용 A/S 부품 ${list.length}종과 모델 공용 부품. 가격과 스마트스토어 구매 링크. 문의 041-552-5147.`,
     h1: `화천 범용선반 ${m} 부품`, crumbs: [['모델별 부품', 'models.html'], [m, `model-${m.toLowerCase()}.html`]], extraLD: [itemLD(list.concat(common))],
-    body: `<p class="lead">화천기계 범용선반 ${m}에 쓰는 A/S 부품입니다. 상품명에 ${m}이(가) 명시된 부품 ${list.length}종과, 모델에 관계없이 쓰는 공용 부품을 모았습니다. 호기·연식에 따라 규격이 다를 수 있어 주문 전에 기계 명판 사진을 보내 주시면 확인해 드립니다.</p><h2>${m} 지정 부품 (${list.length}종)</h2><div class="grid">${[...list].sort((a, b) => a.price - b.price).map(card).join('')}</div><h2>모델 공용 부품</h2><div class="grid">${common.map(card).join('')}</div><h2>다른 모델</h2><div class="box">${others} · <a href="lathe-parts.html">전체 범용선반 부품</a> · <a href="guide.html">주문 가이드</a></div>` }));
+    body: `<p class="lead">화천기계 범용선반 ${m}에 쓰는 A/S 부품입니다. 상품명에 ${m}이(가) 명시된 부품 ${list.length}종과, 모델에 관계없이 쓰는 공용 부품을 모았습니다. 호기·연식에 따라 규격이 다를 수 있어 주문 전에 기계 명판 사진을 보내 주시면 확인해 드립니다.</p><h2>${m} 지정 부품 (${list.length}종)</h2><div class="grid">${[...list].sort((a, b) => a.price - b.price).map(card).join('')}</div><h2>모델 공용 부품</h2><div class="grid">${common.map(card).join('')}</div>${hlSpecHtml(m)}<h2>다른 모델</h2><div class="box">${others} · <a href="lathe-parts.html">전체 범용선반 부품</a> · <a href="guide.html">주문 가이드</a></div>` }));
 }
 
 // 허브 페이지 제목·설명의 제조사·기종(2026-12-21): 고정 문구 대신 지금 판매 중인 목록에서 뽑는다(판매 끝난 기종이 남지 않게).
