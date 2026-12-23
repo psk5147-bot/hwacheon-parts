@@ -13,6 +13,7 @@ header.top .in{max-width:1120px;margin:0 auto;padding:0 20px;height:60px;display
 header.top a{color:#fff;text-decoration:none}
 header.top .brand{display:inline-flex;align-items:center;gap:10px;font-size:19px}
 header.top .brand img{width:34px;height:34px;border-radius:8px;background:#fff}
+header.top .lang{margin-left:auto;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
 header.top .tcall{background:var(--yellow);color:var(--navy);border-radius:999px;padding:8px 16px;font-size:15px;font-family:"GmarketSans",sans-serif;font-weight:700;white-space:nowrap}
 header.top nav{border-top:1px solid rgba(255,255,255,.12)}
 header.top nav .in{height:auto;justify-content:flex-start;gap:8px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:12px}

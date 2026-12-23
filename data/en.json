@@ -1093,5 +1093,61 @@
         "Ulsan, South Korea"
       ]
     ]
+  },
+  "13951992173": {
+    "title": "Hwacheon SIMPLEX-2 Semi-CNC Milling Machine, 2024, 3-axis MPG, vise included",
+    "type": "Milling Machine",
+    "brand": "Hwacheon",
+    "year": "2024",
+    "specs": [
+      [
+        "Maker",
+        "Hwacheon Machinery (Korea)"
+      ],
+      [
+        "Model",
+        "SIMPLEX-2 (semi-CNC milling machine)"
+      ],
+      [
+        "Year",
+        "2024 (November)"
+      ],
+      [
+        "Serial",
+        "430702"
+      ],
+      [
+        "Control",
+        "Hwacheon semi-CNC control (Korean menu), 3-axis MPG handwheels"
+      ],
+      [
+        "Table",
+        "1,100 x 280 mm"
+      ],
+      [
+        "Travel X/Y/Z",
+        "700 / 320 / 390 mm"
+      ],
+      [
+        "Spindle",
+        "75 to 3,600 rpm, NT40"
+      ],
+      [
+        "Power",
+        "220 V 60 Hz, 13 kVA"
+      ],
+      [
+        "Weight",
+        "2,500 kg"
+      ],
+      [
+        "Included",
+        "Blue vise shown in photos"
+      ],
+      [
+        "Location",
+        "Gwangju-si, Gyeonggi-do, Korea"
+      ]
+    ]
   }
 }
