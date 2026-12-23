@@ -117,8 +117,9 @@ await write('index.html', head('en/', `Used CNC Machines from Korea for Export: 
 let ebay = []; try { ebay = JSON.parse(await fs.readFile(`${OUT}/data/ebay-parts.json`, 'utf8')); } catch { ebay = []; }
 const liveIds = new Set(rows.map(p => p.id));
 const parts = ebay.filter(e => (!e.nid || liveIds.has(e.nid)) && ebayLive(e.url, e));
-const pimg = e => e.nid && images[e.nid] ? images[e.nid].replace(/\?type=.*$/, '') : '';
-const pcard = e => `<article class="p">${pimg(e) ? `<img loading="lazy" src="${esc(pimg(e))}?type=m510" alt="${esc(e.title)}">` : ''}<div class="b"><h3>${esc(e.title)}</h3><div class="price">${e.usd ? 'US $' + e.usd.toFixed(2) : 'See options'}</div><a class="btn" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">Buy on eBay</a></div></article>`;
+// img: 네이버 사진 대신 쓸 저장소 안 사진 경로(예: assets/parts/x.jpg)
+const pimg = e => e.img ? BASE + e.img : e.nid && images[e.nid] ? images[e.nid].replace(/\?type=.*$/, '') : '';
+const pcard = e => `<article class="p">${pimg(e) ? `<img loading="lazy" src="${esc(pimg(e))}${e.img ? '' : '?type=m510'}" alt="${esc(e.title)}">` : ''}<div class="b"><h3>${esc(e.title)}</h3><div class="price">${e.usd ? 'US $' + e.usd.toFixed(2) : 'See options'}</div><a class="btn" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">Buy on eBay</a></div></article>`;
 if (parts.length || enParts.length) {
   const pl = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: enParts.length ? enParts.map((x, k) => ({ '@type': 'ListItem', position: k + 1, url: `${BASE}en/part-${x.id}.html`, name: x.title_en })) : parts.map((e, k) => ({ '@type': 'ListItem', position: k + 1, url: e.url, name: e.title })) };
   await write('parts.html', head('en/parts.html', `Hwacheon Lathe & Milling Spare Parts (${parts.length}) - Ships Worldwide via eBay | HWACHEON ETC`, `Hwacheon (Webb Whacheon, Nam Sun) manual lathe and knee milling machine spare parts: brake master cylinder, caliper, change gears, way wipers, quill feed parts. Worldwide shipping via eBay.`.slice(0, 160), [org, pl])
