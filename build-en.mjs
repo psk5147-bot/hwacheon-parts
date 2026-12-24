@@ -2,7 +2,7 @@
 // Runs after build.mjs. Reads the same store list, writes en/*.html, and appends en URLs to sitemap.xml and indexnow-urls.json.
 // Curated English data lives in data/en.json (id -> title/specs). Machines without an entry get an automatic English title.
 import fs from 'node:fs/promises';
-import { buildSea, altLinks, langNav } from './build-sea.mjs'; // vi/id/th export landing pages
+import { buildSea, altLinks, langNav, pairLinks } from './build-sea.mjs'; // vi/id/th export landing pages
 
 const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
@@ -17,6 +17,15 @@ const DATE = kst.toISOString().slice(0, 10);
 let ebayEnded = new Set(); try { for (const v of JSON.parse(await fs.readFile(`${process.env.OUT_DIR || '.'}/data/ebay-ended.json`, 'utf8'))) ebayEnded.add(String(v).match(/(\d{9,})/)?.[1] || String(v)); } catch { /* 없음 */ }
 const ebayLive = (url, x = {}) => !(x.ended || x.ebay_ended || /ended|sold|inactive|closed/i.test(`${x.status || ''} ${x.ebay_status || ''}`) || ebayEnded.has(String(url || '').match(/(\d{9,})/)?.[1] || ''));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// 제목·설명이 단어나 문장 중간에서 끊기지 않게 한다(2026-12-24).
+// firstFit: 후보 중 max 안에 들어가는 첫 번째. atComma: 긴 이름은 뒤쪽 사양부터 쉼표 단위로 뺀다.
+const atComma = (s, max) => { while (s.length > max && s.includes(', ')) s = s.slice(0, s.lastIndexOf(', ')); return s; };
+const firstFit = (max, ...c) => c.find(s => s.length <= max) || c[c.length - 1];
+// 설명: 이름 + 들어가는 만큼의 온전한 문장. 첫 문장도 안 들어가면 이름을 빼고 설명 문장만 쓴다.
+const fitSentences = (name, text, max = 160) => { const ss = text.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
+  const add = (s, l) => { for (const x of l) { const n = s ? `${s} ${x}` : x; if (n.length > max) break; s = n; } return s; };
+  const a = add(`${name}.`, ss); if (a !== `${name}.`) return a;
+  return add('', ss) || `${atComma(ss[0].replace(/[.]$/, ''), max - 1)}.`; };
 const krw = n => 'KRW ' + Math.round(n).toLocaleString('en-US');
 const GTAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=AW-10992718426"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10992718426');gtag('config','G-JWGMDG6QKZ');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ev]');if(a)gtag('event',a.getAttribute('data-ev'),{page_location:location.href});});</script>`;
 const GSV = '<meta name="google-site-verification" content="L4pVIct_Rk1DVXRkInG2SBiTXcFb6CzTXBi_q62XwH4" />';
@@ -64,10 +73,11 @@ const write = async (f, html) => { if (/^(?:m|part)-\d+\.html$/.test(f) && html.
 
 // product pages
 for (const i of items) {
-  const desc = `${i.title}. Used ${i.type.toLowerCase()} from South Korea, available for export. ${krw(i.exVat)} excl. VAT. Inspection video and export quotation on request.`.slice(0, 160);
+  const pr = `${krw(i.exVat)} excl. VAT.`, used = `Used ${i.type.toLowerCase()} from South Korea, available for export.`;
+  const desc = firstFit(160, `${i.title}. ${used} ${pr} Inspection video and export quotation on request.`, `${i.title}. ${used} ${pr}`, `${i.title}. Used, from South Korea, available for export. ${pr}`, `${atComma(i.title, 157 - pr.length)}. ${pr}`);
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: i.title, sku: i.id, ...(i.imgs.length ? { image: i.imgs } : {}), description: desc, ...(i.brand ? { brand: { '@type': 'Brand', name: i.brand } } : {}), itemCondition: 'https://schema.org/UsedCondition', category: i.type,
     offers: { '@type': 'Offer', url: `${BASE}en/m-${i.id}.html`, priceCurrency: 'KRW', price: String(Math.round(i.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } };
-  const html = head(`en/m-${i.id}.html`, `${i.title} | Used ${i.type} for Export - HWACHEON ETC Korea`.slice(0, 95), desc, [org, ldp], i.imgs && i.imgs[0] ? i.imgs[0] + '?type=w860' : LOGO).replace('</head>', `<link rel="alternate" hreflang="ko" href="${BASE}p-${i.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/m-${i.id}.html"></head>`)
+  const html = head(`en/m-${i.id}.html`, firstFit(95, `${i.title} | Used ${i.type} for Export - HWACHEON ETC Korea`, `${i.title} | Used, for Export - HWACHEON ETC Korea`, `${i.title} | Used - HWACHEON ETC Korea`, `${atComma(i.title, 73)} | Used - HWACHEON ETC`), desc, [org, ldp], i.imgs && i.imgs[0] ? i.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, i.id, `m-${i.id}.html`) + '</head>')
     + `<div class="crumb"><a href="${BASE}en/">Used CNC Machines</a> › ${esc(i.type)}</div><h1>${esc(i.title)}</h1><p class="price">${priceLine(i)}</p>${contactBox('Inquiry: ' + i.title + ' (ID ' + i.id + ')')}<h2>Specifications</h2><table class="spec"><tbody><tr><th>Condition</th><td>Used</td></tr>${i.specs.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}<tr><th>Stock ID</th><td>${esc(i.id)}</td></tr></tbody></table>${i.curated ? '' : '<p><small>Detailed English specifications will be sent on request.</small></p>'}<h2>Photos</h2><div class="gal">${i.imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)} photo ${n + 1}">`).join('')}</div><h2>How buying works</h2><ul class="why"><li>Ask for a live video call or recent running video of the machine.</li><li>We confirm specifications, accessories and the current condition in writing.</li><li>Loading support at site. Export quotation EXW or FOB Korean port (Busan / Incheon) on request.</li><li>Payment and shipping terms are agreed in a written proforma invoice.</li></ul>` + foot;
   await write(`m-${i.id}.html`, html);
 }
@@ -91,13 +101,13 @@ const catName = { lathe: 'Lathe Parts', milling: 'Milling Machine Parts', mct: '
 const partCard = x => `<article class="p">${x.imgs[0] ? `<img loading="lazy" src="${esc(x.imgs[0])}?type=m510" alt="${esc(x.title_en)}">` : ''}<div class="b"><h3>${esc(x.title_en)}</h3><div class="price">${x.price >= 1000 ? krw(x.exVat) : 'Price on request'}</div><a class="btn" href="${BASE}en/part-${x.id}.html">Details</a></div></article>`;
 for (const x of enParts) {
   const priced = x.price >= 1000;
-  const desc = `${x.title_en}. ${x.description_en}`.slice(0, 160);
+  const desc = fitSentences(x.title_en, x.description_en);
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: x.title_en, sku: x.id, ...(x.imgs.length ? { image: x.imgs } : {}), description: x.description_en, brand: { '@type': 'Brand', name: 'Hwacheon Machinery' }, itemCondition: 'https://schema.org/NewCondition', category: catName[x.category] || 'Machine Tool Parts',
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}en/part-${x.id}.html`, priceCurrency: 'KRW', price: String(Math.round(x.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } } : {}) };
   const qa = qaEn(x); const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', url: `${BASE}en/part-${x.id}.html`, mainEntity: [{ '@type': 'Question', name: qa.q, acceptedAnswer: { '@type': 'Answer', text: qa.a } }] };
   const subj = `Parts inquiry: ${x.title_en} (ID ${x.id})`;
   const ebayBox = x.ebay_url && ebayLive(x.ebay_url, x) ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
-  const html = head(`en/part-${x.id}.html`, `${x.title_en} | HWACHEON ETC Korea`.slice(0, 100), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', `<link rel="alternate" hreflang="ko" href="${BASE}p-${x.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/part-${x.id}.html"></head>`)
+  const html = head(`en/part-${x.id}.html`, firstFit(100, `${x.title_en} | HWACHEON ETC Korea`, `${x.title_en} | HWACHEON ETC`, x.title_en), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, x.id, `part-${x.id}.html`) + '</head>')
     + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krw(x.exVat)} <small>(price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
     + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
     + `<h2>Details</h2><table class="spec"><tbody><tr><th>Condition</th><td>New</td></tr><tr><th>Brand</th><td>Hwacheon Machinery service (A/S) part</td></tr><tr><th>Fits</th><td>${esc(x.fits)}</td></tr><tr><th>Category</th><td>${esc(catName[x.category] || 'Parts')}</td></tr><tr><th>Part ID</th><td>${esc(x.id)}</td></tr><tr><th>Korean product page</th><td><a href="${BASE}p-${x.id}.html" hreflang="ko">${esc(x.name_ko)}</a></td></tr></tbody></table>`

@@ -2,7 +2,7 @@
 // 스마트스토어 판매중 상품 목록(챗봇 동기화 주소, 읽기 전용)을 읽어 동적 페이지와 구글 피드를 다시 만든다.
 // 정적 가이드 페이지(guide*.html, faq.html, returns.html 등)는 건드리지 않는다.
 import fs from 'node:fs/promises';
-import { altLinks } from './build-sea.mjs'; // hreflang ko/en/vi/id/th
+import { altLinks, pairLinks, readSold } from './build-sea.mjs'; // hreflang ko/en/vi/id/th, 판매 대수
 
 const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
@@ -36,6 +36,8 @@ const MAP_N = 'https://map.naver.com/p/entry/place/1504839258';
 const MAP_K = 'https://map.kakao.com/?q=' + encodeURIComponent('충남 아산시 배방읍 휴대길 167');
 const snsLinks = SNS.map(([n, u]) => `<a href="${u}" rel="noopener">${n}</a>`).join(' · ');
 const enIds = new Set(); try { for (const f of (await fs.readdir(`${process.env.OUT_DIR || '.'}/en`))) { const m = f.match(/^m-(\d+)\.html$/); if (m) enIds.add(m[1]); } } catch { /* 영문 페이지 없음 */ }
+// 영문 부품 페이지(en/part-<id>.html)는 build-en.mjs가 이 목록에서 판매중인 것만 만든다.
+const enPartIds = new Set(); try { for (const x of JSON.parse(await fs.readFile(`${process.env.OUT_DIR || '.'}/data/export-parts-en.json`, 'utf8')).items || []) enPartIds.add(x.id); } catch { /* 없음 */ }
 const GTAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=AW-10992718426"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10992718426');</script>`;
 const BBAR = `<nav class="bbar" aria-label="빠른 문의"><a class="call" href="tel:0415525147" data-ev="phone_click">전화<small>041-552-5147</small></a><a class="sms" href="sms:01054246147">문자<small>사진 보내기</small></a><a class="kakao" href="https://pf.kakao.com/_QUIEX/chat" rel="noopener">카톡<small>상담</small></a></nav>`;
 const CALLBAR = `${BBAR}<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h.indexOf('tel:')===0){gtag('event','phone_click',{page:location.pathname});gtag('event','conversion',{send_to:'AW-10992718426/1mmXCO7t37wdENqk3vko',value:1.0,currency:'KRW'});}else if(h.indexOf('smartstore.naver.com')>-1){gtag('event','smartstore_click',{page:location.pathname});gtag('event','conversion',{send_to:'AW-10992718426/fInNCKmw4bwdENqk3vko',value:1.0,currency:'KRW'});}else if(h.indexOf('mailto:')===0){gtag('event','email_click',{page:location.pathname});}});</script>`;
@@ -298,11 +300,10 @@ const byNewest = l => [...l].sort((a, b) => (b.id.length - a.id.length) || (b.id
 const newestUsed = (l => [...l.filter(i => images[i.id]), ...l.filter(i => !images[i.id])])(byNewest(usedItems));
 // 판매완료 대수(2026-12-21): data/sold-count.json {"count": 숫자, "date": "YYYY-MM-DD"}이 있으면 그 값을 10단위로 내려 'N대 이상'으로 쓴다.
 // 이 파일은 맥에서 스마트스토어(커머스 API) 판매완료·품절 중고 장비 수를 세어 넣는다. 없으면 2026-11-27 집계값(품절 처리된 중고 장비 281건).
-let soldInfo = null; try { soldInfo = JSON.parse(await fs.readFile(`${OUT}/data/sold-count.json`, 'utf8')); } catch { soldInfo = null; }
-const soldOk = soldInfo && soldInfo.count >= 10 && /^20\d\d-\d\d-\d\d$/.test(soldInfo.date || '');
-const SOLD_N = soldOk ? `${Math.floor(soldInfo.count / 10) * 10}대 이상` : '280대 이상';
-const SOLD_DATE = soldOk ? soldInfo.date : '2026-11-27';
-const SOLD_NOTE = `판매완료 대수는 ${SOLD_DATE}에 스마트스토어에서 판매완료(품절) 처리된 중고 장비 ${soldOk ? soldInfo.count : 281}건을 센 숫자입니다.`;
+const sold = await readSold(OUT);
+const SOLD_N = `${sold.n}대 이상`;
+const SOLD_DATE = sold.date;
+const SOLD_NOTE = `판매완료 대수는 ${SOLD_DATE}에 스마트스토어에서 판매완료(품절) 처리된 중고 장비 ${sold.count}건을 센 숫자입니다.`;
 const trustBox = `<div class="trust"><div><b>${SOLD_N}</b><span>판매완료한 중고 장비</span></div><div><b>2017년~</b><span>공작기계 부품·중고기계 영업</span></div><div><b>${usedItems.length}대</b><span>지금 판매 중인 중고 장비</span></div><div><b>24시간</b><span>연중무휴 전화 상담</span></div></div><p class="note">${SOLD_NOTE} 판매완료 장비 목록은 <a href="${SOLD_CAT}" rel="noopener">스마트스토어 판매완료 장비</a>에서 볼 수 있습니다. 같은 기종이나 비슷한 장비를 찾아 드립니다.</p>`;
 await wr('used-machines.html', page({ path: 'used-machines.html', title: '중고 공작기계 중고 머시닝센터 중고선반 중고밀링 판매 | 화천이티씨',
   desc: `중고 머시닝센터${usedMk('머시닝센터') ? `(${usedMk('머시닝센터')})` : ''}, 중고 선반, 중고 밀링 등 ${usedItems.length}종 판매·매입. 연식·사양·가격과 스마트스토어 링크.`,
@@ -451,7 +452,7 @@ for (const i of itemsAll) {
       ...(place ? { availableAtOrFrom: { '@type': 'Place', name: place, ...(/아산매장/.test(place) ? { address: { '@type': 'PostalAddress', streetAddress: '휴대길 167, 101동', addressLocality: '아산시 배방읍', addressRegion: '충청남도', addressCountry: 'KR' } } : {}) } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
   const qa = c !== 'used' && (k === 'lathe' || k === 'mill' || partQA[i.id]) ? qaOf(i, k) : null;
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' && !/중고/.test(i.title) ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
-    alt: enIds.has(i.id) ? `<link rel="alternate" hreflang="ko" href="${BASE}p-${i.id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/m-${i.id}.html">` : '',
+    alt: enPartIds.has(i.id) ? pairLinks(BASE, i.id, `part-${i.id}.html`) : enIds.has(i.id) ? pairLinks(BASE, i.id, `m-${i.id}.html`) : '',
     body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : ''}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 별도 (부가세 포함 ' + won(i.price) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id], yr: c === 'used' ? yr : '', place: place || '', model: model || '' });

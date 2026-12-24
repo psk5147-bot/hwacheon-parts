@@ -5,6 +5,14 @@ import fs from 'node:fs/promises';
 
 export const SEA_LANGS = ['vi', 'id', 'th'];
 export const altLinks = BASE => `<link rel="alternate" hreflang="ko" href="${BASE}used-machines.html"><link rel="alternate" hreflang="en" href="${BASE}en/">${SEA_LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${BASE}${l}/">`).join('')}<link rel="alternate" hreflang="x-default" href="${BASE}en/">`;
+// 한국어 상품 페이지(ko)와 영문 짝 페이지(en)가 서로를 가리키는 hreflang(2026-12-24). 두 페이지에 똑같이 넣는다. enFile: m-<id>.html 또는 part-<id>.html
+export const pairLinks = (BASE, id, enFile) => `<link rel="alternate" hreflang="ko" href="${BASE}p-${id}.html"><link rel="alternate" hreflang="en" href="${BASE}en/${enFile}"><link rel="alternate" hreflang="x-default" href="${BASE}en/${enFile}">`;
+// 판매완료 대수: 한국어·베트남어·인도네시아어·태국어 페이지가 모두 여기 값을 쓴다. data/sold-count.json {"count","date"}을 10단위로 내림, 없으면 2026-11-27 집계값(281건).
+export async function readSold(OUT) {
+  let s = null; try { s = JSON.parse(await fs.readFile(`${OUT}/data/sold-count.json`, 'utf8')); } catch { s = null; }
+  const ok = s && s.count >= 10 && /^20\d\d-\d\d-\d\d$/.test(s.date || '');
+  return ok ? { n: Math.floor(s.count / 10) * 10, count: s.count, date: s.date } : { n: 280, count: 281, date: '2026-11-27' };
+}
 export const langNav = (BASE, cls = '') => [['ko', 'used-machines.html', '한국어'], ['en', 'en/', 'English'], ['vi', 'vi/', 'Tiếng Việt'], ['id', 'id/', 'Bahasa Indonesia'], ['th', 'th/', 'ไทย']]
   .map(([l, p, n]) => `<a${cls ? ` class="${cls}"` : ''} href="${BASE}${p}" hreflang="${l}" lang="${l}">${n}</a>`).join('');
 
@@ -20,7 +28,7 @@ const T = {
     subj: 'Hỏi giá máy CNC cũ - hwacheonetc.com',
     priceSmall: '(chưa gồm VAT, giá xuất khẩu báo riêng)', priceNote: 'Giá niêm yết bằng won Hàn Quốc (KRW), chưa gồm VAT. Giá xuất khẩu EXW hoặc FOB được báo riêng theo yêu cầu.',
     whyTitle: 'Vì sao chọn chúng tôi',
-    why: ['Máy thương hiệu Hàn Quốc (Hwacheon, Doosan, Hyundai WIA), phần lớn dùng hệ điều khiển FANUC phổ biến trên toàn thế giới.', 'Từ năm 2017 chúng tôi đã bán hơn 280 máy công cụ cũ.', 'Chúng tôi là nhà phân phối phụ tùng Hwacheon, nên vẫn cung cấp được phụ tùng sau khi bạn mua máy.', 'Kiểm tra máy qua ảnh, video máy đang chạy hoặc gọi video trước khi quyết định.', 'Hỗ trợ xếp máy vào container ngay tại kho, có ảnh và video lúc đóng hàng.'],
+    why: ['Máy thương hiệu Hàn Quốc (Hwacheon, Doosan, Hyundai WIA), phần lớn dùng hệ điều khiển FANUC phổ biến trên toàn thế giới.', 'Từ năm 2017 chúng tôi đã bán hơn {SOLD} máy công cụ cũ.', 'Chúng tôi là nhà phân phối phụ tùng Hwacheon, nên vẫn cung cấp được phụ tùng sau khi bạn mua máy.', 'Kiểm tra máy qua ảnh, video máy đang chạy hoặc gọi video trước khi quyết định.', 'Hỗ trợ xếp máy vào container ngay tại kho, có ảnh và video lúc đóng hàng.'],
     mTitle: n => `Máy cũ đang bán (${n} máy)`, detail: 'Xem chi tiết', mNote: 'Trang chi tiết có thông số và ảnh bằng tiếng Anh. Máy đã bán sẽ tự động được gỡ khỏi danh sách.',
     pTitle: 'Phụ tùng máy tiện Hwacheon và máy phay Hwacheon chính hãng',
     pText: 'Chúng tôi là nhà phân phối phụ tùng của Hwacheon Machinery tại Hàn Quốc. Phụ tùng cho máy tiện cơ Hwacheon HL380, HL460, HL580, HL720, HL950 (còn được bán với tên Webb, Whacheon) và máy phay Hwacheon: xi lanh phanh, cụm kẹp phanh, bánh răng thay, gạt phoi băng trượt, chi tiết cụm ống trục (quill) máy phay. Mua trên eBay với thanh toán an toàn và giao hàng quốc tế có mã theo dõi. Nếu không tìm thấy phụ tùng cần thiết, hãy gửi ảnh bảng tên máy và ảnh phụ tùng cũ.',
@@ -42,7 +50,7 @@ const T = {
     subj: 'Permintaan penawaran mesin CNC bekas - hwacheonetc.com',
     priceSmall: '(belum termasuk VAT Korea, harga ekspor sesuai penawaran)', priceNote: 'Harga dalam won Korea (KRW), belum termasuk VAT. Harga ekspor EXW atau FOB diberikan terpisah sesuai permintaan.',
     whyTitle: 'Mengapa membeli dari kami',
-    why: ['Mesin merek Korea (Hwacheon, Doosan, Hyundai WIA), sebagian besar dengan kontrol FANUC yang banyak dipakai di seluruh dunia.', 'Sejak 2017 kami telah menjual lebih dari 280 mesin perkakas bekas.', 'Kami distributor suku cadang Hwacheon, jadi suku cadang tetap tersedia setelah Anda membeli mesin.', 'Cek kondisi mesin lewat foto, video mesin berjalan atau video call sebelum memutuskan.', 'Bantuan muat ke kontainer di lokasi, lengkap dengan foto dan video saat pemuatan.'],
+    why: ['Mesin merek Korea (Hwacheon, Doosan, Hyundai WIA), sebagian besar dengan kontrol FANUC yang banyak dipakai di seluruh dunia.', 'Sejak 2017 kami telah menjual lebih dari {SOLD} mesin perkakas bekas.', 'Kami distributor suku cadang Hwacheon, jadi suku cadang tetap tersedia setelah Anda membeli mesin.', 'Cek kondisi mesin lewat foto, video mesin berjalan atau video call sebelum memutuskan.', 'Bantuan muat ke kontainer di lokasi, lengkap dengan foto dan video saat pemuatan.'],
     mTitle: n => `Mesin bekas yang tersedia (${n} unit)`, detail: 'Lihat detail', mNote: 'Halaman detail berisi spesifikasi dan foto dalam bahasa Inggris. Mesin yang sudah terjual otomatis dihapus dari daftar.',
     pTitle: 'Suku cadang asli mesin bubut dan mesin milling Hwacheon',
     pText: 'Kami adalah distributor suku cadang Hwacheon Machinery di Korea. Suku cadang untuk mesin bubut konvensional Hwacheon HL380, HL460, HL580, HL720, HL950 (juga dijual dengan nama Webb dan Whacheon) dan mesin milling Hwacheon: master silinder rem, kaliper rem, roda gigi pengganti (change gear), wiper bed (way wiper) dan komponen quill mesin milling. Beli di eBay dengan pembayaran aman dan pengiriman internasional dengan nomor resi. Jika suku cadang yang dibutuhkan tidak ada, kirim foto pelat nama mesin dan foto suku cadang lama.',
@@ -64,7 +72,7 @@ const T = {
     subj: 'สอบถามราคาเครื่อง CNC มือสอง - hwacheonetc.com',
     priceSmall: '(ไม่รวม VAT เกาหลี ราคาส่งออกเสนอแยก)', priceNote: 'ราคาเป็นเงินวอนเกาหลี (KRW) ไม่รวม VAT ราคาส่งออกแบบ EXW หรือ FOB เสนอแยกตามคำขอ',
     whyTitle: 'ทำไมต้องซื้อกับเรา',
-    why: ['เครื่องแบรนด์เกาหลี (Hwacheon, Doosan, Hyundai WIA) ส่วนใหญ่ใช้คอนโทรล FANUC ซึ่งใช้กันแพร่หลายทั่วโลก', 'ตั้งแต่ปี 2017 เราขายเครื่องจักรกลมือสองไปแล้วกว่า 280 เครื่อง', 'เราเป็นตัวแทนจำหน่ายอะไหล่ Hwacheon จึงจัดหาอะไหล่ให้ได้หลังการขาย', 'ตรวจสภาพเครื่องผ่านรูปถ่าย วิดีโอขณะเครื่องทำงาน หรือวิดีโอคอลก่อนตัดสินใจ', 'ช่วยโหลดเครื่องขึ้นตู้คอนเทนเนอร์ที่หน้างาน พร้อมส่งรูปและวิดีโอขณะโหลดสินค้า'],
+    why: ['เครื่องแบรนด์เกาหลี (Hwacheon, Doosan, Hyundai WIA) ส่วนใหญ่ใช้คอนโทรล FANUC ซึ่งใช้กันแพร่หลายทั่วโลก', 'ตั้งแต่ปี 2017 เราขายเครื่องจักรกลมือสองไปแล้วกว่า {SOLD} เครื่อง', 'เราเป็นตัวแทนจำหน่ายอะไหล่ Hwacheon จึงจัดหาอะไหล่ให้ได้หลังการขาย', 'ตรวจสภาพเครื่องผ่านรูปถ่าย วิดีโอขณะเครื่องทำงาน หรือวิดีโอคอลก่อนตัดสินใจ', 'ช่วยโหลดเครื่องขึ้นตู้คอนเทนเนอร์ที่หน้างาน พร้อมส่งรูปและวิดีโอขณะโหลดสินค้า'],
     mTitle: n => `เครื่องมือสองพร้อมขาย (${n} เครื่อง)`, detail: 'ดูรายละเอียด', mNote: 'หน้ารายละเอียดมีสเปกและรูปถ่ายเป็นภาษาอังกฤษ เครื่องที่ขายแล้วจะถูกนำออกจากรายการโดยอัตโนมัติ',
     pTitle: 'อะไหล่แท้เครื่องกลึงและเครื่องมิลลิ่ง Hwacheon',
     pText: 'เราเป็นตัวแทนจำหน่ายอะไหล่ของ Hwacheon Machinery ในเกาหลี มีอะไหล่สำหรับเครื่องกลึงธรรมดา Hwacheon รุ่น HL380, HL460, HL580, HL720, HL950 (ขายในชื่อ Webb และ Whacheon ด้วย) และเครื่องมิลลิ่ง Hwacheon เช่น แม่ปั๊มเบรก คาลิปเปอร์เบรก เฟืองทด (change gear) ยางปาดสไลด์ (way wiper) และชิ้นส่วนชุดควิลของเครื่องมิลลิ่ง สั่งซื้อผ่าน eBay ชำระเงินปลอดภัย จัดส่งทั่วโลกพร้อมเลขพัสดุ หากไม่พบอะไหล่ที่ต้องการ ส่งรูปป้ายชื่อเครื่องและรูปอะไหล่เดิมมาให้เราได้',
@@ -82,6 +90,7 @@ const extraCss = `header a.lang{font-weight:400;font-size:14px;margin-right:12px
 export async function buildSea(c) {
   const { items, parts, images, groupOrder, BASE, OUT, DATE, EMAIL, PHONE, OFFICE, esc, krw, css, GTAG, GSV, LOGO } = c;
   const urls = [];
+  const sold = await readSold(OUT);
   const pimg = e => e.nid && images[e.nid] ? images[e.nid].replace(/\?type=.*$/, '') : '';
   const showParts = [...parts.filter(e => e.cat === 'lathe' && pimg(e)).slice(0, 4), ...parts.filter(e => e.cat !== 'lathe' && pimg(e)).slice(0, 4)];
   const groups = [...new Set([...groupOrder, ...items.map(i => i.type)])].filter(g => items.some(i => i.type === g));
@@ -99,7 +108,7 @@ export async function buildSea(c) {
     const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${BASE}${path}">${altLinks(BASE)}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${BASE}${path}"><meta property="og:image" content="${esc(items[0]?.imgs[0] ? items[0].imgs[0] + '?type=w860' : LOGO)}"><meta property="og:locale" content="${t.locale}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="${BASE}assets/favicon.png">${GSV}<style>${css}${extraCss}</style>${[org, list, page].map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('')}${GTAG}</head><body>`
       + `<header><div class="in"><a class="brand" href="${BASE}${path}" style="display:inline-flex;align-items:center"><img src="${BASE}assets/logo_96.png" alt="HWACHEON ETC logo" width="40" height="40" style="width:40px;height:40px;border-radius:50%;background:#fff;vertical-align:middle;margin-right:10px">HWACHEON ETC</a><a href="#machines">${esc(t.nav[0])}</a><a href="#parts">${esc(t.nav[1])}</a><a href="#process">${esc(t.nav[2])}</a><a href="#contact">${esc(t.nav[3])}</a><br>${langNav(BASE, 'lang').replace(`href="${BASE}${path}"`, `href="${BASE}${path}" aria-current="page"`)}</div></header><main>`
       + `<h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead(n))}</p>${contact}`
-      + `<h2>${esc(t.whyTitle)}</h2><ul class="why">${t.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`
+      + `<h2>${esc(t.whyTitle)}</h2><ul class="why">${t.why.map(w => `<li>${esc(w.replace('{SOLD}', sold.n))}</li>`).join('')}</ul>`
       + `<h2 id="machines">${esc(t.mTitle(n))}</h2><p class="note">${esc(t.priceNote)} ${esc(t.mNote)}</p>`
       + groups.map(g => `<h2>${esc(typeName(g))}</h2><div class="grid">${items.filter(i => i.type === g).sort((a, b) => b.price - a.price).map(card).join('')}</div>`).join('')
       + `<h2 id="parts">${esc(t.pTitle)}</h2><p>${esc(t.pText)}</p>${showParts.length ? `<div class="grid">${showParts.map(pcard).join('')}</div>` : ''}<p><a class="btn" href="${BASE}en/parts.html" hreflang="en" data-ev="${L}_parts_click">${esc(t.allParts)}</a> <a class="btn alt" href="https://www.ebay.com/sch/i.html?_ssn=hwacheon_etc" rel="noopener" target="_blank" data-ev="${L}_ebay_store_click">${esc(t.store)}</a></p>`
