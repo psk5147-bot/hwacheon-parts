@@ -45,21 +45,21 @@
   },
   "11271790339": {
    "q": "선반 나사변환명판이 닳아서 안 보이는데 새로 살 수 있나요?",
-   "a": "네, 화천 범용선반 HL580·HL720용 나사변환명판이 있어요. 그 외 기종은 따로 문의해 주세요.",
+   "a": "네, 화천 범용선반 HL460·HL580·HL720용 나사변환명판이 있어요. 옵션에서 기종을 고르고, 그 외 기종은 따로 문의해 주세요.",
    "q_en": "My lathe's threading chart plate is worn out. Can I get a new one?",
-   "a_en": "Yes, we have thread change plates for the Hwacheon HL580 and HL720. Ask us for other models."
+   "a_en": "Yes, we have thread change plates for the Hwacheon HL460, HL580 and HL720. Choose your model from the options, and ask us for other models."
   },
   "11271871346": {
    "q": "화천 선반 스위치명판(전기명판)만 살 수 있나요?",
-   "a": "네, 화천 범용선반 스위치명판이고 사진은 HL720용이에요. 그 외 기종은 따로 문의해 주세요.",
+   "a": "네, 화천 범용선반 HL380·HL460·HL580·HL720용 스위치명판이 있어서 옵션에서 고르면 돼요. 사진은 HL720용이고 그 외 기종은 따로 문의해 주세요.",
    "q_en": "Can I buy just the switch name plate for a Hwacheon lathe?",
-   "a_en": "Yes, this is the electrical switch plate for Hwacheon lathes; the photo shows the HL720 plate. Ask us for other models."
+   "a_en": "Yes, we have electrical switch plates for the Hwacheon HL380, HL460, HL580 and HL720, so choose your model from the options. The photo shows the HL720 plate; ask us for other models."
   },
   "11351045862": {
    "q": "화천 선반 헤드 쪽 명판을 한꺼번에 바꿀 수 있나요?",
-   "a": "네, 헤드스톡 쪽 명판 8개 세트(신형타입)예요. HL460용과 HL630·HL720용이 있어요.",
+   "a": "네, 헤드스톡 쪽 명판 8개 세트(신형타입)예요. HL380·HL460·HL580용과 HL630·HL720용이 있으니 옵션에서 골라 주세요.",
    "q_en": "Can I replace all the headstock name plates on a Hwacheon lathe at once?",
-   "a_en": "Yes, this is a set of 8 headstock plates for new-type Hwacheon lathes. There are versions for the HL460 and for the HL630 and HL720."
+   "a_en": "Yes, this is a set of 8 headstock plates for new-type Hwacheon lathes. There are versions for the HL380, HL460, HL580 and for the HL630 and HL720, so choose yours from the options."
   },
   "11382125822": {
    "q": "선반 크로스(전후이송) 스크류가 헐거운데 통째로 바꿀 수 있나요?",
@@ -105,15 +105,15 @@
   },
   "12397057484": {
    "q": "선반 왕복대(에어프론) 와이퍼만 바꿀 수 있나요?",
-   "a": "네, 왕복대 와이퍼 4가지로 된 세트예요. 사진은 HL580용이고 다른 기종은 문의해 주세요.",
+   "a": "네, 왕복대 와이퍼 4가지로 된 세트예요. HL460·HL580·HL720용을 옵션에서 고르면 되고 사진은 HL580용이에요.",
    "q_en": "Can I replace just the carriage way wipers on a Hwacheon lathe?",
-   "a_en": "Yes, this is the 4-piece carriage (apron) wiper set. The photo shows the HL580 set; ask us for other models."
+   "a_en": "Yes, this is the 4-piece carriage (apron) wiper set. Choose the HL460, HL580 or HL720 from the options; the photo shows the HL580 set."
   },
   "12534381308": {
    "q": "선반 하프너트 살 때 미리타입이랑 인치타입 중 뭘 사야 하나요?",
-   "a": "내 선반이 어느 쪽인지 먼저 보세요, 장비 80% 이상이 미리타입이에요. 하프너트는 한 덩어리로 발송돼서 설치할 때 반으로 잘라 써야 해요.",
+   "a": "내 선반이 어느 쪽인지 먼저 보세요, 장비 80% 이상이 미리타입이에요. 하프너트는 한 덩어리로 발송돼서 반으로 직접 잘라 쓰거나, 추가상품에서 조립 작업(유상)을 골라 완제품으로 받으면 돼요.",
    "q_en": "Should I buy the metric or the inch half nut?",
-   "a_en": "Check which type your lathe uses first; over 80% of machines are metric. The half nut ships as one solid piece, and you cut it in half when you fit it."
+   "a_en": "Check which type your lathe uses first; over 80% of machines are metric. The half nut ships as one solid piece that you cut in half yourself, or you can choose the paid assembly work option and receive it finished."
   },
   "12677744456": {
    "q": "선반 절삭유 배관만 따로 살 수 있나요?",
@@ -182,10 +182,10 @@
    "a_en": "Yes, this full set (body, pinion gear and handle) lets you move the tailstock along the bed by turning a handle. It fits the HL720 and ships within 5 days of order; ask us for other models."
   },
   "13931224826": {
-   "q": "화천 HL580 하프너트 브라켓이 깨졌는데 브라켓만 살 수 있나요?",
-   "a": "네, HL580용 통 브라켓 1개이고 하프너트(황동너트)는 별도예요. 한 덩어리로 발송돼서 설치할 때 반으로 잘라 쓰고, 국산이에요.",
-   "q_en": "My HL580 half nut bracket is cracked. Can I buy just the bracket?",
-   "a_en": "Yes, this is one solid bracket for the HL580; the brass half nuts are sold separately. It ships uncut, you cut it in half when fitting, and it is made in Korea."
+   "q": "하프너트를 직접 자르지 않고 브라켓에 조립된 상태로 받을 수 있나요?",
+   "a": "네, 추가상품에서 조립 작업(유상)을 고르면 하프너트를 반으로 자르고 브라켓 조립과 탭·볼트 작업까지 끝내서 보내 드려요. 고르지 않으면 통으로 발송돼서 반으로 직접 잘라야 하고, 하프너트는 브라켓과 별도예요.",
+   "q_en": "Can I get the half nut already cut and assembled on the bracket?",
+   "a_en": "Yes, choose the paid assembly work option and we cut the half nut, assemble it on the bracket and finish the tapping and bolts before shipping. Without that option the parts ship as solid pieces that you cut in half yourself, and the half nut is sold separately from the bracket."
   },
   "9042280329": {
    "q": "화천 선반 브레이크 마스터실린더에는 무슨 오일을 넣나요?",
@@ -296,10 +296,10 @@
    "a_en": "This set is the new type, and plastic grips for the handle ends are included. Ask us for the old type."
   },
   "10337750710": {
-   "q": "판스프링 바꾸다 케이스가 깨졌는데 케이스만 살 수 있나요?",
-   "a": "네, 구형 화천 범용밀링용 판스프링 케이스이고 교체하다 자주 깨지는 부품이에요. 55파이와 61파이 두 가지라 사진처럼 재 보고 고르세요.",
-   "q_en": "The leaf spring case broke while I changed the spring. Can I buy just the case?",
-   "a_en": "Yes, this is the leaf spring case for old-type Hwacheon milling machines, and it often breaks during spring changes. It comes in 55 mm and 61 mm, so measure yours as shown in the photos."
+   "q": "밀링 판스프링 케이스 55파이와 61파이는 납기가 다른가요?",
+   "a": "네, 61파이는 재고가 있어 바로 보내 드리고, 55파이는 주문 가공품이라 7일 정도 걸려요. 구형 화천 범용밀링용이고, 파이 재는 방법은 상품 사진에 있으니 먼저 재 보고 고르세요.",
+   "q_en": "Do the 55 mm and 61 mm leaf spring cases have different lead times?",
+   "a_en": "Yes, the 61 mm case is in stock and ships right away, while the 55 mm case is machined to order and takes about 7 days. Both are for old-type Hwacheon milling machines, so measure yours as shown in the product photos before you choose."
   },
   "10344752227": {
    "q": "밀링 브레이크 쉬프터(잠자리)만 따로 살 수 있나요?",
@@ -404,10 +404,10 @@
    "a_en": "The long type is 900 x 900 mm; it stops chips spreading and protects the Y axis ways. Since 2 December 2025 the genuine Hwacheon cover is made of rubber."
   },
   "9068938035": {
-   "q": "화천 밀링 헤드 판스프링은 다른 메이커 밀링에도 맞나요?",
-   "a": "네, 화천·남선 범용밀링용이고 다른 메이커와도 호환돼요. 구형·신형이 있으니 사진을 보고 고르세요.",
-   "q_en": "Does the Hwacheon milling head leaf spring fit other makers' mills?",
-   "a_en": "Yes, it fits Hwacheon and Nam Sun milling machines and other makers' heads. There are old and new types, so compare with the photos."
+   "q": "화천 밀링 헤드 판스프링, 구형 자리에 신형을 끼워도 되나요?",
+   "a": "아니요, 두께·폭·길이가 모두 달라서 구형과 신형은 서로 바꿔 쓸 수 없고 신형이 더 커요. 주문 전에 지금 달린 스프링을 상품 사진과 비교해 고르고, 헷갈리면 스프링 사진과 기계 명판 사진을 보내 주세요.",
+   "q_en": "Can I fit a new-type leaf spring in place of the old type on a Hwacheon milling head?",
+   "a_en": "No, the thickness, width and length are all different, so the old and new types do not interchange, and the new type is larger. Compare your spring with the product photos before ordering, and if you are not sure, send photos of the spring and the machine nameplate."
   },
   "9073705136": {
    "q": "밀링 자동오일펌프에는 무슨 오일을 넣나요?",
@@ -480,6 +480,48 @@
    "a": "네, 화천기계 머시닝센터용 조그핸들 스위치예요. 선반용은 따로 문의해 주세요.",
    "q_en": "Do you have the jog handle (MPG) for Hwacheon machining centers?",
    "a_en": "Yes, this is the jog handle switch for Hwacheon machining centers. For lathes, ask us."
+  },
+  "13968864409": {
+   "q": "선반 안전커버 세트 말고 척커버만 살 수 있나요?",
+   "a": "네, 척커버 1개에 고정용 후렌지까지 들어 있고 HL380·HL460·HL580·HL720 중에서 기종을 고르면 되고 기종마다 가격이 달라요. 백커버·공구대커버·전기장치·설치비는 빠져 있고, 주문 후 제작이라 결제 후 영업일 14일 안에 보내요.",
+   "q_en": "Can I buy only the chuck cover instead of the full lathe safety cover set?",
+   "a_en": "Yes, it is one chuck cover with its mounting flange, and you choose the HL380, HL460, HL580 or HL720. The back cover, tool post cover, electrical interlock and installation are not included, and it is made to order and shipped within 14 business days of payment."
+  },
+  "13965487592": {
+   "q": "CNC선반 조작판 키 글자가 지워졌는데 앞면 스티커만 바꿀 수 있나요?",
+   "a": "네, 화천 CNC선반 HI-TECH 400용 앞면 키 스티커(키시트)만 따로 팔고, 판넬과 교체 작업은 들어 있지 않아요. 같은 HI-TECH 400도 연식에 따라 사양이 다를 수 있으니 주문 전에 기계 명판 사진을 보내 주세요.",
+   "q_en": "The key labels on my CNC lathe control panel are worn off. Can I replace only the front sticker?",
+   "a_en": "Yes, we sell the front key sticker (key sheet) for the Hwacheon HI-TECH 400 CNC lathe on its own; the panel and the replacement work are not included. Specifications can differ by year even on the same HI-TECH 400, so send us a photo of the machine nameplate before ordering."
+  },
+  "13922975521": {
+   "q": "스크류 칩컨베이어를 주문할 때 뭘 알려 줘야 하나요?",
+   "a": "기종명과 년식, 후방·측방 여부, 칩버켓이 있는지를 알려 주세요. KIT450·KIT4500·E200C·SE2200·HD2200·LYNX2100·PL1600G·PUMA240 후방타입은 옵션에서 고르면 되고, 측방타입이나 머시닝센터용은 따로 문의해 주세요.",
+   "q_en": "What information do you need to order a screw chip conveyor?",
+   "a_en": "Tell us the machine model and year, whether the chips exit at the rear or the side, and whether you have a chip bucket. Rear types for the KIT450, KIT4500, E200C, SE2200, HD2200, LYNX2100, PL1600G and PUMA240 can be chosen as options; ask us for side types or machining centers."
+  },
+  "13605184514": {
+   "q": "절삭유 위에 뜬 기름은 뭘로 걷어내나요?",
+   "a": "벨트식 오일스키머로 뜬 기름을 걷어내면 절삭유 악취와 부패를 줄일 수 있어요. 국내 제조 신품이고 측간거리 170·270·370 중에서 골라 주문하세요.",
+   "q_en": "How do I remove the oil floating on my coolant?",
+   "a_en": "A belt oil skimmer takes the floating oil off the coolant, which reduces bad smell and spoilage. It is new, made in Korea, and comes in three sizes: 170, 270 and 370."
+  },
+  "12968971677": {
+   "q": "믹스트론 절삭유 혼합기는 전기를 연결해야 하나요?",
+   "a": "아니요, 수도 수압으로 움직여서 전기가 필요 없고 3/4인치 급수 라인에 연결해요. 희석 비율은 1~10%에서 다이얼로 맞추고, 수압은 0.3~6bar에서 작동해요.",
+   "q_en": "Does the MIXTRON coolant mixer need electricity?",
+   "a_en": "No, it runs on water pressure alone and connects to a 3/4 inch water supply line. You set the mixing ratio from 1 to 10% with the dial, and it works at a water pressure of 0.3 to 6 bar."
+  },
+  "11430077367": {
+   "q": "머시닝센터 공구길이측정장치, 설치까지 해 주나요?",
+   "a": "네, 국산 Z-MASTER는 방문 설치와 교육이 포함된 가격이에요. 천안 아래 지역과 경기 김포·파주·이천·여주는 출장비가 따로 들고, 기종마다 금액이 다르니 옵션에서 기종을 골라 주세요.",
+   "q_en": "Is installation included with the machining center tool length measuring device?",
+   "a_en": "Yes, the Korean-made Z-MASTER price includes on-site installation and training in Korea. Travel costs are extra for areas south of Cheonan and for Gimpo, Paju, Icheon and Yeoju, and the price differs by machine model, so choose yours from the options."
+  },
+  "13052653539": {
+   "q": "슬러지클리너로 탱크를 청소하면 절삭유를 다 버려야 하나요?",
+   "a": "아니요, 탱크 바닥의 칩과 슬러지를 걸러 내고 절삭유는 다시 탱크로 돌려보내요. 에어 콤프레샤에 연결해 쓰는 공압식이고, 스테인리스 필터는 씻어서 다시 쓸 수 있어요.",
+   "q_en": "Do I have to throw away the coolant when I clean the tank with the sludge cleaner?",
+   "a_en": "No, it filters out the chips and sludge from the bottom of the tank and returns the coolant to the tank. It is air powered from your compressor, and the stainless steel filter can be washed and reused."
   }
  }
 }
