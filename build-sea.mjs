@@ -114,6 +114,8 @@ export async function buildSea(c) {
       + `<h2 id="machines">${esc(t.mTitle(n))}</h2><p class="note">${esc(t.priceNote)} ${esc(t.mNote)}</p>`
       + groups.map(g => `<h2>${esc(typeName(g))}</h2><div class="grid">${items.filter(i => i.type === g).sort((a, b) => b.price - a.price).map(card).join('')}</div>`).join('')
       + `<h2 id="process">${esc(t.procTitle)}</h2><ol class="steps">${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${contact.replace(' id="contact"', '')}`
+      // 2026-12-26: 화면 아래 고정 문의 줄(메일·전화). 모양은 build-en.mjs의 css .sbar
+      + `<div class="sbar" role="group" aria-label="${esc(t.cTitle)}"><a href="${mail}" data-ev="${L}_email_click">${esc(t.cMail)}<small>${EMAIL}</small></a><a class="call" href="tel:${PHONE.replace(/-/g, '')}" data-ev="${L}_phone_click">${esc(t.cCall)}<small>${PHONE}</small></a></div>`
       + `</main><footer><div class="in"><b>HWACHEON ETC</b> (화천이티씨), ${esc(t.about)}<br>${esc(t.addrL)}: ${esc(t.addr)} · ${esc(t.regL)} 483-26-00262<br>Email ${EMAIL} · ${esc(t.mobL)} ${PHONE} · Office ${OFFICE}<br><a href="https://www.ebay.com/sch/i.html?_ssn=hwacheon_etc" rel="noopener" target="_blank">eBay (hwacheon_etc)</a> · ${langNav(BASE).replace(/<\/a><a/g, '</a> · <a')}<br>${esc(t.updated(DATE))}</div></footer></body></html>`;
     await fs.mkdir(`${OUT}/${L}`, { recursive: true });
     await fs.writeFile(`${OUT}/${L}/index.html`, html);
