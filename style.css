@@ -81,7 +81,9 @@ details p{margin:0;padding:0 16px 16px;color:#3b4352}
 .facts{list-style:none;padding:0;margin:0 0 14px}.facts li{padding:6px 0;border-bottom:1px solid var(--line)}
 .act{display:flex;gap:10px;flex-wrap:wrap}
 table.spec{max-width:720px;margin:8px 0}table.spec th{width:34%}
-.desc h3{margin:18px 0 6px;font-size:1.05rem}.desc p{margin:6px 0;line-height:1.7}.desc ul{margin:6px 0 6px 18px;line-height:1.7}
+.desc h3{margin:18px 0 6px;font-size:1.05rem}.desc p{margin:6px 0;line-height:1.7}.desc ul{margin:6px 0 6px 18px;line-height:1.7}.desc ol{margin:6px 0 6px 24px;line-height:1.7}
+/* 2026-12-27: 설명 글 사이 안내 사진(치수 재는 곳 등). 두 장을 나란히, 누르면 크게 보기 */
+.desc .dimg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:10px 0 12px}.desc .dimg img{width:calc(50% - 4px);max-width:330px;height:auto;border-radius:12px;margin:0;background:#fff;cursor:zoom-in}
 ul.rel{line-height:1.9;padding-left:18px}
 /* 하단 */
 footer{background:var(--navy);color:#b9c4dc;padding:30px 20px 96px;font-size:13.5px;line-height:1.8}
@@ -140,7 +142,7 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
 .buyband .btn{background:#fff;color:var(--wine);padding:14px 18px;font-size:15px;justify-self:start}
 @media(min-width:760px){
  .bbar{left:auto;right:16px;bottom:16px;width:380px;border:0;border-radius:18px;box-shadow:0 6px 24px rgba(0,20,60,.22);padding:8px}
- footer{padding-bottom:40px}
+ footer{padding-bottom:96px}
  .hero{padding:56px 0 64px}.hero .in{grid-template-columns:1.05fr 1fr;align-items:center;gap:48px}
  .hero h1{font-size:44px}.hero .proof{font-size:17px}
  .stats b,.trust b{font-size:30px}.stats span,.trust span{font-size:14px}

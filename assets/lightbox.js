@@ -2,7 +2,8 @@
    맨 위 큰 사진은 항상 대표 사진(1번) 그대로. 작은 사진을 누르면 그 사진부터 크게 보기만 열리고, 닫으면 페이지는 원래대로(2026-12-15). build.mjs·build-en.mjs가 상품 페이지에 넣는다. */
 (function () {
   var g = document.querySelector('.gal'); if (!g) return;
-  var imgs = [].slice.call(g.querySelectorAll('img')); if (!imgs.length) return;
+  // 2026-12-27: 설명 글 사이 안내 사진(.desc .dimg, 치수 재는 곳 등)도 같은 크게 보기로 연다(갤러리 사진 뒤 순서)
+  var imgs = [].slice.call(g.querySelectorAll('img')).concat([].slice.call(document.querySelectorAll('.desc .dimg img'))); if (!imgs.length) return;
   var en = document.documentElement.lang === 'en';
   var T = en ? { close: 'Close', prev: 'Previous photo', next: 'Next photo', open: 'View larger' } : { close: '닫기', prev: '이전 사진', next: '다음 사진', open: '크게 보기' };
   var srcs = imgs.map(function (im) { return im.getAttribute('src'); });
