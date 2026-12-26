@@ -171,3 +171,5 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
 /* 2026-12-21: 전화번호 줄바꿈 방지, 모바일 상단 메뉴 오른쪽 스크롤 힌트(끝까지 밀면 사라짐) */
 .nw{white-space:nowrap}
 @media(max-width:759px){header.top nav{position:relative}header.top nav::after{content:"›";position:absolute;top:0;right:0;bottom:0;width:48px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-size:22px;font-weight:700;background:linear-gradient(90deg,rgba(0,36,100,0),#002464 65%);pointer-events:none;transition:opacity .2s}header.top nav.end::after{opacity:0}}
+/* 2026-12-26: '전체 보기 ›' 링크 누르는 범위를 위아래로 넓힘(보이는 모양은 그대로, 높이 24px → 44px) */
+.sh .more{padding:10px 0;margin:-10px 0}
