@@ -13,7 +13,40 @@ const prods = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
 // partial: 사진·상세 없이 임시로 넣어 둔 상품(예: 블로그·사장님 전달 내용만 있는 것). 스토어 사진·상세로 채우고 임시 표시를 지운다.
 const have = new Set(prods.filter(p => !p.partial && p.images?.length).map(p => p.id));
 const ent = s => s.replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
-const strip = h => ent(h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|<\/h\d>|<\/tr>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+// 2026-12-26: 스토어 상세의 '항목·값' 두 칸 상자를 한 줄로 붙인다. 스토어 상세는 <table>을 못 써서 표를 div 두 칸으로 만드는데,
+// 그대로 두면 아래 strip이 </div>마다 줄을 바꿔 항목과 값이 다른 줄로 떨어지고 홈페이지에서 표가 줄줄이 풀려 보였다.
+//  · 가로 두 칸(display:flex, 앞 칸만 굵게) → '항목: 값'     · 작은 글씨 항목 아래 본문 크기 값(둘 중 한 칸만 굵게) → '항목: 값'
+//  · 번호 동그라미 + 글(가로 두 칸, 앞 칸이 숫자) → '1. 글'   · 굵은 제목 아래 금액만 있는 칸 → '제목 금액'(사양표에 값으로 들어가지 않게 쌍점을 안 붙인다)
+// 문장으로 된 설명 상자, 제목+설명 상자, 영문 머리글+제목은 그대로 둔다. 이런 상자가 없는 상세는 결과가 전과 똑같다.
+const joinCards = html => {
+  const VOID = /^(img|br|hr|input|meta|link|source|col|wbr)$/, BLOCK = /^(p|div|li|ul|ol|table|tbody|thead|tr|td|th|h[1-6]|img)$/;
+  const sty = n => ((n.attrs.match(/style\s*=\s*"([^"]*)"/i) || [])[1] || '').replace(/\s+/g, '').toLowerCase();
+  const fsz = s => parseFloat((s.match(/(?:^|;)font-size:([\d.]+)px/) || [])[1]) || 0, bold = s => /(?:^|;)font-weight:(bold|[6-9]00)/.test(s);
+  const txt = n => html.slice(n.is, n.ie).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const hits = [], st = [{ tag: '', kids: [] }], re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g; let m;
+  const done = n => {
+    if (n.tag !== 'div' || n.kids.length !== 2 || n.kids.some(k => !/^(div|p)$/.test(k.tag) || k.hb)) return;
+    const [a, b] = n.kids; if ((html.slice(n.is, a.s) + html.slice(a.e, b.s) + html.slice(b.e, n.ie)).replace(/<!--[\s\S]*?-->/g, '').trim()) return; // 두 칸 밖에 글이 있으면 표가 아니다
+    const L = txt(a), V = txt(b), Ld = ent(L).replace(/&#\w+;/g, '?'); if (!L || !V) return;
+    const s = sty(n), sa = sty(a), sb = sty(b), row = /display:flex/.test(s) && !/flex-direction:column/.test(s);
+    let line = '';
+    if (row && /^\d{1,2}$/.test(Ld)) line = `${L}. ${V}`;
+    else if (Ld.length > 20 || /[.!?:]$|(니다|세요|[어아해예에]요)$|^[(\[※■★·\-]/.test(Ld)) return; // 문장·안내 글은 항목 이름이 아니다
+    else if (row ? bold(sa) && !bold(sb) : fsz(sa) && fsz(sa) < fsz(sb) && fsz(sb) <= 16 && bold(sa) !== bold(sb)) line = `${L}: ${V}`;
+    else if (!row && bold(sa) && !bold(sb) && /^[\d,]+원(\s*\([^)]*\))?$/.test(ent(V))) line = `${L} ${V}`;
+    if (line) hits.push([n.is, n.ie, line]);
+  };
+  while ((m = re.exec(html))) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) { let k = st.length - 1; while (k > 0 && st[k].tag !== tag) k--; if (!k) continue;
+      while (st.length > k) { const n = st.pop(); n.ie = m.index; n.e = st.length === k ? re.lastIndex : m.index; done(n); } continue; }
+    const n = { tag, attrs: m[3], kids: [], s: m.index, is: re.lastIndex, ie: re.lastIndex, e: re.lastIndex };
+    if (BLOCK.test(tag)) for (const a of st) a.hb = true;
+    st[st.length - 1].kids.push(n); if (!VOID.test(tag) && !/\/\s*$/.test(m[3])) st.push(n);
+  }
+  let out = '', pos = 0; for (const [s, e, line] of hits.sort((x, y) => x[0] - y[0])) { out += html.slice(pos, s) + line; pos = e; } return out + html.slice(pos);
+};
+const strip = h => ent(joinCards(h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '')).replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|<\/h\d>|<\/tr>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 let n = 0;
 // 옵션에 따라 값이 달라지는 상품 표시용(data/option-prices.json). 홈페이지는 기본가 뒤에 '부터 (기종별 상이)'를 붙인다.
 let optOld = {}; try { optOld = JSON.parse(fs.readFileSync('data/option-prices.json', 'utf8')); } catch { optOld = {}; }
