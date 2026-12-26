@@ -175,3 +175,7 @@ footer .in{max-width:1120px;margin:0 auto}footer a{color:#fff}footer b{color:#ff
 .sh .more{padding:10px 0;margin:-10px 0}
 /* 2026-12-26: 상품 페이지 '함께 보면 좋은 상품' 칸. 홈의 카드(.grid3 .hc)와 같은 모양: 휴대폰은 한 줄에 하나(사진 왼쪽), PC는 3칸. 짧은 이름 아래 한 줄 설명(.s) */
 .tg{margin:0 0 6px}.tg .hc .t{min-height:0;font-size:16px;font-family:"GmarketSans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;letter-spacing:-.01em}.tg .hc .s{font-size:13.5px;line-height:1.45;color:var(--sub)}
+/* 2026-12-26: 휴대폰처럼 사진과 정보가 한 줄로 쌓이는 폭(703px 이하)에서는 가격을 제목 바로 아래에 먼저 보여 준다(.mprice). 그보다 넓으면 지금처럼 사진 옆 정보 칸에 둔다. 703은 .pd가 두 칸에서 한 칸으로 바뀌는 폭(사진 360 + 간격 24 + 정보 280 + 좌우 여백 40 = 704 미만)에 맞춘 값 */
+.mprice{display:none}
+@media(max-width:703px){.mprice{display:block;font-size:1.7rem;margin:0 0 12px}.mprice small{display:block;font-size:.82rem;font-weight:400;color:var(--sub);font-family:-apple-system,sans-serif}.pd .info>.price{display:none}}
+@media(max-width:640px){.mprice{font-size:1.45rem}}
