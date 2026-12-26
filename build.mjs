@@ -459,7 +459,8 @@ for (const i of itemsAll) {
   const e = E(i), k = kindOf(i), c = cond(i), brand = brandOf(i), model = modelOfItem(i);
   const imgs = (e.images && e.images.length ? e.images : (images[i.id] ? [images[i.id].replace(/\?type=.*$/, '')] : [])).slice(0, 10);
   const priced = i.price >= 1000;
-  const sp = specsOf(e).filter(([a]) => !/소재지|현재 상태|상태/.test(a)).slice(0, 12);
+  // 2026-12-26: spec-extra.json에 noText가 있으면 글의 '항목: 값' 줄을 표로 뽑지 않는다(모델별 표에서 첫 모델 값만 들어가는 것을 막음)
+  const sp = (specExtra[i.id]?.noText ? [] : specsOf(e)).filter(([a]) => !/소재지|현재 상태|상태/.test(a)).slice(0, 12);
   const yr = e.year || (i.name.match(/((?:19|20)\d\d)년/) || [])[1];
   const place = placeOf(e.text), deliv = c === 'used' ? deliveryOf(e.text) : '';
   const gd = guideOf(i.name), relBlog = blogFor(i.name);
