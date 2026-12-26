@@ -216,7 +216,8 @@ function grouped(list, order) {
 }
 // 소재지: '소재지' 뒤의 값, 또는 '■ 위치' 제목·'위치:' 뒤의 값만 쓴다. 조사로 시작하는 값(예: '위치를 안내해 드립니다')은 건너뛴다.
 const PLACE_RE = /(?:장비 소재지|소재지)[ \t]*[:：]?\s*([^\n]{2,40})|(?:■\s*위치[ \t]*\n|위치\s*[:：])\s*([^\n]{2,40})/g;
-const placeRaw = t => { for (const m of unent(t).matchAll(PLACE_RE)) { const v = (m[1] || m[2]).trim(); if (/^[가-힣]/.test(v) && !/^(를|을|은|는|이|가|에|의|와|과|및|하|참고|명판|확인|문의)/.test(v)) return v; } };
+// 2026-12-26: 스토어 새 상자('■ 소재지' 아래 줄이 다시 '소재지 업체 직송…')를 가져오면 값이 '소재지 …'로 시작해 '소재지 소재지'로 겹치던 것을 막음
+const placeRaw = t => { for (const m of unent(t).matchAll(PLACE_RE)) { const v = (m[1] || m[2]).trim().replace(/^소재지[ \t]*[:：]?[ \t]*(?=\S)/, ''); if (/^[가-힣]/.test(v) && !/^(를|을|은|는|이|가|에|의|와|과|및|하|참고|명판|확인|문의)/.test(v)) return v; } };
 // 소재지 표기 통일(2026-12-13, 12-15: 첫 문장까지만 봄 — '…현장 보관 중입니다. 아산매장 입고 전…'이 아산매장으로 잡히던 문제): 아산매장 / 천안 성환매장 / 업체 현장 보관(지역) / 그 밖의 지역은 적힌 그대로
 const placeLabel = v => { if (!v) return ''; v = v.split(/\s[\/·|]\s|,|，|[.。]\s/)[0].replace(/\([^)]*(?:협의|확인|가능|문의|필요|방문)[^)]*\)/g, '').replace(/\s+/g, ' ').replace(/[.。]+$/, '').replace(/(?:\s*보관\s*|\s+)중(?:입니다|이에요)?$|\s*입니다$/, m => /보관/.test(m) ? ' 보관' : '').trim();
   if (/성환/.test(v)) return '천안 성환매장';
@@ -226,7 +227,8 @@ const placeLabel = v => { if (!v) return ''; v = v.split(/\s[\/·|]\s|,|，|[.�
   return v.replace(/\s*\(\s*\)/g, '').replace(/\s*\([^)]*$/, '').slice(0, 30); };
 const placeOf = t => { const v = placeRaw(t); if (v) return placeLabel(v); const m = unent(t).match(/당사\s*(아산|성환)\s*매장에\s*(?:입고|보관)/); return m ? placeLabel(m[1] + '매장') : undefined; };
 // 인도 조건(중고 장비): 상세 설명에 적힌 조건을 한 줄로
-const deliveryOf = t => { t = unent(t); return /상차/.test(t) ? '상차도 (판매자가 상차 지원, 운송비 구매자 부담)' : /착불|택배/.test(t) ? '착불 배송 (운송비 구매자 부담)' : /운송비는?\s*구매자/.test(t) ? '운송 방법 협의 (운송비 구매자 부담)' : '착불 배송 또는 방문 상차도 (문의)'; };
+// 2026-12-26: '상차도'라는 말 없이 '상차 조건(방법)… 협의'라고만 적힌 글은 상차도로 단정하지 않고 협의로 적음
+const deliveryOf = t => { t = unent(t); return /상차/.test(t) ? (!/상차도/.test(t) && /상차\s*(?:조건|방법)[^.\n]{0,40}협의/.test(t) ? '상차·운송 방법 협의 (운송비 구매자 부담)' : '상차도 (판매자가 상차 지원, 운송비 구매자 부담)') : /착불|택배/.test(t) ? '착불 배송 (운송비 구매자 부담)' : /운송비는?\s*구매자/.test(t) ? '운송 방법 협의 (운송비 구매자 부담)' : '착불 배송 또는 방문 상차도 (문의)'; };
 // 사양 표: 스마트스토어 사양 목록이 없으면 상세 설명의 '항목: 값' 줄을 쓴다
 const SPEC_SKIP = /가격|판매가|금액|부가세|vat|문의|전화|톡톡|연락|카톡|소재지|위치|거래조건|판매조건|배송|운송|상차|결제|계좌|필독|안내|주의|참고/i;
 const specsOf = e => { const base = (e.specs || []).map(([a, b]) => [unent(a).trim(), unent(b).trim()]);
