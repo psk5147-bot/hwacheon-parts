@@ -122,7 +122,11 @@
       ],
       [
         "Options",
-        "Tailstock, coil type chip conveyor"
+        "Tailstock, coil-type chip conveyor (needs about 700 mm of extra floor space on the side)"
+      ],
+      [
+        "Condition",
+        "Good for its age; inspected by the Hwacheon service center"
       ],
       [
         "Location",
@@ -131,7 +135,7 @@
     ]
   },
   "13309782400": {
-    "title": "KOVA CNC Router 1250 x 2500 mm, 2020, ATC 10, BT30 24,000 rpm",
+    "title": "KOVA K-1225D CNC Router, 1250 x 2500 mm, 2020, BT30 24,000 rpm, 10-tool ATC",
     "type": "CNC Router",
     "brand": "KOVA",
     "year": "2020",
@@ -154,7 +158,7 @@
       ],
       [
         "Table",
-        "Aluminum (25T)"
+        "Aluminum, 25 mm thick"
       ],
       [
         "Spindle",
@@ -201,7 +205,7 @@
         "approx. 3,000 kg"
       ],
       [
-        "Installation area",
+        "Overall dimensions",
         "2,500 x 4,000 x 1,700 mm"
       ],
       [
@@ -266,7 +270,7 @@
       ],
       [
         "Year",
-        "2018"
+        "2018 (October)"
       ],
       [
         "Max spindle speed",
@@ -350,7 +354,7 @@
       ],
       [
         "Type",
-        "Oil injected screw compressor"
+        "Oil-injected rotary screw compressor"
       ],
       [
         "Power",
@@ -365,8 +369,16 @@
         "2011"
       ],
       [
+        "Serial",
+        "1112272"
+      ],
+      [
         "Included",
-        "Air dryer and air tank"
+        "Air dryer (KHT-30) and air receiver tank"
+      ],
+      [
+        "Condition",
+        "In working order; paint peeling and visible wear, see photos"
       ],
       [
         "Location",
@@ -618,7 +630,7 @@
       ],
       [
         "Spindle",
-        "BT50 gear type"
+        "BT50, gear-driven spindle"
       ],
       [
         "Control",
@@ -626,7 +638,7 @@
       ],
       [
         "Options",
-        "Data server"
+        "Data server (installed)"
       ],
       [
         "Condition",
@@ -635,6 +647,10 @@
       [
         "Not included",
         "Tooling, vise and other items shown in the photos (machine only)"
+      ],
+      [
+        "Note",
+        "Control as seen in the photos. Month of manufacture and detailed specifications to be confirmed on site."
       ],
       [
         "Location",
@@ -675,7 +691,7 @@
     ]
   },
   "13872363332": {
-    "title": "Namsun NSM-T Universal Milling Machine, 2013, 4-axis DRO, power vise",
+    "title": "Namsun NSM-T Vertical/Horizontal Knee Milling Machine, 2013, 4-axis DRO, power vise",
     "type": "Universal Milling Machine",
     "brand": "Namsun",
     "year": "2013",
@@ -738,7 +754,7 @@
       ],
       [
         "Included",
-        "Steady rest, tooling"
+        "Steady rest, cutting tools and drill center shown in the photos"
       ],
       [
         "Condition",
@@ -822,7 +838,11 @@
       ],
       [
         "Year",
-        "1992"
+        "1992 (October)"
+      ],
+      [
+        "Serial",
+        "2D04100092"
       ],
       [
         "Included",
@@ -858,7 +878,7 @@
       ],
       [
         "Type",
-        "Screw compressor, tank mounted with air dryer"
+        "Tank-mounted rotary screw compressor with built-in air dryer (SMD-30)"
       ],
       [
         "Power",
@@ -867,6 +887,10 @@
       [
         "Max pressure",
         "0.85 MPa"
+      ],
+      [
+        "Condition",
+        "Test run completed, good; previously used in a research lab"
       ],
       [
         "Location",
@@ -970,7 +994,7 @@
       ],
       [
         "Location",
-        "Asan, Korea (loading onto buyer truck provided)"
+        "Asan, Korea (loading onto the buyer's truck is included)"
       ]
     ]
   },
@@ -1018,11 +1042,11 @@
       ],
       [
         "Not included",
-        "No tailstock, no chip conveyor, no tool presetter"
+        "Tailstock, chip conveyor, tool presetter"
       ],
       [
         "Location",
-        "Seonghwan store, Cheonan, Korea (loading onto buyer truck provided)"
+        "Our Seonghwan yard, Cheonan, Korea (loading onto the buyer's truck is included)"
       ]
     ]
   },
@@ -1062,7 +1086,7 @@
       ],
       [
         "Location",
-        "Customer site in Cheonan, Korea (on-site inspection available, loading onto buyer truck provided)"
+        "Customer site in Cheonan, Korea (on-site inspection available, loading onto the buyer's truck is included)"
       ]
     ]
   },
@@ -1114,7 +1138,7 @@
       ],
       [
         "Location",
-        "Asan store (Baebang-eup, Asan, Chungnam), Korea. In stock; loading onto buyer truck provided"
+        "Asan store (Baebang-eup, Asan, Chungnam), Korea. In stock; loading onto the buyer's truck is included"
       ]
     ]
   },
@@ -1174,7 +1198,7 @@
       ],
       [
         "Included dies",
-        "7 sets for 38 to 97 mm pipe (mandrel, bend, guide dies)"
+        "7 die sets included, for these pipe sizes only: 38 (R76), 42 (R84), 60 (R120), 66 (R165), 75 (R187.5), 88.9 (R205) and 97 mm (R230). Each set has a mandrel, bend die and guide die. No die is included for pipe over 97 mm."
       ],
       [
         "Location",
@@ -1230,7 +1254,11 @@
       ],
       [
         "Included",
-        "Blue vise shown in photos"
+        "Blue vise shown in the photos"
+      ],
+      [
+        "Condition",
+        "Like new; still in use at the owner's site, can be seen running"
       ],
       [
         "Location",
