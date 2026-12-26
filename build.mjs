@@ -65,7 +65,7 @@ const ldFix = (f, t) => { if (!f.endsWith('.html')) return t;
   return t.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, js) => {
     let o; try { o = JSON.parse(js); } catch { try { o = JSON.parse(js.replace(/<[^>]*>/g, '')); console.log(`json-ld fixed: ${f}`); } catch (e) { LD_ERR.push(f); console.log(`::error file=${f}::JSON-LD 파싱 오류(블록 제외함): ${e.message}`); return ''; } }
     const n = JSON.stringify(ldStripTags(o)).replace(/</g, '\\u003c'); return n === js ? all : `<script type="application/ld+json">${n}</script>`; }); };
-const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261226a"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
+const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261226b"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
 const wr = async (f, t) => {
   t = inject(f, t);
   try { const old = await fs.readFile(`${OUT}/${f}`, "utf8"); if (norm(old) === norm(t)) return; } catch { /* 새 파일 */ }
@@ -96,6 +96,8 @@ let feedImgOverride = {}; try { feedImgOverride = JSON.parse(await fs.readFile(`
 // 네이버 블로그 최신 글(공개 RSS, 읽기 전용). 못 받으면 지난번에 받아 둔 data/blog.json을 그대로 쓴다.
 // 옵션(기종·규격·타입)에 따라 값이 달라지는 상품 목록. fill-images.mjs가 네이버 옵션을 읽어 갱신한다. { id: { by: '기종별', min, max, n } }
 let optVar = {}; try { optVar = JSON.parse(await fs.readFile(`${OUT}/data/option-prices.json`, 'utf8')); } catch { optVar = {}; }
+// 함께 보면 좋은 상품(2026-12-26): data/related.json {links: {상품: [연결 상품…]}, names: {상품: [짧은 이름, 한 줄 설명]}}. 스토어 상세의 '함께 보면 좋은 상품' 짝과 같다(related-sync.mjs로 갱신). 파일이 없으면 칸을 만들지 않는다.
+let relTo = {}, relName = {}; try { const r = JSON.parse(await fs.readFile(`${OUT}/data/related.json`, 'utf8')); relTo = r.links || {}; relName = r.names || {}; } catch { relTo = {}; relName = {}; }
 let blog = []; try { blog = JSON.parse(await fs.readFile(`${OUT}/data/blog.json`, 'utf8')); } catch { blog = []; }
 try {
   const r = await fetch(BLOG_RSS, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; hwacheon-parts-builder)' } });
@@ -413,6 +415,9 @@ const kindOf = i => usedSet.has(i.id) ? 'used' : (latheSet.has(i.id) ? 'lathe' :
 const usedSet = new Set(usedItems.map(i => i.id)), latheSet = new Set(latheAll.map(i => i.id)), millSet = new Set(millAll.map(i => i.id));
 const itemsAll = uniq([...usedItems, ...latheAll, ...millAll, ...accItems]);
 const groupOf = {}; [...usedItems, ...latheAll, ...millAll, ...accItems].forEach(i => { groupOf[i.id] = groupOf[i.id] || i.group; });
+// 함께 보면 좋은 상품 카드: 홈의 카드(.hc)와 같은 모양에 짧은 이름·한 줄 설명·가격. 짧은 이름이 없으면 상품명을 쓴다.
+const itemById = new Map(itemsAll.map(o => [String(o.id), o]));
+const tgCard = o => { const nm = relName[o.id] || []; return `<a class="hc" href="p-${o.id}.html">${images[o.id] ? `<img loading="lazy" src="${esc(images[o.id])}" alt="${esc(o.title)}">` : ''}<div class="bd"><span class="t">${esc(nm[0] || o.title)}</span>${nm[0] && nm[1] ? `<span class="s">${esc(nm[1])}</span>` : ''}<span class="price">${priceShort(o)}${o.price >= 1000 ? ` <small class="vat">${optNote(o)}부가세 별도</small>` : ''}</span></div></a>`; };
 const guideOf = n => /브레이크|마스터실린더|캘리퍼/.test(n) ? ['guide-brake.html', '브레이크 교체 가이드'] : /하프너트/.test(n) ? ['guide-halfnut.html', '하프너트 교체 가이드'] : /절삭유펌프|쿨런트펌프|절삭유 라인|절삭유판/.test(n) ? ['guide-coolant-pump.html', '절삭유펌프 교체 가이드'] : /자동이송|피드모터|컵기어|베벨기어/.test(n) ? ['guide-power-feed.html', '자동이송 점검 가이드'] : /방진구/.test(n) ? ['guide-steady-rest.html', '방진구 선택 가이드']
   : /체인지기어|하프너트|리드스크류|스크류/.test(n) ? ['guide-thread-parts.html', '나사가공 부품 가이드'] : /안전커버|칩커버/.test(n) ? ['guide-safety-cover.html', '안전커버 가이드'] : null;
 const brandOf = i => (E(i).brand || (/두산/.test(i.name) ? '두산' : /화천/.test(i.name) ? '화천기계' : /위아|WIA/.test(i.name) ? '위아' : '')) || '';
@@ -462,7 +467,11 @@ for (const i of itemsAll) {
   const usedTag = [/중고/.test(i.title) ? '' : '중고', yr && !new RegExp(`${yr}\\s*년`).test(i.title) ? `${yr}년식` : ''].filter(Boolean).join(' ');
   const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${priceShort(i)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
   let desc = descParts.join(' · '); if (desc.length > 158) desc = desc.slice(0, 157) + '…';
-  const rel = itemsAll.filter(o => o.id !== i.id && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6);
+  // 함께 보면 좋은 상품: 지금 판매 중이고 상품 페이지가 있는 신품만(팔리면 자동으로 빠짐. 중고는 한 대뿐이라 연결하지 않음). 남는 게 없으면 칸을 만들지 않는다.
+  const tg = (relTo[i.id] || []).map(x => itemById.get(String(x))).filter(o => o && o.id !== i.id && kindOf(o) !== 'used').slice(0, 3);
+  const tgIds = new Set(tg.map(o => o.id));
+  const tgBlock = tg.length ? `<h2>함께 보면 좋은 상품</h2><div class="grid3 tg">${tg.map(tgCard).join('')}</div>` : '';
+  const rel = itemsAll.filter(o => o.id !== i.id && !tgIds.has(o.id) && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6); // 위 칸에 나온 상품은 여기서 뺀다
   const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceShort(o)}</li>`).join('')}</ul>` : '';
   const specRows = [...(brand ? [['브랜드·제조사', brand]] : []), ...(yr && c === 'used' ? [['연식', yr + '년']] : []), ['상태', c === 'used' ? '중고' : '신품'], ...(place || c === 'used' ? [['소재지', place || '문의 (장비별로 보관 장소가 다릅니다)']] : []), ...(deliv ? [['인도 조건', deliv]] : []), ...sp.filter(([a]) => !/제조사|제조일자|제조연도|^브랜드$/.test(a) && !(yr && c === 'used' && /^연식$/.test(a)))];
   const ex = specExtra[i.id] || {}; { const have = new Set(specRows.map(([a]) => a)); for (const r of (ex.rows || [])) if (!have.has(r[0])) { specRows.push(r); have.add(r[0]); } }
@@ -484,7 +493,7 @@ for (const i of itemsAll) {
   const enFile = enPartIds.has(i.id) ? `part-${i.id}.html` : enIds.has(i.id) ? `m-${i.id}.html` : ''; // 영문 짝 페이지(hreflang과 EN 버튼이 같이 쓴다)
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' && !/중고/.test(i.title) ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enFile ? pairLinks(BASE, i.id, enFile) : '', enHref: enFile ? `en/${enFile}` : '', ...(c === 'used' ? { cta: CTA_MACHINE } : {}),
-    body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceShort(i)}${priced ? ' <small>' + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
+    body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceShort(i)}${priced ? ' <small>' + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${tgBlock}${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id], yr: c === 'used' ? yr : '', place: place || '', model: model || '' });
 }
