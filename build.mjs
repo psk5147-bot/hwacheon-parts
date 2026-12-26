@@ -437,6 +437,49 @@ const telify = h => h.replace(/(^|[^\d\-\/=">])(0\d{1,2}-\d{3,4}-\d{4})(?![\d-])
 // 홈페이지에서는 상품 설명이 먼저 보이게 하고, 네이버에서 살 때의 절차임을 제목에 밝힌다. 피드 설명도 이 안내로 시작하지 않게 한다. [설명 글, 안내 글]을 돌려준다
 const splitNotice = t => { const ls = String(t || '').split('\n'); const a = ls.findIndex(l => /^\s*※\s*필독\s*[:：]\s*배송없음 상품 안내\s*$/.test(unent(l))); if (a < 0) return [String(t || ''), '']; const b = ls.findIndex((l, k) => k > a && k <= a + 10 && /구매확정 전에는 기계가 출발하지 않습니다/.test(l)); if (b < 0) return [String(t || ''), ''];
   return [[...ls.slice(0, a), ...ls.slice(b + 1)].join('\n'), ls.slice(a + 1, b + 1).join('\n')]; };
+// 2026-12-27: 스토어 글 맨 위 '■ 상품 요약' 상자에서, 바로 위 '상품 정보' 표·제목·가격 줄에 같은 내용이 이미 있는 줄은 화면에서만 뺀다(사장님 결정: 겹치는 줄 숨기기).
+// 원본 글(data/products.json)은 그대로 두므로 새벽 글 따라오기와 어긋나지 않고, 피드·검색 설명·구조화 자료도 그대로다.
+// · 빼는 줄은 여섯 가지뿐: 상품명/모델, 제조사, 연식, 가격, 소재지, 인도 조건. '주요 사양'과 그 밖의 줄(구성·배송 등)은 건드리지 않는다
+// · 줄에 표·제목에 없는 내용이 조금이라도 있으면 빼지 않는다. 다만 소재지·연식·제조사의 짧은 덧붙임('방문 확인·시운전 가능', '명판 2004.11', '영국')은 표의 그 칸 뒤에 붙이고 줄을 뺀다
+// · 표에 그 칸이 없으면(새 부품의 연식·인도 조건 등) 빼지 않는다. 요약 상자에 남는 줄이 없으면 '상품 요약' 제목도 뺀다
+// 돌려주는 값: { text: 화면용 글, add: { place, year, maker } 표에 붙일 말, cut: [뺀 줄], kept: [[남긴 줄, 까닭]] }
+const sumNorm = s => unent(String(s || '')).toLowerCase().replace(/운반비|운임|운송료/g, '운송비');
+const sumSq = s => sumNorm(s).replace(/\s+/g, '');
+const sumTok = s => sumNorm(s).split(/[\s()（）\[\],，\/·:：;~]+/).map(t => t.replace(/^[.'"-]+|[.'"]+$/g, '')).filter(t => t.length >= 2);
+// 낱말 하나가 이미 있는 말인지: 그대로 있거나, 끝의 조사(은·는·이·가·을·를·도·의·에·로)를 뗀 말이 있거나, (이름 줄에서만) 끝의 '용·식·형'을 뗀 말이 있을 때
+const sumCov = (t, U, name) => U.includes(t) || (t.length >= 3 && /[은는이가을를도의에로]$/.test(t) && U.includes(t.slice(0, -1))) || (!!name && t.length >= 4 && /[용식형]$/.test(t) && U.includes(t.slice(0, -1)));
+const sumAll = (v, U, name) => { const ts = sumTok(v); return ts.length > 0 && ts.every(t => sumCov(t, U, name)); };
+const SUM_OUT = []; // 점검용 기록(SUM_LOG=파일 로 빌드할 때만 파일에 쓴다)
+const SUM_KIND = { '상품명/모델': 'name', '상품명': 'name', '제조사': 'maker', '연식': 'year', '가격': 'price', '소재지': 'place', '인도 조건': 'deliv' };
+const trimSummary = (text, c) => {
+  const ls = String(text || '').split('\n'); const none = { text: String(text || ''), add: {}, cut: [], kept: [] };
+  const a = ls.findIndex(l => /^■\s*상품\s*요약$/.test(unent(l).trim())); if (a < 0) return none;
+  // 요약 상자의 줄: 제목 바로 아래로 이어지는 '이름: 값' 줄과 '- 목록' 줄. 같은 이름이 다시 나오거나 다른 모양의 줄이 나오면 상자가 끝난 것으로 본다
+  const blk = [], seen = new Set();
+  for (let k = a + 1; k < ls.length; k++) { const l = unent(ls[k]).trim(); if (/^[-·•]\s+/.test(l)) { blk.push({ k, l }); continue; } const m = l.match(/^([가-힣A-Za-z][가-힣A-Za-z0-9\/·\s]{0,11}?)\s*[:：](?:\s+(.+))?$/); if (!m || seen.has(m[1])) break; seen.add(m[1]); blk.push({ k, l, name: m[1], val: (m[2] || '').trim() }); }
+  if (!blk.length) return none;
+  const rowsTxt = c.rows.map(([x, y]) => x + ' ' + y).join(' '), Utbl = sumSq(c.title + ' ' + rowsTxt);
+  const cut = new Set(), add = {}, kept = [];
+  const by = kd => blk.find(b => b.name && SUM_KIND[b.name] === kd && b.val), hide = b => cut.add(b.k), keep = (b, why) => kept.push([b.l, why]);
+  { const b = by('price'); if (b) { let hit = 0; let rest = b.val.replace(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원?/g, (m, n) => c.priceNums.includes(+n.replace(/,/g, '')) ? (hit++, ' ') : m); // 가격: 제목 아래 표시된 금액(부가세 별도·포함)만 적힌 줄
+      rest = rest.replace(/부가세|vat|포함|별도/gi, ' ').replace(c.from ? /부터/g : /$^/, ' ').replace(/[\s(),，.·:：\/]/g, '');
+      if (hit && !rest) hide(b); else keep(b, hit ? '표시 가격 말고 다른 내용이 더 있음' : '표시 가격과 다른 금액'); } }
+  { const b = by('deliv'); if (b) { if (!c.deliv) keep(b, '표에 인도 조건 칸이 없음'); else if (sumAll(b.val.replace(/조건|입니다/g, ' '), sumSq(c.deliv))) hide(b); else keep(b, '표와 다른 내용이 있음'); } }
+  { const b = by('place'); if (b) { if (!c.place) keep(b, '표에 소재지 값이 없음'); else { const U = sumSq(c.place), fill = s => s.replace(/에\s*보관\s*중|보관\s*중|에\s*있습니다|에\s*있음/g, ' ');
+      const cl = b.val.split(/\s*[,，]\s+|[.。]\s+/).map(x => x.trim().replace(/[.。]$/, '')).filter(Boolean);
+      if (!cl.length || !sumAll(fill(cl[0]), U)) keep(b, '표의 소재지와 다른 내용'); else { const ex = cl.slice(1).filter(x => !sumAll(fill(x), U)), j = ex.join(', ');
+        if (!ex.length) hide(b); else if (j.length <= 24) { add.place = j; hide(b); } else keep(b, '덧붙은 설명이 길어 그대로 둠'); } } } }
+  { const b = by('year'); if (b) { const m = b.val.match(/^((?:19|20)\d\d)\s*년?\s*식?\s*(.*)$/); if (!c.yr) keep(b, '표에 연식 칸이 없음'); else if (!m || m[1] !== c.yr) keep(b, '표의 연식과 다름');
+      else { const ex = m[2].trim().replace(/^[(（]\s*|\s*[)）]$/g, '').trim(); if (!ex || sumAll(ex, Utbl)) hide(b); else if (ex.length <= 20 && !/[()（）]/.test(ex)) { add.year = ex; hide(b); } else keep(b, '덧붙은 설명이 길어 그대로 둠'); } } }
+  { const b = by('maker'); if (b) { if (!c.brand) keep(b, '표에 제조사 칸이 없음'); else { const v = b.val.replace(/\(주\)|㈜|주식회사/g, ' ').trim(), m = v.match(/^([^(（,，]+?)\s*(?:[(（]([^)）]*)[)）])?\s*(?:[,，]\s*(.+))?$/);
+      const nm = m ? m[1].trim() : v, ex = m ? [m[2], m[3]].filter(Boolean).map(x => x.trim()) : [];
+      if (!sumAll(nm, Utbl, true)) keep(b, '표의 제조사와 다른 이름'); else { const left = ex.filter(x => !sumAll(x, Utbl, true)), j = left.join(', ');
+        if (!left.length) hide(b); else if (j.length <= 16) { add.maker = j; hide(b); } else keep(b, '덧붙은 설명이 길어 그대로 둠'); } } } }
+  { const b = by('name'); if (b) { const rest = ls.filter((_, k) => k !== a && !cut.has(k) && k !== b.k).map(l => unent(l)).join(' '), U = sumSq(c.title + ' ' + rowsTxt + ' ' + rest + ' ' + Object.values(add).join(' '));
+      if (sumAll(b.val, U, true)) hide(b); else keep(b, '제목·표·본문에 없는 말: ' + sumTok(b.val).filter(t => !sumCov(t, U, true)).join(' ')); } }
+  const dropHead = blk.every(b => cut.has(b.k));
+  return { text: ls.filter((_, k) => !cut.has(k) && !(dropHead && k === a)).join('\n'), add, cut: blk.filter(b => cut.has(b.k)).map(b => b.l), kept, head: !dropHead };
+};
 const bodyText = t => {
   t = disp(unent(t)).replace(/구매자\s*차량\s*상차/g, '상차').replace(/<\/[^<>\n]{1,40}>/g, '');
   const out = []; let list = [];
@@ -498,12 +541,16 @@ for (const i of itemsAll) {
   const specRows = [...(brand ? [['브랜드·제조사', brand]] : []), ...(yr && c === 'used' ? [['연식', yr + '년']] : []), ['상태', c === 'used' ? '중고' : '신품'], ...(place || c === 'used' ? [['소재지', place || '문의 (장비별로 보관 장소가 다릅니다)']] : []), ...(deliv ? [['인도 조건', deliv]] : []), ...sp.filter(([a]) => !/제조사|제조일자|제조연도|^브랜드$/.test(a) && !(yr && c === 'used' && /^연식$/.test(a)))];
   const ex = specExtra[i.id] || {}; { const have = new Set(specRows.map(([a]) => a)); for (const r of (ex.rows || [])) if (!have.has(r[0])) { specRows.push(r); have.add(r[0]); } }
   const mk = ex.maker && ex.maker.rows && ex.maker.rows.length ? ex.maker : null;
-  const specTable = `<table class="spec"><tbody>${specRows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` + (mk ? `<h3>제조사 공개 사양</h3><table class="spec"><tbody>${mk.rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="note">출처: ${(mk.src || []).map(([n, u]) => `<a href="${esc(u)}" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}. ${mk.note ? esc(mk.note) + ' ' : ''}같은 모델의 공개 자료 기준이며, 실제 장비는 연식·옵션에 따라 다를 수 있어 명판과 현장 확인이 우선입니다.</p>` : '');
+  // 2026-12-27: '상품 요약'에서 표와 겹치는 줄을 화면에서 빼고, 짧은 덧붙임은 표의 그 칸 뒤에 붙인다(구조화 자료의 specRows 는 그대로)
+  const sumTrim = e.text && e.text.length > 80 ? trimSummary(splitNotice(e.text)[0], { title: i.title, rows: [...specRows, ...(mk ? mk.rows : [])], place, yr: yr && c === 'used' ? String(yr) : '', deliv, brand, priceNums: priced ? [i.price, +wonX(i.price).replace(/[^\d]/g, '')] : [], from: /부터$/.test(priceShort(i)) }) : { text: splitNotice(e.text)[0], add: {}, cut: [], kept: [] };
+  if (process.env.SUM_LOG && (sumTrim.cut.length || sumTrim.kept.length)) SUM_OUT.push(JSON.stringify({ id: i.id, title: i.title, used: c === 'used', add: sumTrim.add, cut: sumTrim.cut, kept: sumTrim.kept, head: sumTrim.head }));
+  const shownRows = specRows.map(([a, b]) => a === '소재지' && sumTrim.add.place ? [a, b + ', ' + sumTrim.add.place] : a === '연식' && sumTrim.add.year ? [a, b + ' (' + sumTrim.add.year + ')'] : a === '브랜드·제조사' && sumTrim.add.maker ? [a, b + ' (' + sumTrim.add.maker + ')'] : [a, b]);
+  const specTable = `<table class="spec"><tbody>${shownRows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` + (mk ? `<h3>제조사 공개 사양</h3><table class="spec"><tbody>${mk.rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="note">출처: ${(mk.src || []).map(([n, u]) => `<a href="${esc(u)}" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}. ${mk.note ? esc(mk.note) + ' ' : ''}같은 모델의 공개 자료 기준이며, 실제 장비는 연식·옵션에 따라 다를 수 있어 명판과 현장 확인이 우선입니다.</p>` : '');
   const fallback = c === 'used' ? `<p>${esc(i.title)} 판매 안내입니다. 연식·사양·현재 상태와 시운전 가능 여부는 문의해 주세요. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>`
     : k === 'lathe' || k === 'mill' ? `<p>${esc(i.title)}입니다. 화천기계 ${k === 'lathe' ? '범용선반' : '범용밀링'}용 A/S 부품이며 모델과 호기에 맞는지 기계 명판 사진으로 확인해 드립니다.</p>` : `<p>${esc(i.title)} 판매 안내입니다. 사양과 설치 조건은 문의해 주세요.</p>`;
   // 2026-12-26: 80자 이하 짧은 설명도 버리지 않고 기본 안내 문장 뒤에 붙인다('개당 금액입니다' 같은 내용이 빠지던 문제). 소재지 줄은 위 표에 있으므로 빼고, 사진 없이는 뜻이 없는 숫자만 있는 줄도 뺀다
   const shortText = String(e.text || '').split('\n').filter(l => l.trim() && !/^\s*(?:■\s*)?소재지/.test(l) && /[가-힣A-Za-z]/.test(l) && !/아래와 같습니다/.test(l)).join('\n');
-  const [mainText, noticeText] = splitNotice(e.text);
+  const noticeText = splitNotice(e.text)[1], mainText = sumTrim.text;
   const noticeHtml = noticeText ? `<h3>※ 필독 : 배송없음 상품 안내 (네이버 스마트스토어에서 구매하실 때)</h3>${bodyText(noticeText)}` : '';
   const detail = ((e.text && e.text.length > 80) ? bodyText(mainText) : fallback + (shortText.replace(/\s/g, '').length >= 8 ? bodyText(shortText) : '')) + noticeHtml;
   const detailLinked = shortcutLinks(detail, tg, o => (relName[o.id] || [])[0] || o.title);
@@ -694,5 +741,6 @@ function llmsLists() {
 }
 await wr('llms.txt', `# 화천이티씨\n> 화천기계 범용선반·범용밀링 A/S 부품 판매, 중고 공작기계(머시닝센터·CNC선반·선반·밀링) 판매·매입, 공작기계 수리 (충남 아산). 문의 ${TEL}\n\n- 스마트스토어: ${STORE}\n- 주소: 충남 아산시 배방읍 휴대길 167, 101동\n- 전체 상품 목록: ${BASE}catalog.html\n- 블로그: ${BLOG}\n- 실적: ${PROOF}. 화천기계 범용선반·범용밀링 부품 ${partCount}종 취급.\n- 갱신일: ${DATE}\n\n## 주요 페이지\n- [중고 머시닝센터](${BASE}used-machining-centers.html)\n- [중고 선반(CNC선반·범용선반)](${BASE}used-lathes.html)\n- [중고 밀링·보링·기타](${BASE}used-milling.html)\n- [중고 공작기계 매입 문의](${BASE}sell-machines.html)\n- [화천 범용선반 부품](${BASE}lathe-parts.html)\n- [화천 범용밀링 부품](${BASE}milling-parts.html)\n- [모델별 부품 HL380~HL950](${BASE}models.html)\n- [공작기계 주변기기](${BASE}accessories.html)\n- [자주 묻는 질문](${BASE}faq.html)\n- [주문 가이드](${BASE}guide.html)\n- [배송·반품·교환](${BASE}returns.html)\n\n${llmsLists()}\n`);
 
+if (process.env.SUM_LOG) await fs.writeFile(process.env.SUM_LOG, SUM_OUT.join('\n') + '\n');
 console.log(LD_ERR.length ? `::error::JSON-LD 파싱 오류 ${LD_ERR.length}건: ${[...new Set(LD_ERR)].join(', ')}` : 'json-ld ok');
 console.log(JSON.stringify({ products: rows.length, pages: productPages.length, latheAll: latheAll.length, millAll: millAll.length, used: usedItems.length, acc: accItems.length, feed: feedRows.length, urls: existing.length, date: DATE }));
