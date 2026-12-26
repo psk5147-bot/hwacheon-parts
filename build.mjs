@@ -98,6 +98,8 @@ let enrich = {};
 try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
 // 사양표 보강(2026-12-19): rows = 스마트스토어 설명에 적힌 적용 기종 등, maker = 제조사 공개 자료 기준 사양(출처 포함)
 let specExtra = {}; try { specExtra = JSON.parse(await fs.readFile(`${OUT}/data/spec-extra.json`, 'utf8')); } catch { specExtra = {}; }
+// 2026-12-27: 가격이 몇 개 값인지 헷갈리는 상품(공구대 볼트)은 spec-extra.json 의 priceUnit 을 가격 옆·검색 설명·llms.txt 에 붙인다. 금액은 바꾸지 않는다.
+const unitOf = id => String(specExtra[id]?.priceUnit || '');
 // 2026-12-27: 스토어 글의 사실 오류·오해 소지만 홈페이지에서 바로잡아 내보낸다(data/text-fix.json: { 상품번호: [[찾을 말, 바꿀 말], …] }). data/products.json 원본은 스토어 글 그대로 둬서 fill-images.mjs 의 글 맞춤(hash)이 깨지지 않는다. 찾을 말이 글에 없으면 아무 일도 하지 않는다
 let textFix = {}; try { textFix = JSON.parse(await fs.readFile(`${OUT}/data/text-fix.json`, 'utf8')); } catch { textFix = {}; }
 for (const [id, l] of Object.entries(textFix)) { const e = enrich[id]; if (!e || !Array.isArray(l) || typeof e.text !== 'string') continue; for (const [a, b] of l) if (a && e.text.includes(a)) e.text = e.text.split(a).join(b); }
@@ -580,7 +582,7 @@ for (const i of itemsAll) {
   const gd = guideOf(i.name), relBlog = blogFor(i.name).filter(p => c === 'used' || !/매입/.test(p.title)); // 2026-12-27: 부품·주변기기 쪽 관련 글에서 중고기계 매입 글은 뺀다
   const kindTxt = c === 'used' ? '중고' : '신품';
   const usedTag = [/중고/.test(i.title) ? '' : '중고', yr && !new RegExp(`${yr}\\s*년`).test(i.title) ? `${yr}년식` : ''].filter(Boolean).join(' ');
-  const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${priceShort(i)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
+  const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${priceShort(i)}(부가세 별도${unitOf(i.id) ? ', ' + unitOf(i.id) : ''})` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
   let desc = descParts.join(' · '); if (desc.length > 158) desc = desc.slice(0, 157) + '…';
   // 함께 보면 좋은 상품: 지금 판매 중이고 상품 페이지가 있는 신품만(팔리면 자동으로 빠짐. 중고는 한 대뿐이라 연결하지 않음). 남는 게 없으면 칸을 만들지 않는다.
   const tg = (relTo[i.id] || []).map(x => itemById.get(String(x))).filter(o => o && o.id !== i.id && kindOf(o) !== 'used').slice(0, 3);
@@ -615,7 +617,7 @@ for (const i of itemsAll) {
   const qa = c !== 'used' && (k === 'lathe' || k === 'mill' || partQA[i.id]) ? qaOf(i, k) : null;
   const enFile = enPartIds.has(i.id) ? `part-${i.id}.html` : enIds.has(i.id) ? `m-${i.id}.html` : ''; // 영문 짝 페이지(hreflang과 EN 버튼이 같이 쓴다)
   // 2026-12-26: 가격 줄. 휴대폰에서는 제목 바로 아래(.mprice)에, PC에서는 사진 옆 정보 칸에 같은 내용을 보여 준다(style.css에서 폭에 따라 하나만 보임)
-  const priceInner = `${priceShort(i)}${priced ? ' <small>' + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}`;
+  const priceInner = `${priceShort(i)}${priced ? ' <small>' + (unitOf(i.id) ? esc(unitOf(i.id)) + ' · ' : '') + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}`;
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' && !/중고/.test(i.title) ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enFile ? pairLinks(BASE, i.id, enFile) : '', enHref: enFile ? `en/${enFile}` : '', ...(c === 'used' ? { cta: CTA_MACHINE } : {}),
     body: `<div class="price mprice">${priceInner}</div>${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceInner}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detailLinked}</div>${tgBlock}${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
@@ -784,7 +786,7 @@ await wr('indexnow-urls.json', JSON.stringify(existing.map(p => BASE + p)));
 // llms.txt
 // 2026-12-15: AI가 상품을 바로 추천할 수 있게 목록마다 가격(부가세 별도)·연식·소재지를 한 줄로 붙인다. 가격은 날짜 기준이며 스마트스토어 결제가는 부가세 포함.
 function llmsLists() {
-  const ln = p => `- [${p.title}](${BASE}p-${p.id}.html): ${[p.cond === 'used' ? `중고${p.yr ? ` ${p.yr}년식` : ''}` : '신품', p.model ? `모델 ${p.model}` : '', p.place ? `소재지 ${p.place}` : '', p.price >= 1000 ? `${priceText(p).replace(/ \((.+)\)$/, ', $1')} (부가세 별도)` : '가격 문의'].filter(Boolean).join(' · ')}`;
+  const ln = p => `- [${p.title}](${BASE}p-${p.id}.html): ${[p.cond === 'used' ? `중고${p.yr ? ` ${p.yr}년식` : ''}` : '신품', p.model ? `모델 ${p.model}` : '', p.place ? `소재지 ${p.place}` : '', p.price >= 1000 ? `${priceText(p).replace(/ \((.+)\)$/, ', $1')} (부가세 별도${unitOf(p.id) ? ', ' + unitOf(p.id) : ''})` : '가격 문의'].filter(Boolean).join(' · ')}`;
   const sec = (title, list) => { const by = {}; for (const p of list) (by[p.group || '기타'] = by[p.group || '기타'] || []).push(p); return `## ${title} (${list.length}개)\n` + Object.entries(by).map(([g, l]) => `### ${g} (${l.length}개)\n${l.sort((a, b) => a.price - b.price).map(ln).join('\n')}`).join('\n\n'); };
   const K = k => productPages.filter(p => p.kind === k);
   return [`가격은 ${DATE} 기준 부가세 별도 금액이며, 스마트스토어에서는 부가세 포함가로 결제됩니다. 재고·가격은 바뀔 수 있으니 상품 페이지에서 확인해 주세요. 중고기계는 현장판매조건(직접 방문 확인 후 구매)이며 상차도 또는 착불 배송입니다.`,

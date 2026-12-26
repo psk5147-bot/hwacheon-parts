@@ -160,7 +160,7 @@
    "category": "lathe",
    "name_ko": "화천기계 범용선반 공구대 볼트 고정볼트 A/S 부품",
    "title_en": "Tool Post Clamp Bolt for Hwacheon Manual Lathe HL380 HL460 HL580 HL720, New A/S Part",
-   "description_en": "Tool post clamp bolts for Hwacheon conventional lathes. Length differs by model (HL460 short, HL580 long). Bolt head is 12 mm, except HL380 which uses 10 mm. A set is 12 bolts.",
+   "description_en": "Tool post clamp bolts for Hwacheon conventional lathes. Length differs by model (HL460 short, HL580 long). Bolt head is 12 mm, except HL380 which uses 10 mm. Sold individually: the price is per bolt (1 piece). A full set is 12 bolts.",
    "fits": "Hwacheon HL380, HL460, HL580, HL720 (length differs by model)",
    "price_krw_vat_incl": 11000,
    "price_krw_ex_vat": 10000,
@@ -184,7 +184,8 @@
    ],
    "url_ko": "https://hwacheonetc.com/p-10042845144.html",
    "url_en": "https://hwacheonetc.com/en/part-10042845144.html",
-   "note": "Confirm per-piece vs set price before quoting"
+   "price_unit_en": "per bolt",
+   "note": "Price is per bolt (1 piece). Checked 2026-12-27 against the store unit and orders (qty 12 = 12 bolts). A full set is 12 bolts."
   },
   {
    "id": "10298166956",
