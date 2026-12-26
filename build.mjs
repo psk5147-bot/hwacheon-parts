@@ -139,6 +139,12 @@ async function ensureImage(id, url) {
   } catch { /* 이미지 없이 진행 */ }
 }
 
+// 중고 묶음 나누기(중고 목록·판매종료 페이지 공통). 2026-12-26: 이름 맨 앞이 '○○바이스'인 상품(예: '밀링바이스 유압바이스 … 머시닝센터용')이
+// '머시닝'이라는 글자 때문에 머시닝센터로 세어져 홈·FAQ에 '중고 머시닝센터 4대'로 나오던 문제를 고쳤다(실제 3대). 탁상드릴은 가공기 묶음으로.
+const usedGroupName = (n, dflt = '설비·부대장비') => (/^(중고\s*)?(BT\d+\s*공구|[가-힣A-Za-z]*바이스|TAKEDA|DAFEI|SMC|제일\s*DSP)/.test(n) || /툴홀더|BV-\d|토크렌치|Fluke|얼라인먼트|마이크로미터|미쓰토요|면취기/.test(n) || (/바이스/.test(n) && !/범용밀링|복합밀링|수직밀링|베드밀링|CNC밀링|밀링머신|SIMPLEX|선반|머시닝|MCT|MYNX|VESTA|SIRIUS|HMT|NSM|DNM/.test(n))) ? '공구·바이스·측정기' : /콤프레|컴프레|트랜스|KVA|집진기|드라이어/.test(n) ? '설비·부대장비'
+  : /머시닝|MCT|MYNX|Mynx|VESTA|SIRIUS|VM\d|ECOMIL|UT360|REVO/.test(n) ? '머시닝센터' : /선반|CUTEX/.test(n) ? '선반'
+  : /밀링|HMT|KMB|SIMPLEX|라우터|보링|탭핑|톱기계|밴드쏘|밴스쏘|벤딩|파이프절단|탁상드릴|드릴프레스|보루방|레디알/.test(n) ? '밀링·보링·기타 가공기' : dflt;
+
 function classify(rows) {
   const items = rows.map(p => {
     const id = (p.url.match(/products\/(\d+)/) || [])[1];
@@ -157,9 +163,7 @@ function classify(rows) {
   const both = items.filter(i => !i.used && /범용선반 밀링/.test(i.name)).map(i => ({ ...i, group: '안전·절삭유·기타' }));
   const millItems = items.filter(i => !i.used && i.mill).map(i => ({ ...i, group: mg(i.name) }));
   const usedItems = [...new Map(items.filter(i => i.used).map(i => [i.id, i])).values()].map(i => ({
-    ...i, group: (/^(중고\s*)?(BT\d+\s*공구|연마바이스|TAKEDA|DAFEI|SMC|제일\s*DSP)/.test(i.name) || /툴홀더|BV-\d|토크렌치|Fluke|얼라인먼트|마이크로미터|미쓰토요|면취기/.test(i.name) || (/바이스/.test(i.name) && !/범용밀링|복합밀링|수직밀링|베드밀링|CNC밀링|밀링머신|SIMPLEX|선반|머시닝|MCT|MYNX|VESTA|SIRIUS|HMT|NSM|DNM/.test(i.name))) ? '공구·바이스·측정기' : /콤프레|컴프레|트랜스|KVA|집진기|드라이어/.test(i.name) ? '설비·부대장비'
-      : /머시닝|MCT|MYNX|Mynx|VESTA|SIRIUS|VM\d|ECOMIL|UT360|REVO/.test(i.name) ? '머시닝센터' : /선반|CUTEX/.test(i.name) ? '선반'
-      : /밀링|HMT|KMB|SIMPLEX|라우터|보링|탭핑|톱기계|밴드쏘|밴스쏘|벤딩|파이프절단/.test(i.name) ? '밀링·보링·기타 가공기' : '설비·부대장비' }));
+    ...i, group: usedGroupName(i.name) }));
   const usedIds = new Set(usedItems.map(i => i.id));
   const catIds = new Set([...latheItems, ...both, ...millItems].map(i => i.id));
   const accItems = items.filter(i => !usedIds.has(i.id) && !catIds.has(i.id) && !i.used).map(i => ({
@@ -297,7 +301,7 @@ const fitDesc = (mk, min = 80, max = 120) => { let d; for (let n = 6; n >= 0; n-
 const MILL_TYPES = [['범용밀링', /범용밀링|HMT-/], ['복합밀링', /복합밀링|HMTH|NSM-T/], ['CNC밀링', /CNC\s*밀링|세미 CNC밀링|SIMPLEX/], ['라우터', /라우터/], ['보링기', /보링/], ['탭핑기', /탭핑/], ['톱기계', /톱기계|밴드쏘|밴스쏘/], ['벤딩기', /벤딩/], ['드릴', /드릴/]];
 const typesIn = l => MILL_TYPES.filter(([, re]) => l.some(i => re.test(i.name))).map(([t]) => t);
 
-const usedGroupOf = n => /머시닝|MCT|MYNX|Mynx|VESTA|SIRIUS|VM\d|ECOMIL|UT360|REVO/.test(n) ? '머시닝센터' : /선반|CUTEX/.test(n) ? '선반' : /밀링|HMT|KMB|SIMPLEX|라우터|보링|탭핑|톱기계|밴드쏘|밴스쏘|벤딩|파이프절단/.test(n) ? '밀링·보링·기타 가공기' : null;
+const usedGroupOf = n => usedGroupName(n, null);
 const usedMk = g => makersIn(usedItems.filter(i => g ? i.group === g : /머시닝센터|선반|밀링/.test(i.group))).slice(0, 4).join('·');
 
 // 중고기계
