@@ -41,7 +41,7 @@ for (const id of [...new Set(ids)]) {
   if (!images[id]) images[id] = imgs[0] + '?type=m510';
   if (!have.has(id)) {
     const ns = o.detailAttribute?.naverShoppingSearchInfo || {};
-    let t = strip(o.detailContent || '').split('\n').map(l => l.trim()).filter(l => l && !/041-552-5147/.test(l)).join('\n').slice(0, 4500);
+    let t = strip(o.detailContent || '').split('\n').map(l => l.trim()).filter(l => l && !/041-552-5147/.test(l) && l !== '함께 보면 좋은 상품').join('\n').slice(0, 4500); // 스토어 상세 끝의 '함께 보면 좋은 상품' 제목 줄은 뺀다(홈페이지는 build.mjs가 같은 칸을 따로 만든다, 2026-12-26)
     const e = { id, origin: String(r.headers.get('x-origin') || ''), condition: o.saleType === 'OLD' ? 'used' : 'new', brand: (ns.brandName || '').replace(/\(주\)/, '').trim() || null, manufacturer: (ns.manufacturerName || '').replace(/\(주\)/, '').trim() || null, year: null, images: imgs, text: t, specs: [], tags: (o.detailAttribute?.seoInfo?.sellerTags || []).map(x => x.text), stock: o.stockQuantity };
     const old = prods.find(p => p.id === id);
     if (old) { // 임시 항목: 스토어 사진·상세로 바꾸되, 직접 넣은 사양·연식·소재지/인도 줄은 남긴다
