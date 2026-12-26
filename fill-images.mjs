@@ -15,6 +15,10 @@ const have = new Set(prods.filter(p => !p.partial && p.images?.length).map(p => 
 const ent = s => s.replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 const strip = h => ent(h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|<\/h\d>|<\/tr>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 let n = 0;
+// 옵션에 따라 값이 달라지는 상품 표시용(data/option-prices.json). 홈페이지는 기본가 뒤에 '부터 (기종별 상이)'를 붙인다.
+let optOld = {}; try { optOld = JSON.parse(fs.readFileSync('data/option-prices.json', 'utf8')); } catch { optOld = {}; }
+const optNew = {}, optSeen = new Set();
+const optOf = o => { const oi = o.detailAttribute?.optionInfo || {}; const ops = [...(oi.optionCombinations || []), ...(oi.optionStandards || [])].filter(x => x.usable !== false); const ps = ops.map(x => x.price || 0); if (!ps.some(p => p !== 0)) return null; const g = Object.values(oi.optionCombinationGroupNames || {}).join(' '); return { by: /기종/.test(g) ? '기종별' : /모델/.test(g) ? '모델별' : /타입|종류/.test(g) ? '타입별' : /사이즈|규격|거리|길이|용량/.test(g) ? '규격별' : '옵션별', min: Math.min(...ps), max: Math.max(...ps), n: ops.length }; };
 const NEW_ONLY = process.argv.includes('--new-only');
 let changed = 0;
 for (const id of [...new Set(ids)]) {
@@ -25,6 +29,7 @@ for (const id of [...new Set(ids)]) {
   for (let t = 0; t < 5; t++) { r = await fetch(`${B}/v2/products/channel-products/${id}`, { headers: H }); if (r.status !== 429) break; await new Promise(res => setTimeout(res, 1500 * (t + 1))); }
   if (!r.ok) { console.log('skip', id, r.status); continue; }
   const o = (await r.json()).originProduct; if (!o) continue;
+  { const v = optOf(o); optSeen.add(id); if (v) optNew[id] = v; }
   const urls = [o.images?.representativeImage?.url, ...(o.images?.optionalImages || []).map(x => x.url)].filter(Boolean);
   if (!urls.length) continue;
   const imgs = [...new Set(urls.map(u => u.replace(/\?type=.*$/, '')))].slice(0, 10);
@@ -51,4 +56,8 @@ for (const id of [...new Set(ids)]) {
 }
 fs.writeFileSync('images.json', JSON.stringify(images));
 fs.writeFileSync('data/products.json', JSON.stringify(prods));
+{ // 이번에 읽은 상품은 새 값으로, 못 읽은 상품(오류·--new-only)은 전 값 그대로 둔다
+  const out = {}; for (const id of [...new Set([...Object.keys(optOld), ...Object.keys(optNew)])].sort()) { const v = optSeen.has(id) ? optNew[id] : optOld[id]; if (v) out[id] = v; }
+  fs.writeFileSync('data/option-prices.json', JSON.stringify(out, null, 1) + '\n');
+}
 console.log('done', n, 'filled,', changed, 'photo updates');

@@ -94,6 +94,8 @@ let partQA = {}; try { partQA = JSON.parse(await fs.readFile(`${OUT}/data/part-q
 let feedImgOverride = {}; try { feedImgOverride = JSON.parse(await fs.readFile(`${OUT}/data/feed-image-overrides.json`, 'utf8')); } catch { feedImgOverride = {}; } // 머천트센터 500x500 미만 대표이미지 대체
 
 // 네이버 블로그 최신 글(공개 RSS, 읽기 전용). 못 받으면 지난번에 받아 둔 data/blog.json을 그대로 쓴다.
+// 옵션(기종·규격·타입)에 따라 값이 달라지는 상품 목록. fill-images.mjs가 네이버 옵션을 읽어 갱신한다. { id: { by: '기종별', min, max, n } }
+let optVar = {}; try { optVar = JSON.parse(await fs.readFile(`${OUT}/data/option-prices.json`, 'utf8')); } catch { optVar = {}; }
 let blog = []; try { blog = JSON.parse(await fs.readFile(`${OUT}/data/blog.json`, 'utf8')); } catch { blog = []; }
 try {
   const r = await fetch(BLOG_RSS, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; hwacheon-parts-builder)' } });
@@ -195,9 +197,14 @@ function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = ''
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '화천이티씨', item: BASE }, ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c[0], item: BASE + c[1] }))] };
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${headExtra(url, title, img, alt)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld(bc)}${extraLD.map(ld).join('')}</head><body>${enHref ? nav.replace('<a class="lang" href="en/"', `<a class="lang" href="${enHref}"`) : nav}<main><div class="crumb">${['<a href="index.html">화천이티씨</a>', ...crumbs.map(c => esc(c[0]))].join(' › ')}</div><h1>${esc(h1)}</h1>${body}<div class="cta"><b>${cta[0]}</b><br>${cta[1]}<br><b>${TELH}</b> · <a href="${STORE}">스마트스토어에서 문의</a></div></main>${foot}</body></html>`;
 }
-const priceText = i => i.id === '9695469065' ? '970,000원부터 (기종별 상이)' : wonX(i.price);
+// 옵션에 따라 값이 달라지는 상품은 스토어 기본가(가장 싼 옵션) 뒤에 '부터 (기종별 상이)'를 붙인다. 금액은 바꾸지 않는다.
+// 기본가보다 싼 옵션이 있는 상품(min<0)은 '부터' 없이 '(모델별 상이)'만 붙인다.
+const priceText = i => { const v = optVar[i.id]; if (!v || i.price < 1000) return wonX(i.price); return `${wonX(i.price)}${v.min < 0 ? '' : '부터'} (${v.by} 상이)`; };
+const priceShort = i => priceText(i).replace(/ \((.+)\)$/, ''); // 좁은 자리: '590,000원부터'
+const priceFlat = i => priceText(i).replace(/ \((.+)\)$/, ', $1'); // 괄호 안: '590,000원부터, 기종별 상이'
+const optNote = i => { const m = priceText(i).match(/ \((.+)\)$/); return m ? m[1] + ' · ' : ''; }; // 작은 글씨: '기종별 상이 · '
 const locLine = (i, tg = 'div') => { if (!i.used) return ''; const pl = placeOf(enrich[i.id]?.text); return `<${tg} class="loc">소재지 ${esc(pl || '문의')}</${tg}>`; };
-const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}" width="510" height="510">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</div>${locLine(i)}<a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
+const card = i => `<article class="p" id="p${i.id}">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}" width="510" height="510">` : ''}<div class="b"><h3>${esc(i.title)}</h3><div class="price">${priceShort(i)}${i.price >= 1000 ? ` <small class="vat">${optNote(i)}부가세 별도</small>` : ''}</div>${locLine(i)}<a class="btn" href="p-${i.id}.html">상세 보기</a> <a class="btn alt" href="${esc(i.url)}" rel="noopener">스마트스토어에서 보기</a></div></article>`;
 // 목록 구조화 데이터의 상품 주소(Product.url)는 자체 상품 페이지(p-<id>.html)가 있으면 홈페이지 주소, 없으면 스토어 주소(2026-12-26). offers.url(실제 판매처)은 스토어 그대로.
 const itemLD = list => ({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((i, k) => ({ '@type': 'ListItem', position: k + 1, item: { '@type': 'Product', name: i.title, ...(images[i.id] ? { image: images[i.id] } : {}), brand: { '@type': 'Brand', name: /화천/.test(i.name) ? '화천기계 호환' : '화천이티씨' }, url: pageIds.has(i.id) ? `${BASE}p-${i.id}.html` : i.url, offers: { '@type': 'Offer', priceCurrency: 'KRW', ...(i.price >= 1000 ? { price: String(i.price) } : {}), availability: 'https://schema.org/InStock', url: i.url, seller: { '@type': 'Organization', name: '화천이티씨' } } } })) });
 function grouped(list, order) {
@@ -266,7 +273,7 @@ const models = ['HL380', 'HL460', 'HL580', 'HL720', 'HL950'];
 const modelOf = n => { const m = n.match(/HL\s?(380|460|580|720|950)/g) || []; const s = n.match(/(\d{3})용/); const o = new Set(m.map(x => x.replace(/\s/, ''))); if (s && ['380', '460', '580', '720', '950'].includes(s[1])) o.add('HL' + s[1]); return [...o]; };
 const common = latheAll.filter(i => /모든선반 공용/.test(i.name));
 const short = i => i.title.replace(/화천기계|화천|범용선반|A\/S 부품|A\/S 교체부품/g, '').replace(/\s+/g, ' ').trim();
-const rowsM = models.map(m => { const l = latheAll.filter(i => modelOf(i.name).includes(m)); return `<tr><th>${m}</th><td>${l.length ? l.map(i => `<a href="lathe-parts.html#p${i.id}">${esc(short(i))}</a> (${priceText(i)})`).join('<br>') : '모델 지정 부품은 문의해 주세요'}</td></tr>`; }).join('');
+const rowsM = models.map(m => { const l = latheAll.filter(i => modelOf(i.name).includes(m)); return `<tr><th>${m}</th><td>${l.length ? l.map(i => `<a href="lathe-parts.html#p${i.id}">${esc(short(i))}</a> (${priceShort(i)})`).join('<br>') : '모델 지정 부품은 문의해 주세요'}</td></tr>`; }).join('');
 await wr('models.html', page({ path: 'models.html', title: '화천 범용선반 모델별 부품 HL380 HL460 HL580 HL720 HL950 - 화천이티씨',
   desc: '화천 범용선반 HL380, HL460, HL580, HL720, HL950 모델별 A/S 부품 목록: 체인지기어, 방진구, 리드스크류, 안전커버 등.',
   h1: '화천 범용선반 모델별 부품 (HL380·​HL460·​HL580·​HL720·​HL950)', crumbs: [['모델별 부품', 'models.html']],
@@ -338,9 +345,9 @@ const partCount = uniq([...latheAll, ...millAll]).length;
 // 부품 수 문구: 선반·밀링 페이지 수와 맞춘다(두 기계 공용 부품은 양쪽에 다 나오므로 합계에서는 한 번만 센다)
 const partWords = `${partCount}종(범용선반 ${latheAll.length}종·범용밀링 ${millAll.length}종${both.length ? `, 두 기계 공용 ${both.length}종은 양쪽에 다 포함` : ''})`;
 const PROOF = `2017년 개업 이후 중고 공작기계 ${SOLD_N}을 판매했습니다`;
-const pr = id => { const x = items.find(i => i.id === id); return x ? `${esc(x.title.replace(/화천기계|화천|범용선반|A\/S 부품|A\/S 교체부품/g, '').replace(/\s+/g, ' ').trim())}(${wonX(x.price)})` : null; };
+const pr = id => { const x = items.find(i => i.id === id); return x ? `${esc(x.title.replace(/화천기계|화천|범용선반|A\/S 부품|A\/S 교체부품/g, '').replace(/\s+/g, ' ').trim())}(${priceShort(x)})` : null; };
 // AI 검색용 질문형 FAQ(2026-12-15): 손님이 챗GPT·제미나이·클로드 등에 물을 만한 질문을, 지금 판매 목록의 사실(개수·상품명·가격·소재지)만으로 만든다.
-const ex = (l, n = 4) => l.slice(0, n).map(i => `<a href="p-${i.id}.html">${esc(short(i))}</a>(${priceText(i).replace(/ \((.+)\)$/, ', $1')})`).join(', ');
+const ex = (l, n = 4) => l.slice(0, n).map(i => `<a href="p-${i.id}.html">${esc(short(i))}</a>(${priceShort(i)})`).join(', ');
 const brakeL = latheAll.filter(i => /브레이크|마스터실린더|캘리퍼/.test(i.name));
 const placeCount = l => { const c = { a: 0, s: 0, o: 0 }; for (const i of l) { const pl = placeOf(enrich[i.id]?.text || '') || ''; if (/아산매장/.test(pl)) c.a++; else if (/성환/.test(pl)) c.s++; else c.o++; } return c; };
 const regionQ = (g, word, href, hubName) => { const l = usedItems.filter(i => i.group === g); if (!l.length) return null; const c = placeCount(l);
@@ -380,7 +387,7 @@ const visit = `<h2 id="visit">오시는 길 · 상담</h2><div class="visit"><di
 const homeTitle = '화천기계 범용선반·범용밀링 부품 전문 | 중고 공작기계 매입·판매 - 화천이티씨';
 const homeDesc = `2017년부터 중고 공작기계 ${SOLD_N} 판매. 화천기계 범용선반·범용밀링 A/S 부품 ${partCount}종, 중고 머시닝센터·선반·밀링 판매·매입, 공작기계 수리. 충남 아산 화천이티씨 041-552-5147, 24시간 전화 상담.`;
 const heroPick = newestUsed.slice(0, 6).filter(i => images[i.id]).sort((a, b) => b.price - a.price)[0];
-const hc = i => `<a class="hc" href="p-${i.id}.html">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}">` : ''}<div class="bd"><span class="t">${esc(i.title)}</span>${locLine(i, 'span')}<span class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</span></div></a>`;
+const hc = i => `<a class="hc" href="p-${i.id}.html">${images[i.id] ? `<img loading="lazy" src="${esc(images[i.id])}" alt="${esc(i.title)}">` : ''}<div class="bd"><span class="t">${esc(i.title)}</span>${locLine(i, 'span')}<span class="price">${priceShort(i)}${i.price >= 1000 ? ` <small class="vat">${optNote(i)}부가세 별도</small>` : ''}</span></div></a>`;
 const shortName = i => i.title.replace(/화천기계|화천|A\/S 부품|A\/S 교체부품|공작기계/g, '').replace(/\s+/g, ' ').trim();
 const sh = (t, p = '', more = '') => `<div class="sh"><div><h2>${t}</h2>${p ? `<p>${p}</p>` : ''}</div>${more}</div>`;
 const homeBody = `${nav}<section class="hero"><div class="in"><div><span class="eyebrow">화천기계 범용선반·범용밀링 A/S 부품 · 중고 공작기계</span><h1>화천 범용기계 부품부터<br><em>중고 공작기계</em>까지<br>한 곳에서</h1><p class="proof"><b>2017년부터</b> 중고 장비 <b>${SOLD_N}</b> 판매완료, 화천기계 부품 <b>${partCount}종</b> 취급.<br>지금 중고 장비 <b>${usedItems.length}대</b>가 판매 중이에요.</p><div class="ctas"><a class="y" href="lathe-parts.html">부품 찾기</a><a class="o" href="used-machines.html">중고기계 보기</a></div></div>${heroPick ? `<a class="heroimg" href="p-${heroPick.id}.html"><img src="${esc(images[heroPick.id].replace(/\?type=.*$/, '?type=w860'))}" alt="${esc(heroPick.title)}"><span>새로 들어온 장비<b>${esc(heroPick.title)}</b></span></a>` : ''}</div></section>`
@@ -388,7 +395,7 @@ const homeBody = `${nav}<section class="hero"><div class="in"><div><span class="
   + `<main class="home">${sh('무엇을 찾으세요?', '모델별·종류별로 나눠 두었어요.')}<div class="cats"><a class="cat" href="lathe-parts.html"><span class="k">화천 범용선반 부품</span><span class="d">브레이크·마스터실린더, 방진구, 체인지기어, 공구대, 명판</span><span class="c">${latheAll.length}<small>종</small></span></a><a class="cat" href="milling-parts.html"><span class="k">화천 범용밀링 부품</span><span class="d">헤드·퀼, 모터, 핸들, 브레이크, 기어</span><span class="c">${millAll.length}<small>종</small></span></a><a class="cat" href="models.html"><span class="k">모델별 부품</span><span class="d">${models.join(' · ')}</span><span class="c">${models.length}<small>개 모델</small></span></a><a class="cat" href="used-machines.html"><span class="k">중고 공작기계</span><span class="d">중고 머시닝센터, 선반, 밀링 판매·매입</span><span class="c">${usedItems.length}<small>대</small></span></a><a class="cat" href="accessories.html"><span class="k">공작기계 주변기기</span><span class="d">오일스키머, 집진기, 칩버켓, 터치프로브 등</span><span class="c">${accItems.length}<small>종</small></span></a><a class="cat buy" href="sell-machines.html"><span class="k">중고기계 매입</span><span class="d">사진만 보내 주시면 1~2일 안에 매입가 안내</span><span class="c">→</span></a></div>`
   + `${sh('새로 들어온 중고 장비', '중고기계는 현장에서 직접 보고 구매하실 수 있어요.', `<a class="more" href="used-machines.html">전체 ${usedItems.length}대 ›</a>`)}<div class="rail">${newestUsed.slice(0, 6).map(hc).join('')}</div>`
   + `${sh('새로 등록한 부품·주변기기', '', `<a class="more" href="catalog.html">전체 상품 ›</a>`)}<div class="grid3">${newestParts.map(hc).join('')}</div>`
-  + `${sh('자주 찾는 부품')}<div class="plist">${pop.map(i => `<a href="p-${i.id}.html"><span class="nm">${esc(shortName(i))}</span><span class="price">${priceText(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</span></a>`).join('')}</div>`
+  + `${sh('자주 찾는 부품')}<div class="plist">${pop.map(i => `<a href="p-${i.id}.html"><span class="nm">${esc(shortName(i))}</span><span class="price">${priceShort(i)}${i.price >= 1000 ? ' <small class="vat">부가세 별도</small>' : ''}</span></a>`).join('')}</div>`
   + `<div class="buyband"><div><h2>안 쓰는 기계, 사진만 보내 주세요</h2><p>명판 사진, 전체 사진, 소재지를 문자로 보내 주시면 국내 중고 시세를 조사해 보통 1~2일 안에 매입가를 알려 드려요.</p></div><div style="display:grid;gap:14px"><div class="steps"><div><b>1</b>명판 사진</div><div><b>2</b>전체 사진</div><div><b>3</b>소재지</div></div><a class="btn" href="sms:01054246147" data-ev="sell_sms_click">문자로 보내기 · 010-5424-6147</a></div></div>`
   + `<h2>모델·주문 안내</h2><div class="box">${models.map(x => `<a href="model-${x.toLowerCase()}.html">${x} 부품</a>`).join(' · ')} · <a href="guide.html">주문 가이드</a> · <a href="guides.html">기술 가이드(브레이크 교체·방진구·나사가공 부품·안전커버)</a></div>`
   + (blog.length ? `${sh('블로그 최신 글', '화천이티씨 네이버 블로그에 새로 올린 글이에요.', `<a class="more" href="${BLOG}" rel="noopener">블로그 ›</a>`)}<div class="plist blogl">${blog.slice(0, 5).map(p => `<a href="${esc(p.link)}" rel="noopener"><span class="nm">${esc(p.title)}</span>${p.date ? `<span class="dt">${p.date}</span>` : ''}</a>`).join('')}</div>` : `<div class="box">장비 입고 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에서 볼 수 있어요.</div>`)
@@ -453,10 +460,10 @@ for (const i of itemsAll) {
   const gd = guideOf(i.name), relBlog = blogFor(i.name);
   const kindTxt = c === 'used' ? '중고' : '신품';
   const usedTag = [/중고/.test(i.title) ? '' : '중고', yr && !new RegExp(`${yr}\\s*년`).test(i.title) ? `${yr}년식` : ''].filter(Boolean).join(' ');
-  const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${wonX(i.price)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
+  const descParts = [`${i.title}`, c === 'used' ? usedTag : '신품 A/S·판매', place ? `소재지 ${place}` : '', priced ? `가격 ${priceShort(i)}(부가세 별도)` : '가격 문의', `문의 ${TEL}`].filter(Boolean);
   let desc = descParts.join(' · '); if (desc.length > 158) desc = desc.slice(0, 157) + '…';
   const rel = itemsAll.filter(o => o.id !== i.id && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6);
-  const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceText(o)}</li>`).join('')}</ul>` : '';
+  const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceShort(o)}</li>`).join('')}</ul>` : '';
   const specRows = [...(brand ? [['브랜드·제조사', brand]] : []), ...(yr && c === 'used' ? [['연식', yr + '년']] : []), ['상태', c === 'used' ? '중고' : '신품'], ...(place || c === 'used' ? [['소재지', place || '문의 (장비별로 보관 장소가 다릅니다)']] : []), ...(deliv ? [['인도 조건', deliv]] : []), ...sp.filter(([a]) => !/제조사|제조일자|제조연도|^브랜드$/.test(a) && !(yr && c === 'used' && /^연식$/.test(a)))];
   const ex = specExtra[i.id] || {}; { const have = new Set(specRows.map(([a]) => a)); for (const r of (ex.rows || [])) if (!have.has(r[0])) { specRows.push(r); have.add(r[0]); } }
   const mk = ex.maker && ex.maker.rows && ex.maker.rows.length ? ex.maker : null;
@@ -477,7 +484,7 @@ for (const i of itemsAll) {
   const enFile = enPartIds.has(i.id) ? `part-${i.id}.html` : enIds.has(i.id) ? `m-${i.id}.html` : ''; // 영문 짝 페이지(hreflang과 EN 버튼이 같이 쓴다)
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' && !/중고/.test(i.title) ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enFile ? pairLinks(BASE, i.id, enFile) : '', enHref: enFile ? `en/${enFile}` : '', ...(c === 'used' ? { cta: CTA_MACHINE } : {}),
-    body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceText(i)}${priced ? ' <small>부가세 별도 (부가세 포함 ' + won(i.price) + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
+    body: `${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=w860" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceShort(i)}${priced ? ' <small>' + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id], yr: c === 'used' ? yr : '', place: place || '', model: model || '' });
 }
@@ -543,12 +550,12 @@ await wr('sell-machines.html', page({ path: 'sell-machines.html', title: '중고
 // 전체 상품 카탈로그
 const byKind = k => productPages.filter(p => p.kind === k).sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 await wr('catalog.html', page({ path: 'catalog.html', title: `전체 상품 목록 ${itemsAll.length}종 | 화천이티씨`, desc: `화천이티씨 판매 상품 전체 ${itemsAll.length}종: 중고 공작기계, 화천 범용선반·밀링 부품, 주변기기.`, h1: `전체 상품 목록 (${itemsAll.length}종)`, crumbs: [['전체 상품', 'catalog.html']],
-  body: `<p class="lead">지금 판매 중인 전체 상품입니다. 매시간 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + wonX(p.price) : ''}</li>`).join('')}</ul>`).join('')}` }));
+  body: `<p class="lead">지금 판매 중인 전체 상품입니다. 매시간 자동 갱신됩니다.</p>${['used', 'lathe', 'mill', 'acc'].map(k => `<h2>${kindLabel[k]} (${byKind(k).length}종)</h2><ul class="rel">${byKind(k).map(p => `<li><a href="p-${p.id}.html">${esc(p.title)}</a>${p.price >= 1000 ? ' · ' + priceShort(p) : ''}</li>`).join('')}</ul>`).join('')}` }));
 
 // 질문형 교체 가이드 3종(2026-12-20, 네이버 AI 브리핑 보강): 하프너트·절삭유펌프·자동이송. 내용은 상품 상세설명에 적힌 것만, 가격은 판매 목록에서 매번 다시 읽는다.
 {
   const live = id => itemsAll.find(i => i.id === id);
-  const lk = (id, label) => { const x = live(id); return x ? `<a href="p-${id}.html">${esc(label || x.title)}</a> (${priceText(x)}${x.price >= 1000 ? ', 부가세 별도' : ''})` : esc(label || ''); };
+  const lk = (id, label) => { const x = live(id); return x ? `<a href="p-${id}.html">${esc(label || x.title)}</a> (${priceFlat(x)}${x.price >= 1000 ? ', 부가세 별도' : ''})` : esc(label || ''); };
   const partList = ids => { const l = ids.filter(live); return l.length ? `<ul class="rel">${l.map(id => `<li>${lk(id)}</li>`).join('')}</ul>` : ''; };
   const faqBlock = qs => `<h2>자주 묻는 질문</h2>${qs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}`;
   const faqLDg = (qs, url) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', url, mainEntity: qs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });

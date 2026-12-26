@@ -39,6 +39,11 @@ const rows = String((await r.json()).products || '').split('\n').map(s => s.repl
 let en = {}; try { en = JSON.parse(await fs.readFile(`${OUT}/data/en.json`, 'utf8')); } catch { en = {}; }
 let enrich = {}; try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
 let images = {}; try { images = JSON.parse(await fs.readFile(`${OUT}/images.json`, 'utf8')); } catch { images = {}; }
+// Parts whose price depends on the option (model, size, type): show the base price as a 'from' price. Same list the Korean build uses.
+let optVar = {}; try { optVar = JSON.parse(await fs.readFile(`${OUT}/data/option-prices.json`, 'utf8')); } catch { optVar = {}; }
+const optWord = x => { const v = optVar[x.id]; return v ? ({ '기종별': 'model', '모델별': 'model', '타입별': 'type', '규격별': 'size' }[v.by] || 'option') : ''; };
+const krwFrom = x => (optVar[x.id] && !(optVar[x.id].min < 0) ? 'from ' : '') + krw(x.exVat);
+const priceSentence = x => { const v = optVar[x.id], w = optWord(x); return !v ? `is ${krw(x.exVat)}` : v.min < 0 ? `is ${krw(x.exVat)} for the standard ${w} and varies by ${w}` : `starts at ${krw(x.exVat)} and varies by ${w}`; };
 
 const isUsed = n => /\[중고\]|년식|중고/.test(n) && !/신품|미개봉/.test(n);
 const isMachine = n => /머시닝|MCT|선반|밀링|보링|라우터|콤프레|컴프레|VESTA|SIRIUS|ECOMIL|Mynx|VM\d|VX\d|CUTEX/i.test(n);
@@ -98,11 +103,11 @@ const enParts = xparts.filter(x => rowById.has(x.id)).map(x => {
 // Question + three-sentence answer at the top of each part page (2026-12-20, playbook item 1). Data: data/part-qa.json (q_en, a_en written
 // only from the Korean product page); the third sentence is the price shown on this page. Parts without an entry get a fit question.
 let partQA = {}; try { partQA = JSON.parse(await fs.readFile(`${OUT}/data/part-qa.json`, 'utf8')).items || {}; } catch { partQA = {}; }
-const qaEn = x => { const c = partQA[x.id]; const a3 = x.price >= 1000 ? `The price shown here is ${krw(x.exVat)} (in Korea, excl. VAT; shipping quoted separately).` : 'Email us for the price.';
+const qaEn = x => { const c = partQA[x.id]; const a3 = x.price >= 1000 ? `The price shown here ${priceSentence(x)} (in Korea, excl. VAT; shipping quoted separately).` : 'Email us for the price.';
   return c && c.q_en ? { q: c.q_en, a: `${c.a_en} ${a3}` } : { q: `Will the ${x.title_en.replace(/,? New A\/S Part$/i, '')} fit my machine?`, a: `It is a new Hwacheon A/S part for ${x.fits}. If you are not sure, email us a photo of the machine name plate and the old part. ${a3}` }; };
 const qaBox = q => `<section class="qa" style="background:#f3f6fb;border:1px solid #dfe5f1;border-left:5px solid #002464;border-radius:12px;padding:14px 16px;margin:6px 0 18px" aria-label="Common question"><h2 style="font-size:19px;margin:0 0 8px">Q. ${esc(q.q)}</h2><p style="margin:0;line-height:1.7">${esc(q.a)}</p></section>`;
 const catName = { lathe: 'Lathe Parts', milling: 'Milling Machine Parts', mct: 'Machining Center Parts' };
-const partCard = x => `<article class="p">${x.imgs[0] ? `<img loading="lazy" src="${esc(x.imgs[0])}?type=m510" alt="${esc(x.title_en)}">` : ''}<div class="b"><h3>${esc(x.title_en)}</h3><div class="price">${x.price >= 1000 ? krw(x.exVat) : 'Price on request'}</div><a class="btn" href="${BASE}en/part-${x.id}.html">Details</a></div></article>`;
+const partCard = x => `<article class="p">${x.imgs[0] ? `<img loading="lazy" src="${esc(x.imgs[0])}?type=m510" alt="${esc(x.title_en)}">` : ''}<div class="b"><h3>${esc(x.title_en)}</h3><div class="price">${x.price >= 1000 ? krwFrom(x) : 'Price on request'}</div><a class="btn" href="${BASE}en/part-${x.id}.html">Details</a></div></article>`;
 for (const x of enParts) {
   const priced = x.price >= 1000;
   const desc = fitSentences(x.title_en, x.description_en);
@@ -112,7 +117,7 @@ for (const x of enParts) {
   const subj = `Parts inquiry: ${x.title_en} (ID ${x.id})`;
   const ebayBox = x.ebay_url && ebayLive(x.ebay_url, x) ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
   const html = head(`en/part-${x.id}.html`, firstFit(100, `${x.title_en} | HWACHEON ETC Korea`, `${x.title_en} | HWACHEON ETC`, x.title_en), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, x.id, `part-${x.id}.html`) + '</head>').replace(KO_HOME, koPair(x.id))
-    + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krw(x.exVat)} <small>(price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
+    + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krwFrom(x)} <small>(${optWord(x) ? `varies by ${optWord(x)}; ` : ''}price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
     + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
     + `<h2>Details</h2><table class="spec"><tbody><tr><th>Condition</th><td>New</td></tr><tr><th>Brand</th><td>Hwacheon Machinery service (A/S) part</td></tr><tr><th>Fits</th><td>${esc(x.fits)}</td></tr><tr><th>Category</th><td>${esc(catName[x.category] || 'Parts')}</td></tr><tr><th>Part ID</th><td>${esc(x.id)}</td></tr><tr><th>Korean product page</th><td><a href="${BASE}p-${x.id}.html" hreflang="ko">${esc(x.name_ko)}</a></td></tr></tbody></table>`
     + (x.imgs.length ? `<h2>Photos</h2><div class="gal">${x.imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=w860" alt="${esc(x.title_en)} photo ${n + 1}">`).join('')}</div>` : '')
