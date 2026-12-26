@@ -95,6 +95,10 @@ for (const i of items) {
 // written only from the Korean product page). Only parts still listed in the store get a page. Price shown like the machine pages: KRW excl. VAT.
 let xparts = []; try { xparts = JSON.parse(await fs.readFile(`${OUT}/data/export-parts-en.json`, 'utf8')).items || []; } catch { xparts = []; }
 const rowById = new Map(rows.map(p => [p.id, p]));
+// eBay listings by store product id, for parts whose export-parts-en.json entry has no ebay_url yet (listings the eBay routine added later).
+let ebayAll = []; try { ebayAll = JSON.parse(await fs.readFile(`${OUT}/data/ebay-parts.json`, 'utf8')); } catch { ebayAll = []; }
+const ebayLabel = t => (String(t).match(/\bHL\d{3}\b(?:\s+\d+")?|\b(?:Old|New) Type\b/) || [''])[0];
+const ebayOf = id => ebayAll.filter(e => e.nid && String(e.nid) === String(id) && ebayLive(e.url, e)).map(e => ({ url: e.url, usd: e.usd, label: ebayLabel(e.title) })).sort((a, b) => a.label.localeCompare(b.label));
 const enParts = xparts.filter(x => rowById.has(x.id)).map(x => {
   const p = rowById.get(x.id); const e = enrich[x.id] || {};
   const imgs = (e.images && e.images.length ? e.images : (images[x.id] ? [images[x.id].replace(/\?type=.*$/, '')] : [])).slice(0, 10);
@@ -115,7 +119,10 @@ for (const x of enParts) {
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}en/part-${x.id}.html`, priceCurrency: 'KRW', price: String(Math.round(x.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } } : {}) };
   const qa = qaEn(x); const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', url: `${BASE}en/part-${x.id}.html`, mainEntity: [{ '@type': 'Question', name: qa.q, acceptedAnswer: { '@type': 'Answer', text: qa.a } }] };
   const subj = `Parts inquiry: ${x.title_en} (ID ${x.id})`;
-  const ebayBox = x.ebay_url && ebayLive(x.ebay_url, x) ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: <a class="btn alt" href="${esc(x.ebay_url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${x.ebay_usd ? ' (US $' + x.ebay_usd.toFixed(2) + ')' : ''}</a></p>` : '';
+  // eBay links: ebay_url from export-parts-en.json; when it is missing, the listings in data/ebay-parts.json with the same store product id (2026-12-26).
+  // A product can have one listing per model, so those buttons carry the model taken from the eBay title.
+  const ebl = x.ebay_url ? (ebayLive(x.ebay_url, x) ? [{ url: x.ebay_url, usd: x.ebay_usd, label: '' }] : []) : ebayOf(x.id);
+  const ebayBox = ebl.length ? `<p>Also listed on our eBay store with checkout and tracked worldwide shipping: ${ebl.map(e => `<a class="btn alt" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${e.label ? ': ' + esc(e.label) : ''}${e.usd ? ' (US $' + Number(e.usd).toFixed(2) + ')' : ''}</a>`).join(' ')}</p>` : '';
   const html = head(`en/part-${x.id}.html`, firstFit(100, `${x.title_en} | HWACHEON ETC Korea`, `${x.title_en} | HWACHEON ETC`, x.title_en), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, x.id, `part-${x.id}.html`) + '</head>').replace(KO_HOME, koPair(x.id))
     + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krwFrom(x)} <small>(${optWord(x) ? `varies by ${optWord(x)}; ` : ''}price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
     + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
