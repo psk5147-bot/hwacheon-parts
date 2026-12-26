@@ -80,6 +80,10 @@ async function load() {
   const rows = String(j.products || '').split('\n')
     .map(s => s.replace(/^- /, '').split(' | ')).filter(a => a.length >= 3)
     .map(a => ({ name: a[0].trim(), price: parseInt(a[1].replace(/[^\d]/g, '')) || 0, url: a[2].trim() }));
+  // 2026-12-26: 홈페이지 이름 고정(data/name-pin.json, 상품번호 → 이름). 네이버 상품명만 바꾼 상품은 홈페이지에서 전 이름을 그대로 쓴다.
+  // 예: 네이버 상품진단이 회사 이름 '세일중공업'의 '세일'을 가격 낱말로 잡아 스토어 이름에서만 뺀 TIPL-4(13669117545). 표에 없는 상품은 전과 똑같다.
+  let pin = {}; try { pin = JSON.parse(await fs.readFile(`${OUT}/data/name-pin.json`, 'utf8')); } catch { pin = {}; }
+  for (const p of rows) { const id = (p.url.match(/products\/(\d+)/) || [])[1]; if (pin[id]) p.name = pin[id]; }
   return rows;
 }
 

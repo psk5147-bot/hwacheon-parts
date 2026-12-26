@@ -36,6 +36,8 @@ if (!r.ok) throw new Error('store list fetch failed ' + r.status);
 const rows = String((await r.json()).products || '').split('\n').map(s => s.replace(/^- /, '').split(' | ')).filter(a => a.length >= 3)
   .map(a => ({ name: a[0].trim(), price: parseInt(a[1].replace(/[^\d]/g, '')) || 0, url: a[2].trim(), id: (a[2].match(/products\/(\d+)/) || [])[1] }))
   .filter(p => !HIDE_IDS.has(p.id)); // 홈페이지 비공개 상품(build.mjs 참고)
+// 2026-12-26: 홈페이지 이름 고정(data/name-pin.json). build.mjs와 같게, 네이버 상품명만 바꾼 상품은 전 이름으로 본다
+{ let pin = {}; try { pin = JSON.parse(await fs.readFile(`${OUT}/data/name-pin.json`, 'utf8')); } catch { pin = {}; } for (const p of rows) if (pin[p.id]) p.name = pin[p.id]; }
 let en = {}; try { en = JSON.parse(await fs.readFile(`${OUT}/data/en.json`, 'utf8')); } catch { en = {}; }
 let enrich = {}; try { for (const e of JSON.parse(await fs.readFile(`${OUT}/data/products.json`, 'utf8'))) enrich[e.id] = e; } catch { enrich = {}; }
 let images = {}; try { images = JSON.parse(await fs.readFile(`${OUT}/images.json`, 'utf8')); } catch { images = {}; }
