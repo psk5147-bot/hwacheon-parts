@@ -141,6 +141,10 @@
         "KOVA (Korea)"
       ],
       [
+        "Model",
+        "CS-1225D"
+      ],
+      [
         "Year",
         "2020 (October)"
       ],
@@ -163,6 +167,22 @@
       [
         "Servo motors",
         "Japanese servo motors on X/Y/Z/ATC"
+      ],
+      [
+        "Power",
+        "380 V 3-phase 60 Hz, 20 kVA (grounding required)"
+      ],
+      [
+        "Weight",
+        "approx. 3,000 kg"
+      ],
+      [
+        "Installation area",
+        "2,500 x 4,000 x 1,700 mm"
+      ],
+      [
+        "Location",
+        "Dunpo, Asan, Chungnam, Korea (at the owner's site)"
       ]
     ]
   },
@@ -529,6 +549,14 @@
         "Lift-up chip conveyor"
       ],
       [
+        "Condition",
+        "Currently in production use (test run and inspection by appointment)"
+      ],
+      [
+        "Not included",
+        "Magnetic chuck, tooling and other accessories shown in the photos (machine only)"
+      ],
+      [
         "Location",
         "Daegu"
       ]
@@ -563,6 +591,14 @@
       [
         "Options",
         "Data server"
+      ],
+      [
+        "Condition",
+        "Currently in production use"
+      ],
+      [
+        "Not included",
+        "Tooling, vise and other items shown in the photos (machine only)"
       ],
       [
         "Location",
@@ -1026,7 +1062,7 @@
       ],
       [
         "Location",
-        "Asan store, Chungnam, Korea (arriving Dec 14; loading onto buyer truck provided)"
+        "Asan store (Baebang-eup, Asan, Chungnam), Korea. In stock; loading onto buyer truck provided"
       ]
     ]
   },
