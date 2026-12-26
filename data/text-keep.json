@@ -1,0 +1,23 @@
+{
+ "note": "스토어 글에는 없지만 홈페이지 글에 남길 줄. fill-images.mjs가 스토어 글을 가져올 때 다시 붙인다(\"■ 문의\" 제목이 있으면 그 아래, 없으면 맨 끝). 상품 쪽에 톡톡 단추가 따로 없어 톡톡 주소를 남겨 둔 것(2026-12-26).",
+ "keep": {
+  "13733918699": [
+   "네이버 톡톡: https://talk.naver.com/ct/w4et07?frm=psf"
+  ],
+  "13725319519": [
+   "네이버 톡톡 상담: https://talk.naver.com/ct/w4et07?frm=psf"
+  ],
+  "13719628705": [
+   "네이버 톡톡: https://talk.naver.com/ct/w4et07?frm=psf"
+  ],
+  "13719624173": [
+   "네이버 톡톡: https://talk.naver.com/ct/w4et07?frm=psf"
+  ],
+  "13719608344": [
+   "네이버 톡톡: https://talk.naver.com/ct/w4et07?frm=psf"
+  ],
+  "13621053911": [
+   "네이버 톡톡: https://talk.naver.com/ct/w4et07"
+  ]
+ }
+}

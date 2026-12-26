@@ -153,8 +153,16 @@
         "1,250 x 2,500 x 200 mm"
       ],
       [
+        "Table",
+        "Aluminum (25T)"
+      ],
+      [
         "Spindle",
-        "BT30, 24,000 rpm air cooled"
+        "BT30, 9 kW, 24,000 rpm air cooled"
+      ],
+      [
+        "Inverter",
+        "Delta inverter, 9 kW, 800 Hz"
       ],
       [
         "Control",
@@ -165,8 +173,24 @@
         "ATC 10 tools, auto tool height sensor, auto lubrication"
       ],
       [
+        "Lubrication",
+        "Automatic pump type for LM guides and ball screws, 2 units"
+      ],
+      [
         "Servo motors",
         "Japanese servo motors on X/Y/Z/ATC"
+      ],
+      [
+        "Material hold-down (suction)",
+        "Ring blower x 2 sets"
+      ],
+      [
+        "Program",
+        "CAM program"
+      ],
+      [
+        "Tools",
+        "Chuck set (10 sets, ER25), PS bolts, collets"
       ],
       [
         "Power",

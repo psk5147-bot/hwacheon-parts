@@ -236,7 +236,8 @@ const deliveryOf = t => { t = unent(t); return /상차/.test(t) ? (!/상차도/.
 // 사양 표: 스마트스토어 사양 목록이 없으면 상세 설명의 '항목: 값' 줄을 쓴다
 const SPEC_SKIP = /가격|판매가|금액|부가세|vat|문의|전화|톡톡|연락|카톡|소재지|위치|거래조건|판매조건|배송|운송|상차|결제|계좌|필독|안내|주의|참고/i;
 const specsOf = e => { const base = (e.specs || []).map(([a, b]) => [unent(a).trim(), unent(b).trim()]);
-  const ok = ([a, b]) => a && b && !SPEC_SKIP.test(a) && !/https?:|www\./i.test(b) && b.length <= 80;
+  // 2026-12-26(2): 스토어 요약·소재지 상자를 가져오면서 생기는 줄 중 표에 맞지 않는 이름은 뺀다: '상품명/모델'(제목과 같은 말), '확인'·'적용 확인'과 '…주세요'로 끝나는 값(안내 문장), '추가옵션'(스토어 옵션 안내), '인도 조건'(표 위쪽에 이미 있음)
+  const ok = ([a, b]) => a && b && !SPEC_SKIP.test(a) && !/^(?:확인|적용\s*확인|추가\s*옵션|인도\s*조건|상품명(?:\/모델)?)$/.test(a) && !/https?:|www\./i.test(b) && !/주세요|바랍니다/.test(b) && b.length <= 80;
   const kept = base.filter(ok); if (kept.length >= 2) return kept;
   const out = [], seen = new Set();
   for (const raw of unent(e.text).split('\n')) { const m = raw.trim().replace(/^(?:■|[-·•※])\s*/, '').match(/^([가-힣A-Za-z0-9()\/·.\s]{1,16}?)\s*[:：]\s*(.{1,80})$/); if (!m) continue; const kv = [m[1].trim(), m[2].trim()]; if (!ok(kv) || seen.has(kv[0])) continue; seen.add(kv[0]); out.push(kv); if (out.length >= 12) break; }
@@ -430,22 +431,36 @@ const brandOf = i => (E(i).brand || (/두산/.test(i.name) ? '두산' : /화천/
 const modelOfItem = i => { const sp = E(i).specs || []; const m = sp.find(([k]) => /^모델명$|^모델$/.test(k)); return m ? m[1] : null; };
 // 2026-12-26: 설명 글에 적힌 주소(톡톡·유튜브)는 누를 수 있는 링크로, 사진 설명용 꺾쇠가 깨져 남은 닫는 꼬리표(</설치사진> 등)는 지운다
 const linkify = h => h.replace(/https?:\/\/[^\s<>"']+/g, u => { const tail = (u.match(/(?:&gt;|&quot;|[).,;:!?\]])+$/) || [''])[0]; const href = tail ? u.slice(0, -tail.length) : u; return `<a href="${href}" rel="noopener">${href.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</a>${tail}`; });
+// 2026-12-26(2): 본문에 적힌 전화번호가 휴대폰에서 줄 끝에 걸려 둘로 끊기지 않게 묶고, 누르면 전화가 걸리게 한다
+const telify = h => h.replace(/(^|[^\d\-\/=">])(0\d{1,2}-\d{3,4}-\d{4})(?![\d-])/g, (m, a, n) => `${a}<a href="tel:${n.replace(/-/g, '')}" style="white-space:nowrap">${n}</a>`);
+// 2026-12-26(2): 스토어 상세 맨 위의 '※ 필독 : 배송없음 상품 안내'(네이버 구매확정 절차)는 글에서 떼어 본문 맨 아래에 따로 보여 준다.
+// 홈페이지에서는 상품 설명이 먼저 보이게 하고, 네이버에서 살 때의 절차임을 제목에 밝힌다. 피드 설명도 이 안내로 시작하지 않게 한다. [설명 글, 안내 글]을 돌려준다
+const splitNotice = t => { const ls = String(t || '').split('\n'); const a = ls.findIndex(l => /^\s*※\s*필독\s*[:：]\s*배송없음 상품 안내\s*$/.test(unent(l))); if (a < 0) return [String(t || ''), '']; const b = ls.findIndex((l, k) => k > a && k <= a + 10 && /구매확정 전에는 기계가 출발하지 않습니다/.test(l)); if (b < 0) return [String(t || ''), ''];
+  return [[...ls.slice(0, a), ...ls.slice(b + 1)].join('\n'), ls.slice(a + 1, b + 1).join('\n')]; };
 const bodyText = t => {
   t = disp(unent(t)).replace(/구매자\s*차량\s*상차/g, '상차').replace(/<\/[^<>\n]{1,40}>/g, '');
   const out = []; let list = [];
   const flush = () => { if (list.length) { out.push(`<ul>${list.join('')}</ul>`); list = []; } };
   for (const raw of String(t || '').split('\n')) {
     const l = raw.trim(); if (!l) continue;
-    if (/^■/.test(l)) { flush(); out.push(`<h3>${linkify(esc(l.replace(/^■\s*/, '')))}</h3>`); }
-    else if (/^[-·•]\s+/.test(l) || /^\d+\.\s+/.test(l)) list.push(`<li>${linkify(esc(l.replace(/^([-·•]|\d+\.)\s+/, '')))}</li>`);
-    else { flush(); out.push(`<p>${linkify(esc(l))}</p>`); }
+    if (/^■/.test(l)) { flush(); out.push(`<h3>${telify(linkify(esc(l.replace(/^■\s*/, ''))))}</h3>`); }
+    else if (/^[-·•]\s+/.test(l) || /^\d+\.\s+/.test(l)) list.push(`<li>${telify(linkify(esc(l.replace(/^([-·•]|\d+\.)\s+/, ''))))}</li>`);
+    else { flush(); out.push(`<p>${telify(linkify(esc(l)))}</p>`); }
   }
   flush();
   // 2026-12-26: 아래에 내용이 없는 제목만 지운다(전화번호 줄이 빠져 혼자 남은 '문의처', 사진이 없는 '원본 제품 사진' 등).
   // '제조사: JTNA'처럼 값이 붙은 줄은 내용이므로 지우지 않는다.
   const bare = h => h.startsWith('<h3>') && !/[:：]\s*\S/.test(h.replace(/<[^>]+>/g, ''));
-  return out.filter((h, k) => !(bare(h) && (k === out.length - 1 || bare(out[k + 1])))).join('');
+  // 2026-12-26(2): '문의'·'문의처' 제목 바로 아래가 문의 내용이 아니면(연락처 줄이 빠지고 사진 설명 줄이 이어지는 경우) 그 제목도 지운다
+  const askOnly = (h, nx) => /^<h3>문의(?:처)?<\/h3>$/.test(h) && !/톡톡|전화|메일|문의|연락|상담|카톡|@|확인/.test(String(nx || '').replace(/<[^>]+>/g, ''));
+  return out.filter((h, k) => !(bare(h) && (k === out.length - 1 || bare(out[k + 1]))) && !askOnly(h, out[k + 1])).join('');
 };
+// 2026-12-26(2): 스토어 글의 '맨 아래 ○○ 바로가기를 눌러 주세요'는 스토어 상세 맨 아래의 바로가기 단추를 가리킨다. 홈페이지에서는 설명 바로 아래 '함께 보면 좋은 상품' 칸이 같은 일을 하므로
+// 그 말을 누르면 해당 상품 쪽(칸의 상품 중 이름이 하나로 정해질 때)이나 그 칸(#tg)으로 가게 잇는다. 칸이 없는 쪽은 글을 그대로 둔다. '아래상품 누르시면', '아래사진 가운데를 누르면'도 같은 칸으로 잇는다
+const shortcutLinks = (html, tg, nameOf) => { if (!tg.length) return html;
+  const hit = lab => { const ws = lab.split(/\s+/).filter(Boolean); const m = tg.filter(o => { const n = nameOf(o).replace(/\s/g, ''); return ws.every(w => n.includes(w)); }); return m.length === 1 ? `p-${m[0].id}.html` : '#tg'; };
+  return html.replace(/(?:'([^'<>]{2,30})'|([가-힣A-Za-z0-9]{2,12}))?(\s*)바로가기(?=를?\s*눌러)/g, (all, q, w) => { const lab = q || (w && !/^(?:아래|위|맨)$/.test(w) ? w : ''); return `<a href="${lab ? hit(lab) : '#tg'}">${all}</a>`; })
+    .replace(/(아래\s?상품|아래\s?사진 가운데)(?=를?\s*누르)/g, '<a href="#tg">$1</a>'); };
 const kindLabel = { used: '중고 공작기계·장비', lathe: '화천 범용선반 부품', mill: '화천 범용밀링 부품', acc: '공작기계 주변기기' };
 const kindPage = { used: 'used-machines.html', lathe: 'lathe-parts.html', mill: 'milling-parts.html', acc: 'accessories.html' };
 const today = new Date(kst.getTime()); const until = new Date(today.getTime() + 30 * 86400000).toISOString().slice(0, 10);
@@ -477,7 +492,7 @@ for (const i of itemsAll) {
   // 함께 보면 좋은 상품: 지금 판매 중이고 상품 페이지가 있는 신품만(팔리면 자동으로 빠짐. 중고는 한 대뿐이라 연결하지 않음). 남는 게 없으면 칸을 만들지 않는다.
   const tg = (relTo[i.id] || []).map(x => itemById.get(String(x))).filter(o => o && o.id !== i.id && kindOf(o) !== 'used').slice(0, 3);
   const tgIds = new Set(tg.map(o => o.id));
-  const tgBlock = tg.length ? `<h2>함께 보면 좋은 상품</h2><div class="grid3 tg">${tg.map(tgCard).join('')}</div>` : '';
+  const tgBlock = tg.length ? `<h2 id="tg" style="scroll-margin-top:72px">함께 보면 좋은 상품</h2><div class="grid3 tg">${tg.map(tgCard).join('')}</div>` : '';
   const rel = itemsAll.filter(o => o.id !== i.id && !tgIds.has(o.id) && kindOf(o) === k && groupOf[o.id] === groupOf[i.id]).slice(0, 6); // 위 칸에 나온 상품은 여기서 뺀다
   const relBlock = rel.length ? `<h2>같은 종류 상품</h2><ul class="rel">${rel.map(o => `<li><a href="p-${o.id}.html">${esc(o.title)}</a> · ${priceShort(o)}</li>`).join('')}</ul>` : '';
   const specRows = [...(brand ? [['브랜드·제조사', brand]] : []), ...(yr && c === 'used' ? [['연식', yr + '년']] : []), ['상태', c === 'used' ? '중고' : '신품'], ...(place || c === 'used' ? [['소재지', place || '문의 (장비별로 보관 장소가 다릅니다)']] : []), ...(deliv ? [['인도 조건', deliv]] : []), ...sp.filter(([a]) => !/제조사|제조일자|제조연도|^브랜드$/.test(a) && !(yr && c === 'used' && /^연식$/.test(a)))];
@@ -488,21 +503,24 @@ for (const i of itemsAll) {
     : k === 'lathe' || k === 'mill' ? `<p>${esc(i.title)}입니다. 화천기계 ${k === 'lathe' ? '범용선반' : '범용밀링'}용 A/S 부품이며 모델과 호기에 맞는지 기계 명판 사진으로 확인해 드립니다.</p>` : `<p>${esc(i.title)} 판매 안내입니다. 사양과 설치 조건은 문의해 주세요.</p>`;
   // 2026-12-26: 80자 이하 짧은 설명도 버리지 않고 기본 안내 문장 뒤에 붙인다('개당 금액입니다' 같은 내용이 빠지던 문제). 소재지 줄은 위 표에 있으므로 빼고, 사진 없이는 뜻이 없는 숫자만 있는 줄도 뺀다
   const shortText = String(e.text || '').split('\n').filter(l => l.trim() && !/^\s*(?:■\s*)?소재지/.test(l) && /[가-힣A-Za-z]/.test(l) && !/아래와 같습니다/.test(l)).join('\n');
-  const detail = (e.text && e.text.length > 80) ? bodyText(e.text) : fallback + (shortText.replace(/\s/g, '').length >= 8 ? bodyText(shortText) : '');
+  const [mainText, noticeText] = splitNotice(e.text);
+  const noticeHtml = noticeText ? `<h3>※ 필독 : 배송없음 상품 안내 (네이버 스마트스토어에서 구매하실 때)</h3>${bodyText(noticeText)}` : '';
+  const detail = ((e.text && e.text.length > 80) ? bodyText(mainText) : fallback + (shortText.replace(/\s/g, '').length >= 8 ? bodyText(shortText) : '')) + noticeHtml;
+  const detailLinked = shortcutLinks(detail, tg, o => (relName[o.id] || [])[0] || o.title);
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: i.title, sku: i.id, ...(model ? { mpn: model } : {}), ...(imgs.length ? { image: imgs } : {}), description: desc,
     ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', category: kindLabel[k],
     ...((model || (sp.find(([a]) => /^모델명?$/.test(a)) || [])[1]) ? { model: model || sp.find(([a]) => /^모델명?$/.test(a))[1] } : {}), ...(yr && c === 'used' ? { productionDate: String(yr) } : {}),
     additionalProperty: [...specRows, ...(mk ? mk.rows : [])].filter(([a]) => !/^브랜드·제조사$|^상태$/.test(a)).slice(0, 15).map(([a, b]) => ({ '@type': 'PropertyValue', name: a, value: String(b) })),
     ...(priced ? { offers: { '@type': 'Offer', url: `${BASE}p-${i.id}.html`, priceCurrency: 'KRW', price: String(i.price), priceValidUntil: until, availability: 'https://schema.org/InStock',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: String(i.price), priceCurrency: 'KRW', valueAddedTaxIncluded: true },
-      ...(place ? { availableAtOrFrom: { '@type': 'Place', name: place, ...(/아산매장/.test(place) ? { address: { '@type': 'PostalAddress', streetAddress: '휴대길 167, 101동', addressLocality: '아산시 배방읍', addressRegion: '충청남도', addressCountry: 'KR' } } : {}) } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
+      ...(place && !/직송/.test(place) ? { availableAtOrFrom: { '@type': 'Place', name: place, ...(/아산매장/.test(place) ? { address: { '@type': 'PostalAddress', streetAddress: '휴대길 167, 101동', addressLocality: '아산시 배방읍', addressRegion: '충청남도', addressCountry: 'KR' } } : {}) } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: '화천이티씨' } } } : {}) };
   const qa = c !== 'used' && (k === 'lathe' || k === 'mill' || partQA[i.id]) ? qaOf(i, k) : null;
   const enFile = enPartIds.has(i.id) ? `part-${i.id}.html` : enIds.has(i.id) ? `m-${i.id}.html` : ''; // 영문 짝 페이지(hreflang과 EN 버튼이 같이 쓴다)
   // 2026-12-26: 가격 줄. 휴대폰에서는 제목 바로 아래(.mprice)에, PC에서는 사진 옆 정보 칸에 같은 내용을 보여 준다(style.css에서 폭에 따라 하나만 보임)
   const priceInner = `${priceShort(i)}${priced ? ' <small>' + optNote(i) + '부가세 별도 (부가세 포함 ' + won(i.price) + (/부터$/.test(priceShort(i)) ? '부터' : '') + ')</small>' : ''}`;
   const html = page({ path: `p-${i.id}.html`, title: `${i.title}${c === 'used' && !/중고/.test(i.title) ? ' 중고' : ''} | 화천이티씨`.slice(0, 90), desc, h1: i.title, crumbs: [[kindLabel[k], kindPage[k]], [i.title, `p-${i.id}.html`]], extraLD: qa ? [ldp, qaLD(qa, `${BASE}p-${i.id}.html`)] : [ldp], img: imgs[0] ? imgs[0] + '?type=w860' : '',
     alt: enFile ? pairLinks(BASE, i.id, enFile) : '', enHref: enFile ? `en/${enFile}` : '', ...(c === 'used' ? { cta: CTA_MACHINE } : {}),
-    body: `<div class="price mprice">${priceInner}</div>${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceInner}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detail}</div>${tgBlock}${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
+    body: `<div class="price mprice">${priceInner}</div>${qa ? qaHtml(qa) : ''}<div class="pd"><div class="gal">${imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)}${n ? ' ' + (n + 1) : ''}">`).join('')}</div><div class="info"><div class="price">${priceInner}</div><ul class="facts"><li>상태: ${kindTxt}</li>${yr && c === 'used' ? `<li>연식: ${yr}년</li>` : ''}${place || c === 'used' ? `<li>소재지: ${esc(place || '문의')}</li>` : ''}${deliv ? `<li>인도: ${esc(deliv)}</li>` : ''}<li>판매: 스마트스토어 · 전화 문의</li></ul><p class="act"><a class="btn buy" href="${esc(i.url)}" rel="noopener">스마트스토어에서 구매하기</a> <a class="btn tel" href="tel:0415525147">전화 문의 041-552-5147</a></p></div></div><h2>상품 정보</h2>${specTable}<h2>상세 설명</h2><div class="desc">${detailLinked}</div>${tgBlock}${gd ? `<h2>함께 보면 좋은 가이드</h2><p><a href="${gd[0]}">${gd[1]}</a></p>` : ''}${relBlog.length ? `<h2>관련 블로그 글</h2><ul class="rel">${relBlog.map(blogLi).join('')}</ul>` : ''}${relBlock}<p class="note">장비 소식과 작업 이야기는 <a href="${BLOG}" rel="noopener">화천이티씨 네이버 블로그</a>에도 올리고 있어요.</p>` });
   await wr(`p-${i.id}.html`, html);
   productPages.push({ id: i.id, title: i.title, kind: k, cond: c, price: i.price, brand, group: groupOf[i.id], yr: c === 'used' ? yr : '', place: place || '', model: model || '' });
 }
@@ -644,7 +662,7 @@ for (const i of itemsAll) {
   const yr = e.year || (i.name.match(/((?:19|20)\d\d)년/) || [])[1];
   const t = clean(i.title).slice(0, 150);
   const lead = c === 'used' ? `${t}. 중고${yr ? ' ' + yr + '년식' : ''} 공작기계·장비입니다.` : k === 'lathe' ? `${t}. 화천기계 범용선반 A/S 부품입니다.` : k === 'mill' ? `${t}. 화천기계 범용밀링 A/S 부품입니다.` : `${t}. 공작기계 주변기기입니다.`;
-  const d = clean(`${lead} ${cleanDesc(e.text).slice(0, 600)} 문의 ${TEL}`).slice(0, 4900);
+  const d = clean(`${lead} ${cleanDesc(splitNotice(e.text)[0]).slice(0, 600)} 문의 ${TEL}`).slice(0, 4900);
   const hl = [c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품', ...(e.specs || []).filter(([a, b]) => !/가격|금액|vat/i.test(a + b)).slice(0, 4).map(([a, b]) => unent(`${a}: ${b}`).slice(0, 140)), '충남 아산 화천이티씨 041-552-5147'].slice(0, 6);
   const ptype = c === 'used' ? `중고 공작기계 > ${i.group}` : k === 'acc' ? `공작기계 주변기기 > ${i.group}` : `공작기계 부품 > ${k === 'lathe' ? '범용선반' : '범용밀링'}`;
   feedRows.push([`hc-${i.id}`, t, d, `${BASE}p-${i.id}.html`, imgsF[0], imgsF.slice(1, 6).join(','), 'in_stock', `${i.price} KRW`, c, brand, model || '', 'no', ptype, hl.join('|'), c === 'used' ? 'used' : k]);
