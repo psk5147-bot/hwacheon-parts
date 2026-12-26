@@ -20,12 +20,15 @@ const won = p => (p < 1000 ? '가격 문의' : p.toLocaleString('ko-KR') + '원'
 const exv = p => Math.round(p / 1.1 / 10) * 10;
 const wonX = p => (p < 1000 ? '가격 문의' : exv(p).toLocaleString('ko-KR') + '원');
 // 네이버 상품 데이터에 남은 HTML 엔티티(&#43; 등)를 글자로 되돌린다
-const unent = s => String(s || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+// 2026-12-26: &divide; &sup2; &harr; 같은 이름 엔티티가 화면에 글자 그대로 보이던 것도 되돌린다
+const NAMED_ENT = { divide: '÷', times: '×', sup2: '²', sup3: '³', harr: '↔', rarr: '→', larr: '←', uarr: '↑', darr: '↓', deg: '°', plusmn: '±', middot: '·', bull: '•', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', micro: 'µ', phi: 'φ', Phi: 'Φ', oslash: 'ø', Oslash: 'Ø', le: '≤', ge: '≥', ne: '≠', asymp: '≈', frac12: '½', frac14: '¼', frac34: '¾', reg: '®', copy: '©', trade: '™', check: '✓' };
+const unent = s => String(s || '').replace(/&([A-Za-z]+[0-9]{0,2});/g, (m, n) => NAMED_ENT[n] || m).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 const slug = s => s.replace(/[^\w가-힣]+/g, '-').replace(/^-|-$/g, '');
 const norm = t => String(t).replace(/20\d\d-\d\d-\d\d/g, "D");
 // 화면 표시용 표기 통일(네이버 상품명은 그대로 두고 사이트에서만 치환): 6인지 -> 6인치, 터릿 -> 터렛
 // 2026-12-21: 에어프론 -> 에프론(선반 왕복대 앞판 apron 표기)
-const disp = s => String(s || '').replace(/(\d)\s*인지/g, '$1인치').replace(/터릿/g, '터렛').replace(/에어프론/g, '에프론');
+// 2026-12-26: '에프론(에어프론)'이 '에프론(에프론)'으로 겹쳐 보이던 것 정리, 자주 나오는 오타(역활·렌덤) 바로잡기
+const disp = s => String(s || '').replace(/(\d)\s*인지/g, '$1인치').replace(/터릿/g, '터렛').replace(/에어프론/g, '에프론').replace(/에프론\s*\(\s*에프론\s*\)/g, '에프론').replace(/역활/g, '역할').replace(/렌덤/g, '랜덤');
 const LOGO = 'https://hwacheonetc.com/assets/logo.png';
 const SOLD_CAT = 'https://smartstore.naver.com/hwacheonetc/category/340b8a1e62454c4a98f6245c6cd34671?cp=1';
 const BLOG = 'https://blog.naver.com/hwacheonetc';
@@ -398,17 +401,23 @@ const guideOf = n => /브레이크|마스터실린더|캘리퍼/.test(n) ? ['gui
   : /체인지기어|하프너트|리드스크류|스크류/.test(n) ? ['guide-thread-parts.html', '나사가공 부품 가이드'] : /안전커버|칩커버/.test(n) ? ['guide-safety-cover.html', '안전커버 가이드'] : null;
 const brandOf = i => (E(i).brand || (/두산/.test(i.name) ? '두산' : /화천/.test(i.name) ? '화천기계' : /위아|WIA/.test(i.name) ? '위아' : '')) || '';
 const modelOfItem = i => { const sp = E(i).specs || []; const m = sp.find(([k]) => /^모델명$|^모델$/.test(k)); return m ? m[1] : null; };
+// 2026-12-26: 설명 글에 적힌 주소(톡톡·유튜브)는 누를 수 있는 링크로, 사진 설명용 꺾쇠가 깨져 남은 닫는 꼬리표(</설치사진> 등)는 지운다
+const linkify = h => h.replace(/https?:\/\/[^\s<>"']+/g, u => { const tail = (u.match(/(?:&gt;|&quot;|[).,;:!?\]])+$/) || [''])[0]; const href = tail ? u.slice(0, -tail.length) : u; return `<a href="${href}" rel="noopener">${href.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</a>${tail}`; });
 const bodyText = t => {
-  t = disp(unent(t)).replace(/구매자\s*차량\s*상차/g, '상차');
+  t = disp(unent(t)).replace(/구매자\s*차량\s*상차/g, '상차').replace(/<\/[^<>\n]{1,40}>/g, '');
   const out = []; let list = [];
   const flush = () => { if (list.length) { out.push(`<ul>${list.join('')}</ul>`); list = []; } };
   for (const raw of String(t || '').split('\n')) {
     const l = raw.trim(); if (!l) continue;
-    if (/^■/.test(l)) { flush(); out.push(`<h3>${esc(l.replace(/^■\s*/, ''))}</h3>`); }
-    else if (/^[-·•]\s+/.test(l) || /^\d+\.\s+/.test(l)) list.push(`<li>${esc(l.replace(/^([-·•]|\d+\.)\s+/, ''))}</li>`);
-    else { flush(); out.push(`<p>${esc(l)}</p>`); }
+    if (/^■/.test(l)) { flush(); out.push(`<h3>${linkify(esc(l.replace(/^■\s*/, '')))}</h3>`); }
+    else if (/^[-·•]\s+/.test(l) || /^\d+\.\s+/.test(l)) list.push(`<li>${linkify(esc(l.replace(/^([-·•]|\d+\.)\s+/, '')))}</li>`);
+    else { flush(); out.push(`<p>${linkify(esc(l))}</p>`); }
   }
-  flush(); return out.join('');
+  flush();
+  // 2026-12-26: 아래에 내용이 없는 제목만 지운다(전화번호 줄이 빠져 혼자 남은 '문의처', 사진이 없는 '원본 제품 사진' 등).
+  // '제조사: JTNA'처럼 값이 붙은 줄은 내용이므로 지우지 않는다.
+  const bare = h => h.startsWith('<h3>') && !/[:：]\s*\S/.test(h.replace(/<[^>]+>/g, ''));
+  return out.filter((h, k) => !(bare(h) && (k === out.length - 1 || bare(out[k + 1])))).join('');
 };
 const kindLabel = { used: '중고 공작기계·장비', lathe: '화천 범용선반 부품', mill: '화천 범용밀링 부품', acc: '공작기계 주변기기' };
 const kindPage = { used: 'used-machines.html', lathe: 'lathe-parts.html', mill: 'milling-parts.html', acc: 'accessories.html' };
@@ -445,7 +454,9 @@ for (const i of itemsAll) {
   const specTable = `<table class="spec"><tbody>${specRows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` + (mk ? `<h3>제조사 공개 사양</h3><table class="spec"><tbody>${mk.rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="note">출처: ${(mk.src || []).map(([n, u]) => `<a href="${esc(u)}" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}. ${mk.note ? esc(mk.note) + ' ' : ''}같은 모델의 공개 자료 기준이며, 실제 장비는 연식·옵션에 따라 다를 수 있어 명판과 현장 확인이 우선입니다.</p>` : '');
   const fallback = c === 'used' ? `<p>${esc(i.title)} 판매 안내입니다. 연식·사양·현재 상태와 시운전 가능 여부는 문의해 주세요. 중고기계는 착불배송 또는 직접 방문(상차도) 조건입니다.</p>`
     : k === 'lathe' || k === 'mill' ? `<p>${esc(i.title)}입니다. 화천기계 ${k === 'lathe' ? '범용선반' : '범용밀링'}용 A/S 부품이며 모델과 호기에 맞는지 기계 명판 사진으로 확인해 드립니다.</p>` : `<p>${esc(i.title)} 판매 안내입니다. 사양과 설치 조건은 문의해 주세요.</p>`;
-  const detail = (e.text && e.text.length > 80) ? bodyText(e.text) : fallback;
+  // 2026-12-26: 80자 이하 짧은 설명도 버리지 않고 기본 안내 문장 뒤에 붙인다('개당 금액입니다' 같은 내용이 빠지던 문제). 소재지 줄은 위 표에 있으므로 빼고, 사진 없이는 뜻이 없는 숫자만 있는 줄도 뺀다
+  const shortText = String(e.text || '').split('\n').filter(l => l.trim() && !/^\s*(?:■\s*)?소재지/.test(l) && /[가-힣A-Za-z]/.test(l) && !/아래와 같습니다/.test(l)).join('\n');
+  const detail = (e.text && e.text.length > 80) ? bodyText(e.text) : fallback + (shortText.replace(/\s/g, '').length >= 8 ? bodyText(shortText) : '');
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: i.title, sku: i.id, ...(model ? { mpn: model } : {}), ...(imgs.length ? { image: imgs } : {}), description: desc,
     ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}), itemCondition: c === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', category: kindLabel[k],
     ...((model || (sp.find(([a]) => /^모델명?$/.test(a)) || [])[1]) ? { model: model || sp.find(([a]) => /^모델명?$/.test(a))[1] } : {}), ...(yr && c === 'used' ? { productionDate: String(yr) } : {}),
