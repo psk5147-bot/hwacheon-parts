@@ -623,7 +623,8 @@ for (const f of ['guide.html', 'guides.html', 'returns.html', 'guide-brake.html'
 }
 
 // 구글 판매자 센터 피드 (전체 상품: 신품 부품 + 중고기계 + 주변기기)
-const cleanDesc = t => disp(t).replace(/구매자\s*차량\s*상차/g, '상차').replace(/(?:(?:가격|금액|개당)\s*[:：]?\s*)?[\d,]+\s*(?:만원|원)?\s*\(?\s*vat\s*별도가?\s*\)?/gi, ' ').replace(/(문의[:：]?\s*)?화천이티씨\s*041-552-5147\s*\/\s*모바일\s*010-5424-6147/g, ' ').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+// 2026-12-26: 글에 남은 숫자 문자표기(&#43; 등)를 풀어서 넣는다. 피드 설명에 '&#43;'가 글자 그대로 나가던 문제
+const cleanDesc = t => disp(unent(t)).replace(/구매자\s*차량\s*상차/g, '상차').replace(/(?:(?:가격|금액|개당)\s*[:：]?\s*)?[\d,]+\s*(?:만원|원)?\s*\(?\s*vat\s*별도가?\s*\)?/gi, ' ').replace(/(문의[:：]?\s*)?화천이티씨\s*041-552-5147\s*\/\s*모바일\s*010-5424-6147/g, ' ').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
 const clean = s => String(s).replace(/[\t\r\n]+/g, ' ').trim();
 const hdr = ['id', 'title', 'description', 'link', 'image_link', 'additional_image_link', 'availability', 'price', 'condition', 'brand', 'mpn', 'identifier_exists', 'product_type', 'product_highlight', 'custom_label_0'];
 const feedRows = [];
@@ -638,7 +639,7 @@ for (const i of itemsAll) {
   const t = clean(i.title).slice(0, 150);
   const lead = c === 'used' ? `${t}. 중고${yr ? ' ' + yr + '년식' : ''} 공작기계·장비입니다.` : k === 'lathe' ? `${t}. 화천기계 범용선반 A/S 부품입니다.` : k === 'mill' ? `${t}. 화천기계 범용밀링 A/S 부품입니다.` : `${t}. 공작기계 주변기기입니다.`;
   const d = clean(`${lead} ${cleanDesc(e.text).slice(0, 600)} 문의 ${TEL}`).slice(0, 4900);
-  const hl = [c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품', ...(e.specs || []).filter(([a, b]) => !/가격|금액|vat/i.test(a + b)).slice(0, 4).map(([a, b]) => `${a}: ${b}`.slice(0, 140)), '충남 아산 화천이티씨 041-552-5147'].slice(0, 6);
+  const hl = [c === 'used' ? `중고${yr ? ' ' + yr + '년식' : ''}` : '신품', ...(e.specs || []).filter(([a, b]) => !/가격|금액|vat/i.test(a + b)).slice(0, 4).map(([a, b]) => unent(`${a}: ${b}`).slice(0, 140)), '충남 아산 화천이티씨 041-552-5147'].slice(0, 6);
   const ptype = c === 'used' ? `중고 공작기계 > ${i.group}` : k === 'acc' ? `공작기계 주변기기 > ${i.group}` : `공작기계 부품 > ${k === 'lathe' ? '범용선반' : '범용밀링'}`;
   feedRows.push([`hc-${i.id}`, t, d, `${BASE}p-${i.id}.html`, imgsF[0], imgsF.slice(1, 6).join(','), 'in_stock', `${i.price} KRW`, c, brand, model || '', 'no', ptype, hl.join('|'), c === 'used' ? 'used' : k]);
 }
