@@ -257,6 +257,8 @@ const deliveryOf = t => { t = unent(t); if (/무료\s*배송/.test(t) && !/상�
   // 2026-12-27(4): 글에 '택배 또는 방문 수령'이라고 적힌 상품은 '착불 배송'으로 바꾸지 않고 글대로 적는다. 운송비를 누가 내는지는 글에 없어서 적지 않는다(RotAlign 13628584143). 상차·착불·화물 얘기가 없을 때만
   { const m = t.match(/택배\s*(?:또는|혹은|이나|나)\s*방문\s*수령([^\n]{0,12}문의)?/); if (m && !/상차|착불|화물/.test(t)) return `택배 또는 방문 수령${m[1] ? ' (문의)' : ''}`; }
   return /상차/.test(t) ? (!/상차도/.test(t) && /상차\s*(?:조건|방법)[^.\n]{0,40}협의/.test(t) ? '상차·운송 방법 협의 (운송비 구매자 부담)' : '상차도 (판매자가 상차 지원, 운송비 구매자 부담)') : /착불|택배/.test(t) ? '착불 배송 (운송비 구매자 부담)' : /운송비는?\s*구매자/.test(t) ? '운송 방법 협의 (운송비 구매자 부담)' : '착불 배송 또는 방문 상차도 (문의)'; };
+// 2026-12-27(5): 신품은 '인도 조건' 칸을 만들지 않는데, 글에 '택배 발송 (택배비 1개당 30,000원)'처럼 택배비를 받고 보낸다고 적힌 신품만 중고와 같은 규칙 (2)(3)으로 읽어 글대로 적는다(신품 헤드모터 9128774058, 피드모터 13733918699). 그 말이 없는 신품은 전과 같이 칸이 없다
+const deliveryOfNew = t => { const d = t ? deliveryOf(t) : ''; return /^택배 발송 \(택배비 /.test(d) ? d : ''; };
 // 사양 표: 스마트스토어 사양 목록이 없으면 상세 설명의 '항목: 값' 줄을 쓴다
 const SPEC_SKIP = /가격|판매가|금액|부가세|vat|문의|전화|톡톡|연락|카톡|소재지|위치|거래조건|판매조건|배송|운송|상차|결제|계좌|필독|안내|주의|참고/i;
 const specsOf = e => { const base = (e.specs || []).map(([a, b]) => [unent(a).trim(), unent(b).trim()]);
@@ -578,7 +580,7 @@ for (const i of itemsAll) {
   // 2026-12-26: spec-extra.json에 noText가 있으면 글의 '항목: 값' 줄을 표로 뽑지 않는다(모델별 표에서 첫 모델 값만 들어가는 것을 막음)
   const sp = (specExtra[i.id]?.noText ? [] : specsOf(e)).filter(([a]) => !/소재지|현재 상태|상태/.test(a)).slice(0, 12);
   const yr = e.year || (i.name.match(/((?:19|20)\d\d)년/) || [])[1];
-  const place = placeOf(e.text), deliv = c === 'used' ? deliveryOf(e.text) : '';
+  const place = placeOf(e.text), deliv = c === 'used' ? deliveryOf(e.text) : deliveryOfNew(e.text);
   const gd = guideOf(i.name), relBlog = blogFor(i.name).filter(p => c === 'used' || !/매입/.test(p.title)); // 2026-12-27: 부품·주변기기 쪽 관련 글에서 중고기계 매입 글은 뺀다
   const kindTxt = c === 'used' ? '중고' : '신품';
   const usedTag = [/중고/.test(i.title) ? '' : '중고', yr && !new RegExp(`${yr}\\s*년`).test(i.title) ? `${yr}년식` : ''].filter(Boolean).join(' ');
