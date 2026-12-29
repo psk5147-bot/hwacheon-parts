@@ -3,6 +3,7 @@
 // 정적 가이드 페이지(guide*.html, faq.html, returns.html 등)는 건드리지 않는다.
 import fs from 'node:fs/promises';
 import { altLinks, pairLinks, readSold } from './build-sea.mjs'; // hreflang ko/en/vi/id/th, 판매 대수
+import { sitemapRows } from './lastmod.mjs'; // 사이트맵 날짜: 내용이 바뀐 페이지만
 
 const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
@@ -782,7 +783,7 @@ const staticPages = ['', 'lathe-parts.html', 'milling-parts.html', 'models.html'
   'used-doosan.html', 'used-hwacheon.html', 'used-wia.html'];
 const allUrls = [...staticPages.filter(p => !emptyHubs.has(p)), ...productPages.map(p => `p-${p.id}.html`)];
 const existing = []; for (const p of allUrls) { if (p === '') { existing.push(p); continue; } try { await fs.access(`${OUT}/${p}`); existing.push(p); } catch { /* 없는 허브 제외 */ } }
-await wr('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${existing.map(p => `<url><loc>${BASE}${p}</loc><lastmod>${DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+await wr('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${(await sitemapRows(OUT, existing.map(p => BASE + p), DATE)).join('\n')}\n</urlset>\n`);
 await wr('indexnow-urls.json', JSON.stringify(existing.map(p => BASE + p)));
 
 // llms.txt

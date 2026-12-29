@@ -3,6 +3,7 @@
 // Curated English data lives in data/en.json (id -> title/specs). Machines without an entry get an automatic English title.
 import fs from 'node:fs/promises';
 import { buildSea, altLinks, langNav, pairLinks } from './build-sea.mjs'; // vi/id/th export landing pages
+import { sitemapRows } from './lastmod.mjs'; // 사이트맵 날짜: 내용이 바뀐 페이지만
 
 const SRC = 'https://chatbot-tawny-six-65.vercel.app/api/sync-products';
 const BASE = 'https://hwacheonetc.com/';
@@ -85,13 +86,16 @@ await fs.mkdir(`${OUT}/en`, { recursive: true });
 const urls = [];
 const write = async (f, html) => { if (/^(?:m|part)-\d+\.html$/.test(f) && html.includes('class="gal"') && !html.includes('lightbox.js')) html = html.replace('</body>', '<script src="/assets/lightbox.js?v=20261215a" defer></script></body>'); await fs.writeFile(`${OUT}/en/${f}`, html); urls.push(`${BASE}en/${f === 'index.html' ? '' : f}`); };
 
+// 검색 결과 경로(BreadcrumbList, 2026-12-29): 화면 위쪽 경로와 같은 순서. crumbs = [이름, 주소]
+const bcLD = crumbs => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], k) => ({ '@type': 'ListItem', position: k + 1, name, item })) });
+
 // product pages
 for (const i of items) {
   const pr = `${krw(i.exVat)} excl. VAT.`, used = `Used ${i.type.toLowerCase().replace(/\bcnc\b/g, 'CNC')} from South Korea, available for export.`;
   const desc = firstFit(160, `${i.title}. ${used} ${pr} Inspection video and export quotation on request.`, `${i.title}. ${used} ${pr}`, `${i.title}. Used, from South Korea, available for export. ${pr}`, `${atComma(i.title, 157 - pr.length)}. ${pr}`);
   const ldp = { '@context': 'https://schema.org', '@type': 'Product', name: i.title, sku: i.id, ...(i.imgs.length ? { image: i.imgs } : {}), description: desc, ...(i.brand ? { brand: { '@type': 'Brand', name: i.brand } } : {}), itemCondition: 'https://schema.org/UsedCondition', category: i.type,
     offers: { '@type': 'Offer', url: `${BASE}en/m-${i.id}.html`, priceCurrency: 'KRW', price: String(Math.round(i.exVat)), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition', seller: { '@type': 'Organization', name: 'HWACHEON ETC' } } };
-  const html = head(`en/m-${i.id}.html`, firstFit(95, `${i.title} | Used ${i.type} for Export - HWACHEON ETC Korea`, `${i.title} | Used, for Export - HWACHEON ETC Korea`, `${i.title} | Used - HWACHEON ETC Korea`, `${atComma(i.title, 73)} | Used - HWACHEON ETC`), desc, [org, ldp], i.imgs && i.imgs[0] ? i.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, i.id, `m-${i.id}.html`) + '</head>').replace(KO_HOME, koPair(i.id))
+  const html = head(`en/m-${i.id}.html`, firstFit(95, `${i.title} | Used ${i.type} for Export - HWACHEON ETC Korea`, `${i.title} | Used, for Export - HWACHEON ETC Korea`, `${i.title} | Used - HWACHEON ETC Korea`, `${atComma(i.title, 73)} | Used - HWACHEON ETC`), desc, [org, ldp, bcLD([['Used CNC Machines', `${BASE}en/`], [i.title, `${BASE}en/m-${i.id}.html`]])], i.imgs && i.imgs[0] ? i.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, i.id, `m-${i.id}.html`) + '</head>').replace(KO_HOME, koPair(i.id))
     + `<div class="crumb"><a href="${BASE}en/">Used CNC Machines</a> › ${esc(i.type)}</div><h1>${esc(i.title)}</h1><p class="price">${priceLine(i)}</p>${contactBox('Inquiry: ' + i.title + ' (ID ' + i.id + ')')}<h2>Specifications</h2><table class="spec"><tbody><tr><th>Condition</th><td>Used</td></tr>${i.specs.map(([a, b]) => `<tr><th>${esc(a === 'Condition' ? 'Condition details' : a)}</th><td>${esc(b)}</td></tr>`).join('')}<tr><th>Stock ID</th><td>${esc(i.id)}</td></tr></tbody></table>${i.curated ? '' : '<p><small>Detailed English specifications will be sent on request.</small></p>'}<h2>Photos</h2><div class="gal">${i.imgs.map((u, n) => `<img ${n ? 'loading="lazy" ' : 'fetchpriority="high" '}src="${esc(u)}?type=${n ? 'w640' : 'w860'}" alt="${esc(i.title)} photo ${n + 1}">`).join('')}</div><h2>How buying works</h2><ul class="why"><li>Ask for a live video call or recent running video of the machine.</li><li>We confirm specifications, accessories and the current condition in writing.</li><li>Loading support at site. Export quotation EXW or FOB Korean port (Busan / Incheon) on request.</li><li>Payment and shipping terms are agreed in a written proforma invoice.</li></ul>` + sbar('Inquiry: ' + i.title + ' (ID ' + i.id + ')') + foot;
   await write(`m-${i.id}.html`, html);
 }
@@ -135,7 +139,7 @@ for (const x of enParts) {
   // 아래 고정 줄의 eBay 버튼: 판매 글이 하나면 그 글로 바로, 여러 개(기종별)면 본문의 eBay 칸(#ebay)으로 내려보낸다
   const ebBar = !ebl.length ? null : ebl.length === 1 ? { url: ebl[0].url, note: (ebl[0].label ? ebl[0].label + ', ' : '') + (ebl[0].usd ? 'US $' + usd(ebl[0].usd) : 'ships worldwide') } : { url: '#ebay', jump: true, note: ebl.every(e => e.usd) ? 'from US $' + usd(Math.min(...ebl.map(e => Number(e.usd)))) : ebl.length + ' models' };
   const ebayBox = ebl.length ? `<p id="ebay">Also listed on our eBay store with checkout and tracked worldwide shipping: ${ebl.map(e => `<a class="btn alt" href="${esc(e.url)}" rel="noopener" target="_blank" data-ev="en_ebay_click">View on eBay${e.label ? ': ' + esc(e.label) : ''}${e.usd ? ' (US $' + usd(e.usd) + ')' : ''}</a>`).join(' ')}</p>` : '';
-  const html = head(`en/part-${x.id}.html`, firstFit(100, `${x.title_en} | HWACHEON ETC Korea`, `${x.title_en} | HWACHEON ETC`, x.title_en), desc, [org, ldp, faq], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, x.id, `part-${x.id}.html`) + '</head>').replace(KO_HOME, koPair(x.id))
+  const html = head(`en/part-${x.id}.html`, firstFit(100, `${x.title_en} | HWACHEON ETC Korea`, `${x.title_en} | HWACHEON ETC`, x.title_en), desc, [org, ldp, faq, bcLD([['HWACHEON ETC', `${BASE}en/`], ['Hwacheon Spare Parts', `${BASE}en/parts.html`], [x.title_en, `${BASE}en/part-${x.id}.html`]])], x.imgs[0] ? x.imgs[0] + '?type=w860' : LOGO).replace('</head>', pairLinks(BASE, x.id, `part-${x.id}.html`) + '</head>').replace(KO_HOME, koPair(x.id))
     + `<div class="crumb"><a href="${BASE}en/parts.html">Hwacheon Spare Parts</a> › ${esc(catName[x.category] || 'Parts')}</div><h1>${esc(x.title_en)}</h1>${qaBox(qa)}<p class="price">${priced ? `${krwFrom(x)}${x.price_unit_en ? ' ' + esc(x.price_unit_en) : ''} <small>(${optWord(x) ? `varies by ${optWord(x)}; ` : ''}price in Korea excl. VAT; international shipping quoted separately)</small>` : 'Price on request'}</p><p class="lead">${esc(x.description_en)}</p>`
     + `<div class="cta"><b>Order or ask about fit</b><br>Email us in English with your machine model, a photo of the machine name plate and a photo of the old part. We confirm fit and reply with a quotation including shipping to your country.<br><a class="btn" href="${mail(subj)}" data-ev="en_email_click">Email ${EMAIL}</a> <a class="btn alt" href="tel:${PHONE.replace(/-/g, '')}" data-ev="en_phone_click">Call ${PHONE}</a></div>${ebayBox}`
     + `<h2>Details</h2><table class="spec"><tbody><tr><th>Condition</th><td>New</td></tr><tr><th>Brand</th><td>Hwacheon Machinery replacement part</td></tr><tr><th>Fits</th><td>${esc(x.fits)}</td></tr><tr><th>Category</th><td>${esc(catName[x.category] || 'Parts')}</td></tr><tr><th>Part ID</th><td>${esc(x.id)}</td></tr><tr><th>Korean product page</th><td><a href="${BASE}p-${x.id}.html" hreflang="ko">${esc(x.name_ko)}</a></td></tr></tbody></table>`
@@ -184,7 +188,9 @@ urls.push(...await buildSea({ items, parts, images, groupOrder, BASE, OUT, DATE,
 try {
   let sm = await fs.readFile(`${OUT}/sitemap.xml`, 'utf8');
   sm = sm.replace(/<url><loc>https:\/\/hwacheonetc\.com\/(?:en|vi|id|th)\/[^<]*<\/loc><lastmod>[^<]*<\/lastmod><\/url>\n?/g, '');
-  sm = sm.replace('</urlset>', urls.map(u => `<url><loc>${u}</loc><lastmod>${DATE}</lastmod></url>`).join('\n') + '\n</urlset>');
+  const koUrls = [...sm.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
+  const rowsEn = await sitemapRows(OUT, urls, DATE, koUrls);
+  sm = sm.replace('</urlset>', rowsEn.join('\n') + '\n</urlset>');
   await fs.writeFile(`${OUT}/sitemap.xml`, sm);
   const inu = JSON.parse(await fs.readFile(`${OUT}/indexnow-urls.json`, 'utf8')).filter(u => !/\/(en|vi|id|th)\//.test(u));
   await fs.writeFile(`${OUT}/indexnow-urls.json`, JSON.stringify([...inu, ...urls]));
