@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src https://ntfy.sh https://script.google.com https://script.googleusercontent.com;img-src 'self' blob: data:;style-src 'unsafe-inline';script-src 'self'">
+<title>깍두기</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#c8371f">
+<style>
+@font-face{font-family:G;src:url(GmarketSansBold.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#eef1f5;color:#15181d;font:700 21px/1.55 G,"GmarketSans","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;background:#c8371f;color:#fff}header img{width:50px;height:50px;border-radius:12px}header b{font-size:27px;line-height:1.2}#net{margin-left:auto;font-size:18px}
+#log{flex:1;overflow-y:auto;padding:18px 0}#in{max-width:900px;margin:0 auto;padding:0 20px}
+.day{text-align:center;color:#59626f;font-size:18px;margin:20px 0 10px}
+.m{display:flex;align-items:flex-end;gap:10px;margin:10px 0}.m.f{flex-direction:row-reverse}
+.b{max-width:76%;padding:12px 18px;border-radius:20px;background:#fff;white-space:pre-wrap;box-shadow:0 1px 2px #0002}.k .b{border-bottom-left-radius:5px}.f .b{background:#0b57d0;color:#fff;border-bottom-right-radius:5px}
+.b a{color:#0b57d0}.f .b a{color:#fff}.b.p{padding:6px;background:#fff}.b img{display:block;max-width:100%;max-height:420px;border-radius:15px;cursor:zoom-in}
+.t{font-size:18px;color:#59626f;white-space:nowrap;line-height:1.3}.f .t{text-align:right}.t button{font:inherit;color:#c8371f;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+#wait{color:#8a2413;margin:14px 4px;min-height:33px}
+#pics{max-width:900px;width:100%;margin:0 auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}#pics div{position:relative;margin-top:12px}#pics img{height:100px;border-radius:12px;display:block}#pics button{position:absolute;top:4px;right:4px;font:700 18px G,sans-serif;border:0;border-radius:9px;background:#15181d;color:#fff;padding:4px 10px;cursor:pointer}
+footer{background:#fff;border-top:1px solid #cfd6df}form{max-width:900px;margin:0 auto;padding:14px 20px 18px;display:flex;gap:12px;align-items:flex-end}
+textarea{flex:1;min-width:0;font:inherit;line-height:1.45;padding:13px 16px;border:2px solid #8d98a7;border-radius:16px;resize:none;height:60px;max-height:220px}textarea:focus{outline:0;border-color:#0b57d0}
+form button{font:inherit;height:60px;border:0;border-radius:16px;padding:0 24px;cursor:pointer;white-space:nowrap}#send{background:#0b57d0;color:#fff;font-size:23px}#pick{background:#dfe5ec;color:#15181d}button:focus-visible{outline:3px solid #ffb454}
+#big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;cursor:zoom-out}#big img{max-width:96vw;max-height:96vh}
+body.drag #log{outline:5px dashed #0b57d0;outline-offset:-14px}
+@media(max-width:600px){#net{display:none}form{gap:8px;padding:10px}form button{padding:0 14px}.b{max-width:80%}}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><b>깍두기</b><span id="net" role="status"></span></header>
+<div id="log"><div id="in"><div id="list"></div><div id="wait" role="status"></div></div></div>
+<footer><div id="pics"></div><form id="f"><button type="button" id="pick">사진</button><textarea id="x" placeholder="여기에 쓰세요" aria-label="깍두기에게 쓸 글"></textarea><button id="send">보내기</button><input type="file" id="file" accept="image/*" multiple hidden></form></footer>
+<div id="big"><img alt="크게 본 사진"></div><script src="kk.js"></script></body></html>
