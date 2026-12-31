@@ -8,7 +8,7 @@ const fileOf = url => { const p = url.slice(BASE.length); return p === '' || p.e
 export function contentHash(html) {
   const pick = re => (html.match(re) || []).join('\n');
   const s = [pick(/<title>[\s\S]*?<\/title>/), pick(/<meta name="description"[^>]*>/), pick(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g),
-    pick(/<main>[\s\S]*<\/main>/).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/ (?:class|style|loading|fetchpriority|data-ev)="[^"]*"/g, '')].join('\n');
+    pick(/<main>[\s\S]*<\/main>/).replace(/<img width="\d+" height="\d+" /g, '<img ').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/ (?:class|style|loading|fetchpriority|data-ev)="[^"]*"/g, '')].join('\n');
   return createHash('sha1').update(s.replace(/20\d\d-\d\d-\d\d/g, 'D').replace(/\s+/g, ' ')).digest('hex').slice(0, 16);
 }
 // urls의 <url> 줄을 돌려준다. keep(남길 다른 주소 목록)을 주면 urls와 keep에 없는(사이트맵에서 빠진) 기록을 지운다.

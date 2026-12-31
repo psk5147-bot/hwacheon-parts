@@ -2,6 +2,7 @@
 // 스마트스토어 판매중 상품 목록(챗봇 동기화 주소, 읽기 전용)을 읽어 동적 페이지와 구글 피드를 다시 만든다.
 // 정적 가이드 페이지(guide*.html, faq.html, returns.html 등)는 건드리지 않는다.
 import fs from 'node:fs/promises';
+import { sizeImgs } from './img-size.mjs'; // 상품 사진 크기(자리 잡기)
 import { altLinks, pairLinks, readSold } from './build-sea.mjs'; // hreflang ko/en/vi/id/th, 판매 대수
 import { sitemapRows } from './lastmod.mjs'; // 사이트맵 날짜: 내용이 바뀐 페이지만
 
@@ -71,9 +72,10 @@ const ldFix = (f, t) => { if (!f.endsWith('.html')) return t;
   return t.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, js) => {
     let o; try { o = JSON.parse(js); } catch { try { o = JSON.parse(js.replace(/<[^>]*>/g, '')); console.log(`json-ld fixed: ${f}`); } catch (e) { LD_ERR.push(f); console.log(`::error file=${f}::JSON-LD 파싱 오류(블록 제외함): ${e.message}`); return ''; } }
     const n = JSON.stringify(ldStripTags(o)).replace(/</g, '\\u003c'); return n === js ? all : `<script type="application/ld+json">${n}</script>`; }); };
-const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261227a"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
+const inject0 = (f, t) => { if (!f.endsWith('.html')) return t; if (BINGM && !t.includes('msvalidate.01')) t = t.replace('</head>', BINGM + '</head>'); if (!t.includes('google-site-verification')) t = t.replace('</head>', GSV + '</head>'); if (!t.includes('facebook-domain-verification')) t = t.replace('</head>', FBV + '</head>'); t = t.replace(/href="style\.css(\?v=\w+)?"/g, 'href="style.css?v=20261231a"').replace(/<a class="callbar"[^>]*>[^<]*<\/a>/g, BBAR); return !t.includes('AW-10992718426') ? t.replace('</head>', GTAG + '</head>').replace('</body>', CALLBAR + '</body>') : t; };
 const wr = async (f, t) => {
   t = inject(f, t);
+  t = await sizeImgs(OUT, t); // 2026-12-31: 상품 사진 자리 잡기
   try { const old = await fs.readFile(`${OUT}/${f}`, "utf8"); if (norm(old) === norm(t)) return; } catch { /* 새 파일 */ }
   await fs.writeFile(`${OUT}/${f}`, t);
 };
