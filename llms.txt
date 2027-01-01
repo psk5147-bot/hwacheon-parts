@@ -6,7 +6,7 @@
 - 전체 상품 목록: https://hwacheonetc.com/catalog.html
 - 블로그: https://blog.naver.com/hwacheonetc
 - 실적: 2017년 개업 이후 중고 공작기계 310대 이상을 판매했습니다. 화천기계 범용선반·범용밀링 부품 82종 취급.
-- 갱신일: 2026-12-31
+- 갱신일: 2027-01-01
 
 ## 주요 페이지
 - [중고 머시닝센터](https://hwacheonetc.com/used-machining-centers.html)
@@ -21,7 +21,13 @@
 - [주문 가이드](https://hwacheonetc.com/guide.html)
 - [배송·반품·교환](https://hwacheonetc.com/returns.html)
 
-가격은 2026-12-31 기준 부가세 별도 금액이며, 스마트스토어에서는 부가세 포함가로 결제됩니다. 재고·가격은 바뀔 수 있으니 상품 페이지에서 확인해 주세요. 중고기계는 현장판매조건(직접 방문 확인 후 구매)이며 상차도 또는 착불 배송입니다.
+## AI 비서로 주문하는 방법
+- 신품 부품: 각 상품 페이지의 스마트스토어 링크에서 구매합니다. 네이버 로그인이 안 되는 AI 비서는 아래 목록의 G마켓 링크에서 구매하거나 전화로 주문합니다. G마켓 가격은 G마켓 표시 금액이 기준입니다.
+- 전화 주문: 화천이티씨 041-552-5147 / 모바일 010-5424-6147. 알려 주실 것: 기계 기종(명판의 모델명), 상품명, 수량, 손님 이름과 연락처, 배송지.
+- 기종이 맞는지 확실하지 않으면 주문 전에 기계 명판 사진과 기존 부품 사진으로 확인합니다.
+- 중고기계: 온라인 결제 대신 전화로 상태와 일정을 확인한 뒤 현장에서 보고 구매합니다.
+
+가격은 2027-01-01 기준 부가세 별도 금액이며, 스마트스토어에서는 부가세 포함가로 결제됩니다. 재고·가격은 바뀔 수 있으니 상품 페이지에서 확인해 주세요. 중고기계는 현장판매조건(직접 방문 확인 후 구매)이며 상차도 또는 착불 배송입니다.
 
 ## 중고 공작기계·장비 (32개)
 ### 공구·바이스·측정기 (8개)
@@ -68,152 +74,152 @@
 
 ## 화천 범용선반 A/S 부품 (46개)
 ### 방진구 (4개)
-- [화천 범용선반 방진구 HL460용 고정방진구 오버사이즈 롤러타입 화천기계 A/S 부품](https://hwacheonetc.com/p-10042656320.html): 신품 · 975,000원 (부가세 별도)
-- [화천기계 범용선반 오버사이즈 고정방진구 롤러타입 HL580용 A/S 부품](https://hwacheonetc.com/p-10042669038.html): 신품 · 1,275,000원 (부가세 별도)
-- [화천 범용선반 방진구 오버사이즈 고정방진구 롤러타입 HL720용 화천기계 A/S 부품](https://hwacheonetc.com/p-10042676124.html): 신품 · 2,350,000원 (부가세 별도)
-- [화천 범용선반 방진구 오버사이즈 고정방진구 롤러타입 HL950용 화천기계 A/S 부품](https://hwacheonetc.com/p-10042683673.html): 신품 · 3,250,000원 (부가세 별도)
+- [화천 범용선반 방진구 HL460용 고정방진구 오버사이즈 롤러타입 화천기계 A/S 부품](https://hwacheonetc.com/p-10042656320.html): 신품 · 975,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482828
+- [화천기계 범용선반 오버사이즈 고정방진구 롤러타입 HL580용 A/S 부품](https://hwacheonetc.com/p-10042669038.html): 신품 · 1,275,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501461
+- [화천 범용선반 방진구 오버사이즈 고정방진구 롤러타입 HL720용 화천기계 A/S 부품](https://hwacheonetc.com/p-10042676124.html): 신품 · 2,350,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501428
+- [화천 범용선반 방진구 오버사이즈 고정방진구 롤러타입 HL950용 화천기계 A/S 부품](https://hwacheonetc.com/p-10042683673.html): 신품 · 3,250,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501397
 
 ### 공구대(툴포스트) (8개)
-- [화천기계 범용선반 공구대 볼트 고정볼트 A/S 부품](https://hwacheonetc.com/p-10042845144.html): 신품 · 10,000원부터, 기종별 상이 (부가세 별도, 볼트 1개 값)
-- [화천 범용선반 공구대 핸들 툴포스트 핸들 10mm 12mm 14mm A/S 부품](https://hwacheonetc.com/p-9376543539.html): 신품 · 35,000원부터, 규격별 상이 (부가세 별도)
-- [화천 범용선반 공구대 고정 T너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-13655582929.html): 신품 · 85,000원 (부가세 별도)
-- [화천 범용선반 공구대 노치세트 툴포스트 노치 화천기계 A/S 부품](https://hwacheonetc.com/p-11852878048.html): 신품 · 88,000원 (부가세 별도)
-- [화천 범용선반 공구대 이송핸들 모든선반 공용 화천기계 A/S 부품](https://hwacheonetc.com/p-13756092268.html): 신품 · 130,000원 (부가세 별도)
-- [화천기계 범용선반 공구대 스크류 너트 아세이 모든선반 공용 A/S 부품](https://hwacheonetc.com/p-9359760153.html): 신품 · 275,000원 (부가세 별도)
-- [화천 범용선반 공구대 툴포스트 홀더 전기종 화천기계 A/S 부품](https://hwacheonetc.com/p-10042785291.html): 신품 · 800,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 공구대 아세이 풀세트 툴포스트 포함 전기종 화천기계 A/S 부품](https://hwacheonetc.com/p-9211664237.html): 신품 · 1,600,000원부터, 기종별 상이 (부가세 별도)
+- [화천기계 범용선반 공구대 볼트 고정볼트 A/S 부품](https://hwacheonetc.com/p-10042845144.html): 신품 · 10,000원부터, 기종별 상이 (부가세 별도, 볼트 1개 값) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509778
+- [화천 범용선반 공구대 핸들 툴포스트 핸들 10mm 12mm 14mm A/S 부품](https://hwacheonetc.com/p-9376543539.html): 신품 · 35,000원부터, 규격별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957686
+- [화천 범용선반 공구대 고정 T너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-13655582929.html): 신품 · 85,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501315
+- [화천 범용선반 공구대 노치세트 툴포스트 노치 화천기계 A/S 부품](https://hwacheonetc.com/p-11852878048.html): 신품 · 88,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501445
+- [화천 범용선반 공구대 이송핸들 모든선반 공용 화천기계 A/S 부품](https://hwacheonetc.com/p-13756092268.html): 신품 · 130,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501193
+- [화천기계 범용선반 공구대 스크류 너트 아세이 모든선반 공용 A/S 부품](https://hwacheonetc.com/p-9359760153.html): 신품 · 275,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957570
+- [화천 범용선반 공구대 툴포스트 홀더 전기종 화천기계 A/S 부품](https://hwacheonetc.com/p-10042785291.html): 신품 · 800,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509920
+- [화천 범용선반 공구대 아세이 풀세트 툴포스트 포함 전기종 화천기계 A/S 부품](https://hwacheonetc.com/p-9211664237.html): 신품 · 1,600,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3428145244
 
 ### 체인지기어 (4개)
-- [화천 범용선반 체인지기어 36T HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-10298166956.html): 신품 · 110,000원 (부가세 별도)
+- [화천 범용선반 체인지기어 36T HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-10298166956.html): 신품 · 110,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4279759287
 - [화천 범용선반 체인지기어 50T HL580용 화천기계 A/S 부품](https://hwacheonetc.com/p-9161235187.html): 신품 · 120,000원부터, 타입별 상이 (부가세 별도)
-- [화천 범용선반 체인지기어 45T HL380용 화천기계 A/S 부품](https://hwacheonetc.com/p-11535466500.html): 신품 · 125,000원 (부가세 별도)
-- [화천 범용선반 체인지기어 71T HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-13502860028.html): 신품 · 136,000원 (부가세 별도)
+- [화천 범용선반 체인지기어 45T HL380용 화천기계 A/S 부품](https://hwacheonetc.com/p-11535466500.html): 신품 · 125,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501204
+- [화천 범용선반 체인지기어 71T HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-13502860028.html): 신품 · 136,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501363
 
 ### 명판 (4개)
 - [화천 범용선반 나사변환명판 변환명판 HL460 HL580 HL720 화천기계 A/S 부품](https://hwacheonetc.com/p-11271790339.html): 신품 · 72,000원부터, 기종별 상이 (부가세 별도)
 - [화천 범용선반 스위치명판 전기명판 화천기계 A/S 부품](https://hwacheonetc.com/p-11271871346.html): 신품 · 75,000원부터, 기종별 상이 (부가세 별도)
 - [화천기계 범용선반 속도변환명판 변환명판 A/S 부품](https://hwacheonetc.com/p-9526498500.html): 신품 · 80,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 명판세트 신형타입 화천기계 A/S 부품](https://hwacheonetc.com/p-11351045862.html): 신품 · 180,000원부터, 기종별 상이 (부가세 별도)
+- [화천 범용선반 명판세트 신형타입 화천기계 A/S 부품](https://hwacheonetc.com/p-11351045862.html): 신품 · 180,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509882
 
 ### 기어·이송·변속 부품 (14개)
-- [화천 범용선반 심압대 감속기어 기어세트 HL580용 화천기계 A/S 부품](https://hwacheonetc.com/p-12233418230.html): 신품 · 165,000원 (부가세 별도)
-- [화천 범용선반 자동이송 레버축 레버 화천기계 A/S 부품](https://hwacheonetc.com/p-12703489142.html): 신품 · 165,000원 (부가세 별도)
-- [화천 범용선반 왕복대 이송 피니온기어 화천기계 A/S 부품](https://hwacheonetc.com/p-11886384298.html): 신품 · 168,000원부터, 기종별 상이 (부가세 별도)
-- [화천기계 범용선반 연동척 프렌지 후렌지 플랜지 선반척 A/S 부품](https://hwacheonetc.com/p-13412791029.html): 신품 · 240,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 스타트레버 세트 레버 HL460 HL580 화천기계 A/S 부품](https://hwacheonetc.com/p-11432622279.html): 신품 · 260,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 하프너트세트 나사가공 미리타입 인치타입 화천기계 A/S 부품](https://hwacheonetc.com/p-12534381308.html): 신품 · 300,000원부터, 타입별 상이 (부가세 별도)
-- [화천 범용선반 하프너트 브라켓 HL580 화천기계 A/S 부품](https://hwacheonetc.com/p-13931224826.html): 신품 · 300,000원 (부가세 별도)
+- [화천 범용선반 심압대 감속기어 기어세트 HL580용 화천기계 A/S 부품](https://hwacheonetc.com/p-12233418230.html): 신품 · 165,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482849
+- [화천 범용선반 자동이송 레버축 레버 화천기계 A/S 부품](https://hwacheonetc.com/p-12703489142.html): 신품 · 165,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501328
+- [화천 범용선반 왕복대 이송 피니온기어 화천기계 A/S 부품](https://hwacheonetc.com/p-11886384298.html): 신품 · 168,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509787
+- [화천기계 범용선반 연동척 프렌지 후렌지 플랜지 선반척 A/S 부품](https://hwacheonetc.com/p-13412791029.html): 신품 · 240,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509760
+- [화천 범용선반 스타트레버 세트 레버 HL460 HL580 화천기계 A/S 부품](https://hwacheonetc.com/p-11432622279.html): 신품 · 260,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509808
+- [화천 범용선반 하프너트세트 나사가공 미리타입 인치타입 화천기계 A/S 부품](https://hwacheonetc.com/p-12534381308.html): 신품 · 300,000원부터, 타입별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509768
+- [화천 범용선반 하프너트 브라켓 HL580 화천기계 A/S 부품](https://hwacheonetc.com/p-13931224826.html): 신품 · 300,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4926428910
 - [화천 범용선반 속도변환기어세트 HL460 HL580 HL720 A/S 부품](https://hwacheonetc.com/p-9648487191.html): 신품 · 530,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 리드스크류 HL460x1000 32mm 화천기계 A/S 부품](https://hwacheonetc.com/p-13629668446.html): 신품 · 560,000원 (부가세 별도)
-- [화천 범용선반 헤드기어박스 A축 B축 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-13746265001.html): 신품 · 560,000원 (부가세 별도)
-- [화천 범용선반 전후이송 스크류 너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-11382125822.html): 신품 · 600,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 스핀들축 속도변환기어세트 HL580용 화천기계 A/S 부품](https://hwacheonetc.com/p-11957360883.html): 신품 · 705,000원 (부가세 별도)
+- [화천 범용선반 리드스크류 HL460x1000 32mm 화천기계 A/S 부품](https://hwacheonetc.com/p-13629668446.html): 신품 · 560,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482808
+- [화천 범용선반 헤드기어박스 A축 B축 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-13746265001.html): 신품 · 560,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482817
+- [화천 범용선반 전후이송 스크류 너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-11382125822.html): 신품 · 600,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509834
+- [화천 범용선반 스핀들축 속도변환기어세트 HL580용 화천기계 A/S 부품](https://hwacheonetc.com/p-11957360883.html): 신품 · 705,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501432
 - [화천 범용선반 심압대이동장치 풀세트 HL720용 화천기계 A/S 부품](https://hwacheonetc.com/p-13912912063.html): 신품 · 800,000원 (부가세 별도)
-- [화천 범용선반 속도변환기어세트 HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-9795195236.html): 신품 · 891,000원 (부가세 별도)
+- [화천 범용선반 속도변환기어세트 HL460용 화천기계 A/S 부품](https://hwacheonetc.com/p-9795195236.html): 신품 · 891,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501468
 
 ### 안전·절삭유·기타 (8개)
-- [화천기계 범용선반 밀링 레벨링 블록 수평블록 A/S 부품](https://hwacheonetc.com/p-9648495428.html): 신품 · 25,000원 (부가세 별도)
-- [화천 범용선반 에프론 왕복대 와이퍼세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12397057484.html): 신품 · 70,000원부터, 기종별 상이 (부가세 별도)
-- [화천기계 범용선반 밀링 작업등 조명 A/S 부품](https://hwacheonetc.com/p-9133917499.html): 신품 · 109,000원부터, 기종별 상이 (부가세 별도)
-- [화천 범용선반 절삭유 라인 파이프세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12677744456.html): 신품 · 180,000원 (부가세 별도)
-- [화천기계 범용선반 절삭유펌프 쿨런트펌프 A/S 부품](https://hwacheonetc.com/p-9530057239.html): 신품 · 195,000원 (부가세 별도)
-- [화천 범용선반 와이퍼 풀세트 씰 화천기계 A/S 부품](https://hwacheonetc.com/p-13010806307.html): 신품 · 230,000원 (부가세 별도)
-- [화천 범용선반 척커버 HL380 HL460 HL580 HL720 화천기계 A/S 부품](https://hwacheonetc.com/p-13968864409.html): 신품 · 590,000원부터, 기종별 상이 (부가세 별도)
+- [화천기계 범용선반 밀링 레벨링 블록 수평블록 A/S 부품](https://hwacheonetc.com/p-9648495428.html): 신품 · 25,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957625
+- [화천 범용선반 에프론 왕복대 와이퍼세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12397057484.html): 신품 · 70,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509786
+- [화천기계 범용선반 밀링 작업등 조명 A/S 부품](https://hwacheonetc.com/p-9133917499.html): 신품 · 109,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957711
+- [화천 범용선반 절삭유 라인 파이프세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12677744456.html): 신품 · 180,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501224
+- [화천기계 범용선반 절삭유펌프 쿨런트펌프 A/S 부품](https://hwacheonetc.com/p-9530057239.html): 신품 · 195,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957566
+- [화천 범용선반 와이퍼 풀세트 씰 화천기계 A/S 부품](https://hwacheonetc.com/p-13010806307.html): 신품 · 230,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483367
+- [화천 범용선반 척커버 HL380 HL460 HL580 HL720 화천기계 A/S 부품](https://hwacheonetc.com/p-13968864409.html): 신품 · 590,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4947639416
 - [화천 범용선반 안전커버세트 HL380 HL460 HL580 HL720 A/S 부품](https://hwacheonetc.com/p-9695469065.html): 신품 · 970,000원부터, 기종별 상이 (부가세 별도)
 
 ### 브레이크·마스터실린더 (4개)
-- [화천 범용선반 브레이크 패드 라이닝 화천기계 A/S 교체부품](https://hwacheonetc.com/p-9075218802.html): 신품 · 70,000원 (부가세 별도)
-- [화천 범용선반 브레이크 동관파이프 니플세트 마스터실린더 연결용 화천기계 A/S 부품](https://hwacheonetc.com/p-13643344752.html): 신품 · 75,000원 (부가세 별도)
-- [화천기계 그외 범용선반 브레이크 마스터실린더 A/S 부품](https://hwacheonetc.com/p-9042280329.html): 신품 · 115,000원 (부가세 별도)
-- [화천기계 범용선반 브레이크뭉치 캘리퍼 A/S 교체부품](https://hwacheonetc.com/p-9042297715.html): 신품 · 198,000원 (부가세 별도)
+- [화천 범용선반 브레이크 패드 라이닝 화천기계 A/S 교체부품](https://hwacheonetc.com/p-9075218802.html): 신품 · 70,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957761
+- [화천 범용선반 브레이크 동관파이프 니플세트 마스터실린더 연결용 화천기계 A/S 부품](https://hwacheonetc.com/p-13643344752.html): 신품 · 75,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501187
+- [화천기계 그외 범용선반 브레이크 마스터실린더 A/S 부품](https://hwacheonetc.com/p-9042280329.html): 신품 · 115,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957641
+- [화천기계 범용선반 브레이크뭉치 캘리퍼 A/S 교체부품](https://hwacheonetc.com/p-9042297715.html): 신품 · 198,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957691
 
 ## 화천 범용밀링 A/S 부품 (36개)
 ### 핸들·레버·변속 (5개)
-- [화천 범용밀링 X축 스톱퍼 리미트블록 테이블 스토퍼 화천기계 A/S 부품](https://hwacheonetc.com/p-10298135484.html): 신품 · 50,000원 (부가세 별도)
-- [화천 범용밀링 하이로우 변속 쉬프터 화천기계 A/S 부품](https://hwacheonetc.com/p-9227435166.html): 신품 · 153,000원 (부가세 별도)
-- [화천기계 범용밀링 X축 Y축 이송핸들 핸들세트 A/S 부품](https://hwacheonetc.com/p-10233665498.html): 신품 · 200,000원 (부가세 별도)
-- [화천기계 범용밀링 Z축 상하이송 핸들세트 A/S 부품](https://hwacheonetc.com/p-13483377128.html): 신품 · 250,000원 (부가세 별도)
-- [화천 범용밀링 스타트레버 풀세트 레버 화천기계 A/S 부품](https://hwacheonetc.com/p-10298103692.html): 신품 · 350,000원 (부가세 별도)
+- [화천 범용밀링 X축 스톱퍼 리미트블록 테이블 스토퍼 화천기계 A/S 부품](https://hwacheonetc.com/p-10298135484.html): 신품 · 50,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501465
+- [화천 범용밀링 하이로우 변속 쉬프터 화천기계 A/S 부품](https://hwacheonetc.com/p-9227435166.html): 신품 · 153,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957713
+- [화천기계 범용밀링 X축 Y축 이송핸들 핸들세트 A/S 부품](https://hwacheonetc.com/p-10233665498.html): 신품 · 200,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501470
+- [화천기계 범용밀링 Z축 상하이송 핸들세트 A/S 부품](https://hwacheonetc.com/p-13483377128.html): 신품 · 250,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483402
+- [화천 범용밀링 스타트레버 풀세트 레버 화천기계 A/S 부품](https://hwacheonetc.com/p-10298103692.html): 신품 · 350,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482832
 
 ### 헤드·퀼·풀리 (12개)
-- [화천 범용밀링 헤드 눈금자 명판 화천기계 A/S 부품](https://hwacheonetc.com/p-13498712740.html): 신품 · 38,000원 (부가세 별도)
-- [화천 범용밀링 헤드 퀼 자동이송 샤프트 화천기계 A/S 부품](https://hwacheonetc.com/p-12048364676.html): 신품 · 70,000원 (부가세 별도)
-- [화천기계 범용밀링 헤드 판스프링 스프링 A/S 부품](https://hwacheonetc.com/p-9068938035.html): 신품 · 78,000원부터, 타입별 상이 (부가세 별도)
-- [화천 범용밀링 퀼 자동이송 신주 기어 화천기계 A/S 부품](https://hwacheonetc.com/p-13000322411.html): 신품 · 130,000원 (부가세 별도)
-- [화천 범용밀링 헤드 판스프링 케이스 스프링 화천기계 A/S 부품](https://hwacheonetc.com/p-10337750710.html): 신품 · 140,000원부터, 규격별 상이 (부가세 별도)
-- [화천 범용밀링 헤드 상하퀼 이송핸들 핸들 신형 화천기계 A/S 부품](https://hwacheonetc.com/p-10305247962.html): 신품 · 150,000원 (부가세 별도)
-- [화천 범용밀링 헤드 베어링케이스 베어링 화천기계 A/S 부품](https://hwacheonetc.com/p-12753238895.html): 신품 · 170,000원 (부가세 별도)
-- [화천 범용밀링 헤드 퀼 자동이송기어 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-11619500873.html): 신품 · 180,000원 (부가세 별도)
-- [화천 범용밀링 스핀들 고속기어 하이기어 헤드기어 화천기계 A/S 부품](https://hwacheonetc.com/p-12995628156.html): 신품 · 200,000원 (부가세 별도)
-- [화천기계 범용밀링 작은 모터풀리 뒤쪽 벨트풀리 A/S 부품](https://hwacheonetc.com/p-11514456828.html): 신품 · 270,000원 (부가세 별도)
-- [화천 범용밀링 헤드풀리 앞쪽 큰 벨트풀리 화천기계 A/S 부품](https://hwacheonetc.com/p-9530218325.html): 신품 · 350,000원 (부가세 별도)
-- [화천 범용밀링 퀼 자동이송 관련 부품세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12982982167.html): 신품 · 676,000원 (부가세 별도)
+- [화천 범용밀링 헤드 눈금자 명판 화천기계 A/S 부품](https://hwacheonetc.com/p-13498712740.html): 신품 · 38,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501388
+- [화천 범용밀링 헤드 퀼 자동이송 샤프트 화천기계 A/S 부품](https://hwacheonetc.com/p-12048364676.html): 신품 · 70,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501543
+- [화천기계 범용밀링 헤드 판스프링 스프링 A/S 부품](https://hwacheonetc.com/p-9068938035.html): 신품 · 78,000원부터, 타입별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957690
+- [화천 범용밀링 퀼 자동이송 신주 기어 화천기계 A/S 부품](https://hwacheonetc.com/p-13000322411.html): 신품 · 130,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501273
+- [화천 범용밀링 헤드 판스프링 케이스 스프링 화천기계 A/S 부품](https://hwacheonetc.com/p-10337750710.html): 신품 · 140,000원부터, 규격별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509755
+- [화천 범용밀링 헤드 상하퀼 이송핸들 핸들 신형 화천기계 A/S 부품](https://hwacheonetc.com/p-10305247962.html): 신품 · 150,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501452
+- [화천 범용밀링 헤드 베어링케이스 베어링 화천기계 A/S 부품](https://hwacheonetc.com/p-12753238895.html): 신품 · 170,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501199
+- [화천 범용밀링 헤드 퀼 자동이송기어 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-11619500873.html): 신품 · 180,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501389
+- [화천 범용밀링 스핀들 고속기어 하이기어 헤드기어 화천기계 A/S 부품](https://hwacheonetc.com/p-12995628156.html): 신품 · 200,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483384
+- [화천기계 범용밀링 작은 모터풀리 뒤쪽 벨트풀리 A/S 부품](https://hwacheonetc.com/p-11514456828.html): 신품 · 270,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501253
+- [화천 범용밀링 헤드풀리 앞쪽 큰 벨트풀리 화천기계 A/S 부품](https://hwacheonetc.com/p-9530218325.html): 신품 · 350,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957642
+- [화천 범용밀링 퀼 자동이송 관련 부품세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12982982167.html): 신품 · 676,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501345
 
 ### 브레이크 (3개)
-- [화천 범용밀링 브레이크 쉬프터 잠자리형 화천기계 A/S 부품](https://hwacheonetc.com/p-10344752227.html): 신품 · 78,000원 (부가세 별도)
-- [화천 범용밀링 브레이크 체인세트 체인 화천기계 A/S 부품](https://hwacheonetc.com/p-11210614913.html): 신품 · 80,000원 (부가세 별도)
-- [화천 범용밀링 브레이크 라이닝세트 화천기계 A/S 부품](https://hwacheonetc.com/p-9075288091.html): 신품 · 165,000원 (부가세 별도)
+- [화천 범용밀링 브레이크 쉬프터 잠자리형 화천기계 A/S 부품](https://hwacheonetc.com/p-10344752227.html): 신품 · 78,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501340
+- [화천 범용밀링 브레이크 체인세트 체인 화천기계 A/S 부품](https://hwacheonetc.com/p-11210614913.html): 신품 · 80,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4275473361
+- [화천 범용밀링 브레이크 라이닝세트 화천기계 A/S 부품](https://hwacheonetc.com/p-9075288091.html): 신품 · 165,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957595
 
 ### 기어·이송 부품 (5개)
-- [화천 범용밀링 백기어 로우기어 저속기어 화천기계 A/S 부품](https://hwacheonetc.com/p-9526379586.html): 신품 · 210,000원 (부가세 별도)
-- [화천 범용밀링 자동이송 모터기어세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12284451848.html): 신품 · 352,500원 (부가세 별도)
-- [화천 범용밀링 자동이송 기어박스 컵기어세트 및 클러치 샤프트 15파이 화천기계 A/S 부품](https://hwacheonetc.com/p-12771393953.html): 신품 · 720,000원 (부가세 별도)
-- [화천 범용밀링 베벨기어세트 새들 기어 화천기계 A/S 부품](https://hwacheonetc.com/p-9697156773.html): 신품 · 790,000원 (부가세 별도)
-- [화천 범용밀링 Y축 볼스크류 너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12006323014.html): 신품 · 980,000원부터, 타입별 상이 (부가세 별도)
+- [화천 범용밀링 백기어 로우기어 저속기어 화천기계 A/S 부품](https://hwacheonetc.com/p-9526379586.html): 신품 · 210,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957638
+- [화천 범용밀링 자동이송 모터기어세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12284451848.html): 신품 · 352,500원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501525
+- [화천 범용밀링 자동이송 기어박스 컵기어세트 및 클러치 샤프트 15파이 화천기계 A/S 부품](https://hwacheonetc.com/p-12771393953.html): 신품 · 720,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483362
+- [화천 범용밀링 베벨기어세트 새들 기어 화천기계 A/S 부품](https://hwacheonetc.com/p-9697156773.html): 신품 · 790,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957571
+- [화천 범용밀링 Y축 볼스크류 너트 세트 화천기계 A/S 부품](https://hwacheonetc.com/p-12006323014.html): 신품 · 980,000원부터, 타입별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509762
 
 ### 안전·윤활·전기·기타 (7개)
-- [화천기계 범용밀링 칩커버 롱타입 안전커버 A/S 부품](https://hwacheonetc.com/p-9042031138.html): 신품 · 140,000원 (부가세 별도)
-- [화천 범용밀링 절삭유펌프 쿨런트펌프 화천기계 A/S 부품](https://hwacheonetc.com/p-9530030036.html): 신품 · 190,000원 (부가세 별도)
-- [화천 범용밀링 보조테이블 에프론 날개 화천기계 A/S 부품](https://hwacheonetc.com/p-13242293277.html): 신품 · 200,000원 (부가세 별도)
-- [화천기계 범용밀링 자동오일펌프 윤활펌프 A/S 부품](https://hwacheonetc.com/p-9073705136.html): 신품 · 220,000원 (부가세 별도)
-- [화천기계 범용밀링 절삭유판 쿨런트판 커버 A/S 부품](https://hwacheonetc.com/p-9492164241.html): 신품 · 220,000원 (부가세 별도)
-- [화천기계 범용밀링 캠스위치 풀세트 전기부품 A/S 부품](https://hwacheonetc.com/p-9161264167.html): 신품 · 230,000원 (부가세 별도)
-- [화천 범용밀링 안전커버 아크릴 스핀들커버 세트 타사밀링 설치가능 화천기계 A/S 부품](https://hwacheonetc.com/p-9695495904.html): 신품 · 650,000원 (부가세 별도)
+- [화천기계 범용밀링 칩커버 롱타입 안전커버 A/S 부품](https://hwacheonetc.com/p-9042031138.html): 신품 · 140,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3429134284
+- [화천 범용밀링 절삭유펌프 쿨런트펌프 화천기계 A/S 부품](https://hwacheonetc.com/p-9530030036.html): 신품 · 190,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957573
+- [화천 범용밀링 보조테이블 에프론 날개 화천기계 A/S 부품](https://hwacheonetc.com/p-13242293277.html): 신품 · 200,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501155
+- [화천기계 범용밀링 자동오일펌프 윤활펌프 A/S 부품](https://hwacheonetc.com/p-9073705136.html): 신품 · 220,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957751
+- [화천기계 범용밀링 절삭유판 쿨런트판 커버 A/S 부품](https://hwacheonetc.com/p-9492164241.html): 신품 · 220,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957610
+- [화천기계 범용밀링 캠스위치 풀세트 전기부품 A/S 부품](https://hwacheonetc.com/p-9161264167.html): 신품 · 230,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957715
+- [화천 범용밀링 안전커버 아크릴 스핀들커버 세트 타사밀링 설치가능 화천기계 A/S 부품](https://hwacheonetc.com/p-9695495904.html): 신품 · 650,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957596
 
 ### 모터 (4개)
 - [화천기계 범용밀링 헤드모터 220V 산업용 모터 (중고)](https://hwacheonetc.com/p-13719628705.html): 중고 · 소재지 아산매장 (충남 아산시 배방읍) · 350,000원 (부가세 별도)
 - [화천 범용밀링 헤드모터 380V 주축모터 화천기계 A/S 부품 (중고)](https://hwacheonetc.com/p-13719624173.html): 중고 · 소재지 아산매장 (충남 아산시 배방읍) · 450,000원 (부가세 별도)
-- [화천 범용밀링 자동이송모터 피드모터 화천기계 A/S 부품](https://hwacheonetc.com/p-13733918699.html): 신품 · 750,000원 (부가세 별도)
-- [화천기계 범용밀링 헤드모터 주축모터 220V 380V A/S 부품](https://hwacheonetc.com/p-9128774058.html): 신품 · 860,000원 (부가세 별도)
+- [화천 범용밀링 자동이송모터 피드모터 화천기계 A/S 부품](https://hwacheonetc.com/p-13733918699.html): 신품 · 750,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483388
+- [화천기계 범용밀링 헤드모터 주축모터 220V 380V A/S 부품](https://hwacheonetc.com/p-9128774058.html): 신품 · 860,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957706
 
 ## 공작기계 주변기기 (31개)
 ### 측정·공구·조작 (9개)
-- [바이스 핸들 유압바이스 6각 19mm 삼천리 MMV-160용 범용밀링](https://hwacheonetc.com/p-10342841744.html): 신품 · 150,000원 (부가세 별도)
-- [선반척 4인치 연동척 서암기계 MS-4 미개봉 신품 선반용](https://hwacheonetc.com/p-10539856058.html): 신품 · 400,000원 (부가세 별도)
-- [화천 머시닝센터 조그핸들 MPG 스위치 화천기계 A/S 부품](https://hwacheonetc.com/p-11239605159.html): 신품 · 500,000원 (부가세 별도)
-- [맞춤제작 CNC 공작기계 MPG 핸들 교체 비상정지 토글스위치 화천 두산 위아](https://hwacheonetc.com/p-13528469898.html): 신품 · 510,000원 (부가세 별도)
-- [화천 CNC선반 조작판 키스티커(앞면 키시트) HI-TECH 400용 화천기계 A/S 부품](https://hwacheonetc.com/p-13965487592.html): 신품 · 580,000원 (부가세 별도)
-- [DAFEI 6인치 파워바이스 DF-6 300mm 밀링바이스 미사용 신품](https://hwacheonetc.com/p-12006237194.html): 신품 · 800,000원 (부가세 별도)
-- [리니어스케일 디지털스케일 DRO 국산 DTEKOREA 밀링 선반용 설치포함](https://hwacheonetc.com/p-12248444123.html): 신품 · 1,000,000원부터, 기종별 상이 (부가세 별도)
-- [터치프로브 공구길이측정장치 국산 Z-MASTER 머시닝센터 툴세터 설치 교육포함](https://hwacheonetc.com/p-11430077367.html): 신품 · 1,300,000원부터, 기종별 상이 (부가세 별도)
-- [레니쇼 RENISHAW 공구길이측정장치 터치프로브 툴세터 머시닝센터 부품](https://hwacheonetc.com/p-9133490530.html): 신품 · 1,400,000원 (부가세 별도)
+- [바이스 핸들 유압바이스 6각 19mm 삼천리 MMV-160용 범용밀링](https://hwacheonetc.com/p-10342841744.html): 신품 · 150,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501436
+- [선반척 4인치 연동척 서암기계 MS-4 미개봉 신품 선반용](https://hwacheonetc.com/p-10539856058.html): 신품 · 400,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482837
+- [화천 머시닝센터 조그핸들 MPG 스위치 화천기계 A/S 부품](https://hwacheonetc.com/p-11239605159.html): 신품 · 500,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4275468021
+- [맞춤제작 CNC 공작기계 MPG 핸들 교체 비상정지 토글스위치 화천 두산 위아](https://hwacheonetc.com/p-13528469898.html): 신품 · 510,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501310
+- [화천 CNC선반 조작판 키스티커(앞면 키시트) HI-TECH 400용 화천기계 A/S 부품](https://hwacheonetc.com/p-13965487592.html): 신품 · 580,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4945323646
+- [DAFEI 6인치 파워바이스 DF-6 300mm 밀링바이스 미사용 신품](https://hwacheonetc.com/p-12006237194.html): 신품 · 800,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501404
+- [리니어스케일 디지털스케일 DRO 국산 DTEKOREA 밀링 선반용 설치포함](https://hwacheonetc.com/p-12248444123.html): 신품 · 1,000,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509832
+- [터치프로브 공구길이측정장치 국산 Z-MASTER 머시닝센터 툴세터 설치 교육포함](https://hwacheonetc.com/p-11430077367.html): 신품 · 1,300,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869844781
+- [레니쇼 RENISHAW 공구길이측정장치 터치프로브 툴세터 머시닝센터 부품](https://hwacheonetc.com/p-9133490530.html): 신품 · 1,400,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957740
 
 ### 칩 처리 (5개)
-- [두산 칩버켓 300L 신품 즉시출고가능 칩통 머시닝센터 CNC선반 절삭칩수거함](https://hwacheonetc.com/p-13880579683.html): 신품 · 소재지 아산매장 (충남 아산시 배방읍) · 450,000원 (부가세 별도)
-- [국산 칩버켓 칩통 머시닝센터 CNC선반 공작기계 절삭칩수거함](https://hwacheonetc.com/p-10367933034.html): 신품 · 530,000원부터, 옵션별 상이 (부가세 별도)
+- [두산 칩버켓 300L 신품 즉시출고가능 칩통 머시닝센터 CNC선반 절삭칩수거함](https://hwacheonetc.com/p-13880579683.html): 신품 · 소재지 아산매장 (충남 아산시 배방읍) · 450,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4932236627
+- [국산 칩버켓 칩통 머시닝센터 CNC선반 공작기계 절삭칩수거함](https://hwacheonetc.com/p-10367933034.html): 신품 · 530,000원부터, 옵션별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869510541
 - [국산 틸팅형 칩박스 220L 300L 380L](https://hwacheonetc.com/p-13816756105.html): 신품 · 1,050,000원부터, 규격별 상이 (부가세 별도)
-- [각도조절 칩버켓 칩통 K300 K500 K750 절삭칩수거함 공업용 3사이즈](https://hwacheonetc.com/p-13487569987.html): 신품 · 1,100,000원부터, 모델별 상이 (부가세 별도)
+- [각도조절 칩버켓 칩통 K300 K500 K750 절삭칩수거함 공업용 3사이즈](https://hwacheonetc.com/p-13487569987.html): 신품 · 1,100,000원부터, 모델별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509830
 - [스크류 칩컨베이어 CNC선반 머시닝센터 KIT450 E200C SE2200 LYNX2100](https://hwacheonetc.com/p-13922975521.html): 신품 · 소재지 업체 직송(제조사에서 바로 발송) · 2,000,000원부터, 기종별 상이 (부가세 별도)
 
 ### 신품 기계·기타 (5개)
-- [테이블쏘 작업대 준톱다이 에폭시 슈나이더 미니폴더 2세대 10인치 원형톱 J-MFT01](https://hwacheonetc.com/p-12917794443.html): 신품 · 1,200,000원 (부가세 별도)
-- [테이블쏘 작업대 슈나이더 2세대 10인치 원형톱작업대 준톱다이 J-S02](https://hwacheonetc.com/p-10780672551.html): 신품 · 1,390,910원 (부가세 별도)
-- [보루방 드릴프레스 삼화정공사 벨트없는 직결타입 탭드릴머신](https://hwacheonetc.com/p-13371844576.html): 신품 · 3,050,000원부터, 기종별 상이 (부가세 별도)
-- [미니선반 소형선반 탁상용 HI-TRACK 신품 소형기계](https://hwacheonetc.com/p-11591026660.html): 신품 · 모델 DML210V / DML250V / DML270V / DML280V · 4,050,000원, 모델별 상이 (부가세 별도)
-- [HI-TRACK 탁상밀링 신품 소형 미니 테이블형](https://hwacheonetc.com/p-11592256769.html): 신품 · 모델 DM 20F / DM 15 / DM 45 / DMF 40 · 5,850,000원, 모델별 상이 (부가세 별도)
+- [테이블쏘 작업대 준톱다이 에폭시 슈나이더 미니폴더 2세대 10인치 원형톱 J-MFT01](https://hwacheonetc.com/p-12917794443.html): 신품 · 1,200,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501382
+- [테이블쏘 작업대 슈나이더 2세대 10인치 원형톱작업대 준톱다이 J-S02](https://hwacheonetc.com/p-10780672551.html): 신품 · 1,390,910원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4275324818
+- [보루방 드릴프레스 삼화정공사 벨트없는 직결타입 탭드릴머신](https://hwacheonetc.com/p-13371844576.html): 신품 · 3,050,000원부터, 기종별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509799
+- [미니선반 소형선반 탁상용 HI-TRACK 신품 소형기계](https://hwacheonetc.com/p-11591026660.html): 신품 · 모델 DML210V / DML250V / DML270V / DML280V · 4,050,000원, 모델별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869844764
+- [HI-TRACK 탁상밀링 신품 소형 미니 테이블형](https://hwacheonetc.com/p-11592256769.html): 신품 · 모델 DM 20F / DM 15 / DM 45 / DMF 40 · 5,850,000원, 모델별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869844748
 
 ### 절삭유 관리·집진 (8개)
-- [절삭유 악취 제거 기포발생기 공기발생기 탱크용 산패 방지](https://hwacheonetc.com/p-13593607364.html): 신품 · 110,000원 (부가세 별도)
-- [탭핑유 독일 고급 리밍 드릴링 절삭유 윤활제 12개입 1BOX](https://hwacheonetc.com/p-13606148908.html): 신품 · 170,000원 (부가세 별도)
-- [머시닝센터 CNC선반 청소용 에어호스절삭유건 5M 세트](https://hwacheonetc.com/p-11631266032.html): 신품 · 200,000원 (부가세 별도)
-- [절삭유 청소기 고급형 Air-jet Drum Pump 흡입 배출 드럼펌프](https://hwacheonetc.com/p-13605643559.html): 신품 · 280,000원 (부가세 별도)
-- [국내제조 벨트 오일스키머 절삭유 부유오일 제거 악취방지](https://hwacheonetc.com/p-13605184514.html): 신품 · 340,000원부터, 규격별 상이 (부가세 별도)
-- [절삭유혼합기 드럼장착용 Air-jet Mixing Device 수용성절삭유](https://hwacheonetc.com/p-13605846314.html): 신품 · 390,000원 (부가세 별도)
-- [절삭유혼합기 믹스트론 MX.250 이태리 무동력 희석기 1-10%](https://hwacheonetc.com/p-12968971677.html): 신품 · 모델 MIXTRON MX.250.P110 (이태리) · 1,350,000원 (부가세 별도)
-- [남부 2세대 공작기계 절삭유통 청소기 슬러지클리너 절삭유 슬러지 흡입 칩 부유물 제거](https://hwacheonetc.com/p-13052653539.html): 신품 · 2,970,000원부터, 타입별 상이 (부가세 별도)
+- [절삭유 악취 제거 기포발생기 공기발생기 탱크용 산패 방지](https://hwacheonetc.com/p-13593607364.html): 신품 · 110,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501295
+- [탭핑유 독일 고급 리밍 드릴링 절삭유 윤활제 12개입 1BOX](https://hwacheonetc.com/p-13606148908.html): 신품 · 170,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501164
+- [머시닝센터 CNC선반 청소용 에어호스절삭유건 5M 세트](https://hwacheonetc.com/p-11631266032.html): 신품 · 200,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869844772
+- [절삭유 청소기 고급형 Air-jet Drum Pump 흡입 배출 드럼펌프](https://hwacheonetc.com/p-13605643559.html): 신품 · 280,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501229
+- [국내제조 벨트 오일스키머 절삭유 부유오일 제거 악취방지](https://hwacheonetc.com/p-13605184514.html): 신품 · 340,000원부터, 규격별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869509742
+- [절삭유혼합기 드럼장착용 Air-jet Mixing Device 수용성절삭유](https://hwacheonetc.com/p-13605846314.html): 신품 · 390,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869482852
+- [절삭유혼합기 믹스트론 MX.250 이태리 무동력 희석기 1-10%](https://hwacheonetc.com/p-12968971677.html): 신품 · 모델 MIXTRON MX.250.P110 (이태리) · 1,350,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869483410
+- [남부 2세대 공작기계 절삭유통 청소기 슬러지클리너 절삭유 슬러지 흡입 칩 부유물 제거](https://hwacheonetc.com/p-13052653539.html): 신품 · 2,970,000원부터, 타입별 상이 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4665487672
 
 ### 공압·전장 설비 (4개)
-- [수분분리기 콤프레샤 에어라인 수분제거기 볼텍스 SMVWF-15A 브라켓포함 5년보증](https://hwacheonetc.com/p-12663061468.html): 신품 · 220,000원 (부가세 별도)
-- [테슬론 이세퍼레이터 컴프레서 수분제거장치 고급형 에어필터 iA03 HA03](https://hwacheonetc.com/p-9140051053.html): 신품 · 530,000원 (부가세 별도)
+- [수분분리기 콤프레샤 에어라인 수분제거기 볼텍스 SMVWF-15A 브라켓포함 5년보증](https://hwacheonetc.com/p-12663061468.html): 신품 · 220,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=4869501320
+- [테슬론 이세퍼레이터 컴프레서 수분제거장치 고급형 에어필터 iA03 HA03](https://hwacheonetc.com/p-9140051053.html): 신품 · 530,000원 (부가세 별도) · G마켓 https://item.gmarket.co.kr/Item?goodscode=3427957603
 - [판넬에어컨 판넬쿨러 에어메이저 AMPS-1000F 제어반 배전함 냉각기 220V](https://hwacheonetc.com/p-13821435187.html): 신품 · 1,792,000원 (부가세 별도)
 - [판넬쿨러 에어메이저 AP-ES140 제어반 배전함 냉각기 220V](https://hwacheonetc.com/p-13821430547.html): 신품 · 2,349,000원 (부가세 별도)
