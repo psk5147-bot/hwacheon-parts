@@ -218,8 +218,17 @@ const CTA_PART = ['필요한 부품이 목록에 없거나 모델이 헷갈리�
 const CTA_MACHINE = ['이 장비가 궁금하세요?', '상태와 보관 장소, 방문 확인과 운송 방법을 전화로 바로 안내드립니다. 찾는 기종이 따로 있으면 말씀해 주세요.'];
 const CTA_USED_LIST = ['찾는 장비가 목록에 없으세요?', '원하는 기종과 연식을 알려 주시면 같은 기종이나 비슷한 장비를 찾아 안내드립니다.'];
 const CTA_SELL = ['팔 장비가 있으세요?', '명판 사진과 전체 사진, 소재지를 문자로 보내 주시면 매입가를 안내드립니다.'];
+// 공유 사진(2027-01-02): 사진을 따로 정하지 않은 쪽(목록·모델·안내 글)은 본문 첫 상품 사진, 안내 글에 사진이 없으면 본문에서 처음 소개한 상품의 사진. 없으면 로고.
+const shareImg = (path, body) => {
+  const m = body.match(/<img[^>]*\ssrc="(https:\/\/shop-phinf\.pstatic\.net\/[^"?]+)/); if (m) return m[1] + '?type=w860';
+  if (/^guide/.test(path)) for (const x of body.matchAll(/p-(\d+)\.html/g)) { const u = enrich[x[1]]?.images?.[0] || images[x[1]]; if (u) return u.replace(/\?type=.*$/, '') + '?type=w860'; }
+  const re = { 'guide-brake.html': /선반.*브레이[크키].*(?:마스터|실린더)/, 'guide-lathe-tips.html': /선반.*(?:공구대|척커버)/, 'guide-milling-tips.html': /범용밀링/, 'guide-safety-cover.html': /선반.*(?:안전커버|척커버)/, 'guide-steady-rest.html': /방진구/, 'guide-thread-parts.html': /선반.*(?:체인지|기어)/, 'guide.html': /범용선반/, 'guides.html': /범용선반/, 'sell-machines.html': /^(?!.*(?:툴홀더|공구 )).*(?:VM70|VM650|Mynx|수직머시닝)/i }[path];
+  const hit = re && (path === 'sell-machines.html' ? usedItems : [...latheAll, ...millAll, ...accItems]).find(i => re.test(i.name) && (enrich[i.id]?.images?.[0] || images[i.id]));
+  if (hit) return (enrich[hit.id]?.images?.[0] || images[hit.id]).replace(/\?type=.*$/, '') + '?type=w860';
+  return '';
+};
 function page({ path, title, desc, h1, body, extraLD = [], crumbs = [], img = '', alt = '', enHref = '', cta = CTA_PART }) {
-  const url = BASE + path;
+  const url = BASE + path; img = img || shareImg(path, body);
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '화천이티씨', item: BASE }, ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c[0], item: BASE + c[1] }))] };
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${headExtra(url, title, img, alt)}<link rel="stylesheet" href="style.css">${ld(orgLD)}${ld(bc)}${extraLD.map(ld).join('')}</head><body>${enHref ? nav.replace('<a class="lang" href="en/"', `<a class="lang" href="${enHref}"`) : nav}<main><div class="crumb">${['<a href="index.html">화천이티씨</a>', ...crumbs.map(c => esc(c[0]))].join(' › ')}</div><h1>${esc(h1)}</h1>${body}<div class="cta"><b>${cta[0]}</b><br>${cta[1]}<br><b>${TELH}</b> · <a href="${STORE}">스마트스토어에서 문의</a></div></main>${foot}</body></html>`;
 }
@@ -751,7 +760,7 @@ await wr('catalog.html', page({ path: 'catalog.html', title: `전체 상품 목�
 
 // 정적 페이지 상단 메뉴 통일
 for (const f of ['guide.html', 'guides.html', 'returns.html', 'guide-brake.html', 'guide-steady-rest.html', 'guide-thread-parts.html', 'guide-safety-cover.html', 'guide-lathe-tips.html', 'guide-milling-tips.html']) {
-  try { const t = await fs.readFile(`${OUT}/${f}`, 'utf8'); let n = disp(t).replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"LocalBusiness"[^<]*<\/script>/, ld(orgLD)).replace(/<header class="top">[\s\S]*?<\/header>/, nav).replace(/<footer>[\s\S]*?<\/footer>/, foot); if (!n.includes('og:image')) n = n.replace('<link rel="stylesheet"', headExtra('', '', LOGO) + '<link rel="stylesheet"'); n = inject(f, n); if (n !== t) await fs.writeFile(`${OUT}/${f}`, n); } catch { /* 없는 파일 */ }
+  try { const t = await fs.readFile(`${OUT}/${f}`, 'utf8'); let n = disp(t).replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"LocalBusiness"[^<]*<\/script>/, ld(orgLD)).replace(/<header class="top">[\s\S]*?<\/header>/, nav).replace(/<footer>[\s\S]*?<\/footer>/, foot); if (!n.includes('og:image')) n = n.replace('<link rel="stylesheet"', headExtra('', '', LOGO) + '<link rel="stylesheet"'); { const si = shareImg(f, n); if (si) n = n.replace(/(property="og:image" content=")[^"]*/, (_, h) => h + esc(si)); } n = inject(f, n); if (n !== t) await fs.writeFile(`${OUT}/${f}`, n); } catch { /* 없는 파일 */ }
 }
 
 // 구글 판매자 센터 피드 (전체 상품: 신품 부품 + 중고기계 + 주변기기)
